@@ -812,3 +812,30 @@ body.rotated {
 #levels button {
   transition: transform 0.15s;
 }
+.ride-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+#retry {
+  border: 1px solid #ffffff80;
+  background: #0d2038ba;
+  border-radius: 32px;
+  padding: 0 24px;
+  height: 58px;
+  font: bold 16px sans-serif;
+}
+[data-mode="home"] #retry {
+  display: none;
+}
+@container (max-height:550px) or (max-width:700px) {
+  .ride-actions :is(#start, #retry) {
+    height: 46px;
+    padding: 0 18px;
+    font-size: 15px;
+    margin-inline: 0;
+  }
+  .ride-actions {
+    gap: 10px;
+  }
+}

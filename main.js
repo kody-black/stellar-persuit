@@ -75,6 +75,7 @@ const input = controls(
     if (mode === "ride") setMode("pause");
   },
   play,
+  retry,
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
@@ -96,15 +97,23 @@ function setMode(next) {
     ? "双子座流星雨 · 观星峰  1,800 m"
     : touch
       ? "轻触下方按钮继续"
-      : "按 Esc 或点击下方按钮继续";
-  $("#start span").textContent = end ? "再次骑行" : "继续骑行";
+      : "Esc 继续 · R 重新开始";
+  $("#start span").textContent = end ? "下一挑战" : "继续骑行";
+  $("#retry").textContent = end ? "同线重试" : "重新开始";
 }
-function play() {
-  if (mode === "end") {
-    r = reset(-r.mirror);
-    follow = phase = tuck = 0;
-  }
+function freshRide(layout) {
+  r = reset(layout);
+  follow = phase = tuck = arrival = 0;
+  $("#watch").textContent = "静静观星";
   setMode("ride");
+}
+function retry() {
+  freshRide(r.mirror);
+}
+$("#retry").onclick = retry;
+function play() {
+  if (mode === "end") freshRide(-r.mirror);
+  else setMode("ride");
 }
 $("#start").onclick = play;
 $("#pause").onclick = () => setMode("pause");

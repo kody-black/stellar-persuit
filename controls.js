@@ -4,7 +4,7 @@ export const touch =
   matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 document.body.classList.toggle("touch", touch);
 
-export function controls(getRide, active, pause, play) {
+export function controls(getRide, active, pause, play, retry) {
   const keys = new Set(),
     fingers = new Map();
   let queued = false;
@@ -19,6 +19,16 @@ export function controls(getRide, active, pause, play) {
   const down = (...codes) => codes.some((c) => keys.has(c));
   addEventListener("keydown", (e) => {
     if (!document.getElementById("options").hidden || e.repeat) return;
+    if (
+      e.code === "KeyR" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      ["ride", "pause"].includes(document.body.dataset.mode)
+    ) {
+      retry();
+      return;
+    }
     if (e.code === "Escape") {
       if (active()) pause();
       else if (document.body.dataset.mode === "pause") play();

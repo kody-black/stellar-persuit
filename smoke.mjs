@@ -51,6 +51,20 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   assert.equal((await advance(1)).mode, "pause");
   await page.keyboard.press("Escape");
   assert.equal((await advance(0)).mode, "ride");
+  await page.keyboard.down("w");
+  await advance(6);
+  await page.click("#settings");
+  await page.keyboard.press("r");
+  assert.equal((await advance(0)).mode, "pause");
+  await page.click("#done");
+  await page.keyboard.up("w");
+  await page.keyboard.press("Escape");
+  await shot("pause");
+  await page.click("#retry");
+  const fresh = await advance(1);
+  assert.equal(fresh.d, 0);
+  assert.equal(fresh.score, 0);
+  assert.equal(fresh.mode, "ride");
   await page.mouse.move(420, 350);
   await page.mouse.down();
   await page.mouse.move(320, 350);
@@ -111,6 +125,11 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await page.keyboard.press("Shift");
   assert.ok((await advance(0.6)).boost > 0);
   await shot("boost");
+  await page.keyboard.press("r");
+  const retry = await advance(1);
+  assert.equal(retry.mirror, -1);
+  assert.equal(retry.boost, 0);
+  assert.equal(retry.d, 0);
   assert.deepEqual(errors, []);
   console.log("Ride, pause, branches, finish and replay passed");
 } finally {

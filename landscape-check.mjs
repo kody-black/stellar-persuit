@@ -44,6 +44,13 @@ try {
   await tap("#defaults");
   await tap("#done");
   await tap("#start");
+  await ride(510);
+  await tap("#pause");
+  await page.screenshot({ path: "/tmp/touch-pause.jpg" });
+  await tap("#retry");
+  const fresh = await ride(0);
+  assert.ok(fresh.d < 32);
+  assert.deepEqual(fresh.choices, []);
   const client = await page.context().newCDPSession(page);
   assert.equal((await ride(77)).energy, 5);
   for (const [type, x] of [
