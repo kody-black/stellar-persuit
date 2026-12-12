@@ -851,3 +851,20 @@ body.rotated {
     height: 65%;
   }
 }
+#meteor {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:126px;
+  margin:3px 0;
+  font-size:11px;
+  color:#dfdcff;
+}
+#meteor i {
+  flex:1;
+  height:4px;
+  border-radius:4px;
+  background:linear-gradient(90deg,#90dbff,#cba1ff var(--progress),#081325b0 var(--progress));
+}
+#meteor.active {color:#fff1ba;font-weight:bold}
+#meteor.active i {box-shadow:0 0 7px #94ddff;}

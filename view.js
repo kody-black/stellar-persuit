@@ -1,8 +1,10 @@
+import { meteorTail } from "./tail.js";
 import { path } from "./course.js";
 import { curvature } from "./corners.js";
 import { elevation, grade } from "./mountain.js";
 import { clamp, route, forks } from "./course.js";
 export function rideView({ bike, shadow, pedal, camera, reduced }) {
+  const tail = meteorTail(bike);
   return function positionView({
     r,
     shot,
@@ -14,6 +16,7 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     follow,
     pace,
   }) {
+    tail(reduced.matches ? 0 : r.meteor);
     const velocity = shot?.speed ?? r.v;
     const lean = r.lean * (shot ? Math.exp(-(time - arrival) * 4) : 1);
     const home = mode === "home" && camera.aspect > 0.85,

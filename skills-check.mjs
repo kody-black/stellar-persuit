@@ -67,6 +67,10 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(notes[0][0], 659);
   assert.ok(notes[1][1] > notes[0][1]);
   await page.tap("#sound");
+  const burst = await go(310);
+  assert.ok(burst.meteor > 0);
+  assert.equal(await page.innerText("#meteor span"), "流星 ×2");
+  await shot("meteor");
   const count = await page.evaluate(() => window.notes.length);
   await page.keyboard.press("r");
   await go(20);

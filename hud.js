@@ -1,3 +1,4 @@
+import { duration } from "./rewards.js";
 import { guidance } from "./guidance.js";
 
 import { names, segment } from "./journey.js";
@@ -8,12 +9,16 @@ const $ = (s) => document.querySelector(s);
 export function rideHud(r, touch, auto, ctx, reference) {
   const d = r.d;
   hud(r, touch, auto);
+  const meter = $("#meteor");
+  meter.classList.toggle("active", !!r.meteor);
+  meter.firstElementChild.textContent = r.meteor ? "流星 ×2" : "流星";
+  meter.style.setProperty(
+    "--progress",
+    (r.meteor ? (r.meteor / duration) * 100 : r.meter) + "%",
+  );
   $("#streak").textContent =
     !r.notice && r.chainTime && r.streak > 1
-      ? r.move +
-        " ×" +
-        r.streak +
-        (r.streak > 1 ? " · +" + 100 * (r.streak - 1) : "")
+      ? r.move + " ×" + r.streak + (r.streak > 1 ? " · +" + r.chainBonus : "")
       : "";
 
   $("#medal").textContent = r.notice ? r.medal : "";

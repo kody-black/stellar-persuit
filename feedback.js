@@ -91,10 +91,10 @@ export function trails(ctx, r) {
   if (motion.matches) return;
   const { width: w, height: h } = ctx.canvas;
   if (r.spark) sparks(ctx, r, w, h);
-  if (r.boost || r.hit) {
+  if (r.boost || r.meteor || r.hit) {
     ctx.save();
     ctx.translate(w / 2, h * 0.52);
-    const a = r.hit ? "255,95,45" : "89,234,255";
+    const a = r.hit ? "255,95,45" : r.meteor ? "167,129,255" : "89,234,255";
     const tint = ctx.createRadialGradient(
       0,
       0,
@@ -107,7 +107,7 @@ export function trails(ctx, r) {
     tint.addColorStop(1, "rgba(" + a + ",.42)");
     ctx.fillStyle = tint;
     ctx.fillRect(-w / 2, -h * 0.52, w, h);
-    if (r.boost) {
+    if (r.boost || r.meteor) {
       ctx.strokeStyle = "#d9ffff90";
       ctx.beginPath();
       for (let i = 0; i < 42; i++) {

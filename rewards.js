@@ -20,6 +20,7 @@ export function reward(r, type) {
   if (type === "star") points += 25 * Math.min(8, r.combo - 1);
   if (type === "chain") {
     points = 100 * (r.streak - 1);
+    r.chainBonus = points * (r.meteor ? 2 : 1);
     charge = 8 * (r.streak - 1);
   }
   if (type === "comet" && !r.comet.magnetic) energy = 3;
