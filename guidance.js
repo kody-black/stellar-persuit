@@ -10,6 +10,14 @@ export function guidance(r, touch, ready, slope) {
     side = r.choices[route(d)];
   if (r.hit) return "碰撞减速";
   if (ready) return touch ? "点按落地" : "按 J 落地";
+  const fork = forks.find((f) => f > d && f - d <= 52);
+  if (fork)
+    return (
+      (r.x < 0 ? "← 双跳 ✓ · 风门 →" : "← 双跳 · 风门 ✓ →") +
+      "  " +
+      Math.ceil(fork - d) +
+      " m"
+    );
   if (r.land && r.perfect)
     return r.doubleLand ? "双跳 +800 · 精准 +250" : "精准落地 +250 · 提速";
   if (r.clearFlash) return "飞跃障碍 +220";
@@ -43,8 +51,6 @@ export function guidance(r, touch, ready, slope) {
       : ramp.x < r.x
         ? "← 跳台"
         : "跳台 →";
-  if (forks.some((f) => f > d && f - d < 95))
-    return r.x < 0 ? "← 山道双跳 · 风门 →" : "← 双跳 · 谷道风门 →";
   if (side) return side < 0 ? "左线 · 连续跳台" : "右线 · 交替风门";
   if (!r.v) return touch ? "松开刹车继续" : "按住 W 或鼠标前进";
   return slope < -0.11 ? "下坡 · 顺势加速" : "";

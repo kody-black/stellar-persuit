@@ -2,11 +2,11 @@ import { trick } from "./tricks.js";
 import { center } from "./mountain.js";
 
 // Signed planar curvature of the road, measured over a bicycle's lookahead.
-export function curvature(d) {
-  const left = center(d - 9),
-    right = center(d + 9);
+export function curvature(d, road = center) {
+  const left = road(d - 9),
+    right = road(d + 9);
   const slope = (right - left) / 18;
-  return (left + right - 2 * center(d)) / (81 * (1 + slope * slope) ** 1.5);
+  return (left + right - 2 * road(d)) / (81 * (1 + slope * slope) ** 1.5);
 }
 // Keep forks, teaching straights and the final approach free of speed changes.
 export const bends = [340, 725, 1410, 1500].map((at) => ({

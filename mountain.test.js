@@ -58,3 +58,27 @@ for (const [i, f] of forks.entries())
       assert.equal(double, lane < 0);
       assert.equal(r.gates, lane > 0 ? 2 : 0);
     });
+import { split, branchLength, rewards, obstacles, route } from "./ride.js";
+import { jumps } from "./jumps.js";
+test("separate roads meet smoothly and every target belongs to its physical road", () => {
+  for (const f of forks) {
+    let separate = 0;
+    for (let d = f; d <= f + branchLength; d++) {
+      assert.ok(Math.abs(split(d + 1) - split(d)) < 0.36);
+      if (split(d) > 4) separate++;
+    }
+    assert.ok(separate > 150);
+    for (const d of [f, f + branchLength]) {
+      assert.equal(split(d), 0);
+      assert.ok(split(d - 1) + split(d + 1) < 0.02);
+    }
+  }
+  for (const { at, lane } of [
+    ...rewards,
+    ...jumps,
+    ...obstacles.map(([at, , , lane]) => ({ at, lane })),
+  ]) {
+    assert.equal(!!lane, route(at) >= 0, String(at));
+    if (lane) assert.ok(split(at) > 4, String(at));
+  }
+});

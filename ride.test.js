@@ -24,7 +24,7 @@ for (let turn of [-1, 1])
     assert.deepEqual(r.choices, [turn, turn]);
     assert.equal(r.d, finish);
     assert.equal(r.v, 0);
-    assert.equal(split(500), 6);
+    assert.equal(split(500), 17);
   });
 test("branch obstacles affect only the selected road", () => {
   const run = (side) => {

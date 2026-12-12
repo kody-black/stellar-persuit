@@ -23,14 +23,20 @@ export const obstacles = [
 ];
 const hazards = [...obstacles, [rockAt]];
 export const clamp = (x, m = 0, M = 1) => Math.min(M, Math.max(m, x));
+export const branchLength = 210;
+// Ease out to two independent roads, hold the gap, then merge tangentially.
 export function split(d) {
-  for (const f of forks)
-    if (d > f && d < f + 210)
-      return 6 * Math.sin(Math.PI * clamp((d - f) / 210)) ** 2;
+  for (const f of forks) {
+    const u = Math.min(d - f, f + branchLength - d);
+    if (u > 0) {
+      const t = clamp(u / 72);
+      return 17 * t * t * (3 - 2 * t);
+    }
+  }
   return 0;
 }
 export function route(d) {
-  return forks.findIndex((f) => d >= f && d < f + 210);
+  return forks.findIndex((f) => d >= f && d < f + branchLength);
 }
 export const cruise = 25,
   sprint = 36;
@@ -40,16 +46,16 @@ const trails = [
   [90, 0, 2.3],
   [185, 2.3, -1.4],
   [290, 1.5, 0],
-  [409, -1, -2, -1],
+  [426, -1, -2, -1],
   [468, -2, -1, -1],
   [526, -1, -2, -1],
-  [600, 0, 2],
+  [610, 0, 2],
   [687, 2, -2.4],
   [800, -2, 1.5],
   [890, 2, 1],
   [1000, 1, -2],
   [1075, -2, 0],
-  [1145, 0, -2, -1],
+  [1161, 0, -2, -1],
   [1200, -2, -2.7, -1],
   [1265, -2, 1, -1],
   [1350, 1, 2],

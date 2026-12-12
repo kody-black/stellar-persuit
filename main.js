@@ -4,7 +4,7 @@ import { guidance } from "./guidance.js";
 import { landingWindow } from "./tricks.js";
 import { curvature } from "./corners.js";
 import { arrivalShot } from "./arrival.js";
-import { elevation, grade, center } from "./mountain.js";
+import { elevation, grade } from "./mountain.js";
 import { bestRun, clock, compare, finishTime } from "./pace.js";
 import { objectives } from "./badges.js";
 
@@ -17,7 +17,7 @@ import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
 import * as T from "three";
-import { reset, tick, finish, clamp, route } from "./ride.js";
+import { reset, tick, finish, clamp, route, forks } from "./ride.js";
 import { cyclist } from "./rider.js";
 import { landscape, path, halo } from "./landscape.js";
 const $ = (s) => document.querySelector(s);
@@ -203,7 +203,9 @@ function render() {
   const lean = r.lean * (shot ? Math.exp(-(time - arrival) * 4) : 1);
   const home = mode === "home" && camera.aspect > 0.85,
     d = r.d + (shot?.coast ?? 0),
-    side = r.choices[route(d)] || 1,
+    junction = route(d),
+    side = r.choices[junction] || 0,
+    lookSide = side ? side * clamp((d - forks[junction]) / 12) : 0,
     x = path(d, side) + r.x;
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
@@ -224,7 +226,7 @@ function render() {
   bike.rotation.order = "YXZ";
   bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
   shadow.material.opacity = 0.6 / (1 + r.height * 2);
-  const turn = curvature(d);
+  const turn = curvature(d, (u) => path(u, lookSide));
   const bank = clamp(turn * velocity * velocity * 0.022, -0.24, 0.24);
   bike.rotation.z = -bank - 0.122 * lean + 0.017 * Math.sin(phase);
   bike.rotation.y = -heading - 0.15 * lean;
@@ -258,7 +260,10 @@ function render() {
   camera.rotation.order = "YXZ";
   camera.rotation.y = home
     ? -0.18
-    : -Math.atan((center(d + 12) - center(d) + 5.6 * Math.tan(heading)) / 18) -
+    : -Math.atan(
+        (path(d + 12, lookSide) - path(d, lookSide) + 5.6 * Math.tan(heading)) /
+          18,
+      ) -
       lean * 0.038;
   if (shot) {
     camera.position.x += Math.tan(heading) * shot.push;

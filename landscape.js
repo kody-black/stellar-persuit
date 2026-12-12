@@ -1,4 +1,4 @@
-import { scenery } from "./scenery.js";
+import { scenery, ribbon } from "./scenery.js";
 import { slots } from "./journey.js";
 import { roadEvents } from "./event-art.js";
 import { bends } from "./corners.js";
@@ -8,7 +8,7 @@ import { jumps } from "./jumps.js";
 import { collectibles } from "./collectibles.js";
 import { obstacleX } from "./ride.js";
 import * as T from "three";
-import { split, obstacles, route, clamp } from "./ride.js";
+import { split, obstacles, forks, branchLength, clamp } from "./ride.js";
 let seed = 125;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -175,7 +175,7 @@ export function landscape(scene) {
   // The road shelf narrows into the clouds on both sides. Use the same
   // surface for trees and terrain, leaving space for both fork lanes.
   const shoulder = (d, x) =>
-    Math.max(0, Math.abs(x) - 12) *
+    Math.max(0, Math.abs(x) - 12 - split(d)) *
     (0.85 +
       0.21 * Math.sin(0.22 * x + 0.08 * d) +
       0.14 * Math.cos(0.31 * x - 0.12 * d));
@@ -217,8 +217,74 @@ export function landscape(scene) {
     guide = basic({ color: 0x8cfaff });
   const stone = new T.DodecahedronGeometry(1, 0),
     rock = new T.MeshStandardMaterial({ color: 0x425069, flatShading: true });
+  const junctions = [];
   const shore = [],
     drawScenery = scenery(scene, grove);
+  // Colour begins before the decision line. Continue it along the outside
+  // edge until the two roads share a centre again.
+  const arch = new T.TorusGeometry(5.1, 0.085, 6, 32, Math.PI);
+  const archLight = basic({ color: 0x68ffed });
+  const post = new T.PlaneGeometry();
+  for (const f of forks) {
+    const junction = new T.Group();
+    scene.add(junction);
+    for (const lane of [-1, 1]) {
+      const paint = lane < 0 ? 0xffbf54 : 0x49eede;
+      const rows = [];
+      for (let d = f - 56; d <= f + branchLength; d++) {
+        for (const edge of [-1, 1])
+          rows.push(
+            path(d, lane) + lane * 3.78 + 0.085 * edge,
+            elevation(d) + 0.016,
+            -d,
+          );
+      }
+      ribbon(junction, paint, rows);
+      // Road arrows lean into the turn before the player commits.
+      for (let d = f - 36; d < f; d += 12) {
+        const x = center(d) + lane * 1.9;
+        for (const side of [-1, 1]) {
+          const points = [];
+          for (let i = 0; i <= 3; i++)
+            for (const edge of [-1, 1])
+              points.push(
+                x +
+                  lane * 0.25 * i +
+                  side * 0.31 * (3 - i) +
+                  edge * 0.17 +
+                  center(d + i) -
+                  center(d),
+                elevation(d + i) + 0.025,
+                -d - i,
+              );
+          ribbon(junction, paint, points);
+        }
+      }
+    }
+    const pines = new T.InstancedMesh(post, grove, 96);
+    for (let i = 0; i < pines.count; i++) {
+      const d = f + 40 + i * 1.35,
+        h = 7 + 5 * Math.sin(i * 23) ** 2;
+      pines.setMatrixAt(
+        i,
+        new T.Matrix4()
+          .makeScale(0.48 * h, h, 1)
+          .setPosition(
+            path(d, -1) + (i % 2 ? 1 : -1) * (7.8 + (i % 4)),
+            elevation(d) + h / 2 - 0.18,
+            -d,
+          ),
+      );
+    }
+    junction.add(pines);
+    for (let j = 0; j < 9; j++) {
+      const d = f + 47 + j * 14;
+      const hoop = new T.Mesh(arch, archLight);
+      hoop.position.set(path(d, 1), elevation(d), -d);
+      junction.add(hoop);
+    }
+    junctions.push([junction, f]);
+  }
   for (let start = -40; start < 2000; start += 40) {
     let group = new T.Group();
 
@@ -406,7 +472,7 @@ export function landscape(scene) {
   const rib = new T.TorusGeometry(5.6, 0.185, 6, 32, Math.PI);
   const trim = new T.TorusGeometry(5.42, 0.044, 6, 32, Math.PI);
   for (const [group, start] of chunks) {
-    if (start !== 920 && start !== 1120) continue;
+    if (start !== 920) continue;
     for (let j = 0; j < 40; j += 10) {
       const d = start + j;
       for (const [geometry, material] of [
@@ -545,6 +611,8 @@ export function landscape(scene) {
   });
   return (r, t) => {
     drawEvents(r);
+    for (const [group, f] of junctions)
+      group.visible = r.d > f - 210 && r.d < f + branchLength + 12;
     drawScenery(r, t);
     for (const [i, m] of shore) m.visible = r.course[i].kind !== 1;
     drawRewards(r, t);
