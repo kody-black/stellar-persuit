@@ -35,20 +35,6 @@ test("local rain, lake mist and gusts fade before starfall", () => {
     }
   }
 });
-import { entry, exit, offset } from "./moon.js";
-test("moon trail isolates main gates and rejoins", () => {
-  const r = reset();
-  r.d = entry - 1;
-  r.v = 25;
-  r.x = 3;
-  r.flag = 7;
-  while (r.d < exit) tick(r, { pedal: true, turn: r.x > 0.3 ? -1 : 0 }, 1 / 60);
-  assert.ok(r.secret && r.moon);
-  assert.equal(r.score, 1650);
-  assert.equal(r.flag, 9);
-  assert.equal(offset(entry) + offset(exit), 0);
-  assert.equal(reset().secret, false);
-});
 import { catchComet } from "./events.js";
 test("comets repeat with course and grant optional reward once", () => {
   for (let seed = 0; seed < 6; seed++) {

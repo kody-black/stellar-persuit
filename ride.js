@@ -1,4 +1,3 @@
-import { discover, onMain } from "./moon.js";
 import { journey, line } from "./journey.js";
 import { rockAt, rockX, comet, catchComet, catchWind } from "./events.js";
 import { brace, trick, breakChain } from "./tricks.js";
@@ -89,10 +88,8 @@ export function reset(mirror = 1, seed = 0) {
     mirror,
     seed,
     course,
-    secret: false,
     comet: comet(seed, mirror),
     caught: false,
-    moon: false,
     pickups: rewards.map((item) => line(course, item)),
     badges: [],
     notice: 0,
@@ -215,12 +212,10 @@ export function tick(r, input, dt) {
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
   recordSplit(r, before);
-  discover(r, before);
   slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
-  const active = (lane, at) =>
-    onMain(r, at) && (!lane || lane === r.choices[route(at)]);
+  const active = (lane, at) => !lane || lane === r.choices[route(at)];
   for (const pad of jumps) {
     if (!crossed(pad.at) || !active(pad.lane, pad.at)) continue;
     if (pad.pair === 1) r.paired = false;

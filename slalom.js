@@ -7,7 +7,6 @@ export function slalom(r, before) {
   const i = r.flag;
   if (!(before < flags[i] && r.d >= flags[i])) return;
   r.flag++;
-  if (r.secret) return;
   if (i % 3 === 0) r.chain = 0;
   const inside = Math.abs(r.x - flagX(i, r.mirror)) <= 1.08;
   r.flagFlash = 0.68;

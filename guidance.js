@@ -1,4 +1,3 @@
-import { entry, exit, moon } from "./moon.js";
 import { forecast } from "./events.js";
 import { bendAt } from "./corners.js";
 import { direction } from "./slalom.js";
@@ -10,13 +9,6 @@ export function guidance(r, touch, ready, slope) {
   const d = r.d,
     side = r.choices[route(d)];
   if (r.hit) return "碰撞减速";
-  if (d > 1580 && d < entry) return "金线尽头 · 靠最右 →";
-  if (r.secret && d < exit)
-    return d < moon
-      ? "发现月径 +400 · 穿过金环"
-      : r.moon
-        ? "揽月 +1250 · 冲刺"
-        : "月径 · 即将汇合";
   if (ready) return touch ? "点按落地" : "按 J 落地";
   if (r.land && r.perfect)
     return r.doubleLand ? "双跳 +800 · 精准 +250" : "精准落地 +250 · 提速";
