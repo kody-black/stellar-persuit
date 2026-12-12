@@ -376,14 +376,15 @@ button {
   transform: none;
 }
 #pad button:not(#boost, #jump) {
-  width: 33%;
+  width: calc(var(--gap) + var(--thumb) + 4px);
   height: 100%;
-  padding: 0 var(--gap) var(--base);
+  padding: 0 4px var(--base) var(--gap);
   align-items: end;
   justify-content: start;
   border: none;
 }
 #pad button[data-action="right"] {
+  padding-inline: 4px var(--gap) !important;
   justify-content: end !important;
 }
 #pad button:not(#boost, #jump) svg {
@@ -452,50 +453,6 @@ button {
   font-size: 12px;
   top: max(74px, calc(env(safe-area-inset-top) + 60px));
   padding: 7px 13px;
-}
-@container (orientation: portrait) {
-  main,
-  [data-mode="end"] main {
-    left: 5%;
-    width: 90%;
-    text-align: center;
-    top: max(16cqh, 90px);
-    bottom: auto;
-  }
-  [data-mode="end"] main {
-    top: auto;
-    bottom: 12%;
-  }
-  h1,
-  [data-mode="end"] h1 {
-    font-size: 14cqw;
-  }
-  .label {
-    justify-content: center;
-    font-size: 11px;
-  }
-  .label i {
-    display: none;
-  }
-  #start {
-    margin: 3cqh auto 0;
-    height: 50px;
-    padding: 0 30px;
-  }
-  .brand {
-    font-size: 10px;
-    gap: 4px;
-  }
-  .brand svg {
-    width: 33px;
-  }
-  p {
-    letter-spacing: 0.05em;
-    font-size: clamp(12px, 3.4cqw, 17px);
-  }
-  #shade {
-    background: linear-gradient(#05142799, transparent 60%, #001126ba);
-  }
 }
 @container (max-height: 550px) and (orientation: landscape) {
   main {
@@ -585,17 +542,6 @@ button {
     font-size: 13px;
   }
 }
-@container (max-width: 355px) {
-  #pad button {
-    width: 50px;
-    height: 50px;
-  }
-  .touch section {
-    font-size: 10px;
-    width: 45cqw;
-  }
-}
-
 #sky img:nth-child(2) {
   --mix: 0;
 }
@@ -619,7 +565,7 @@ body.rotated {
   transform-origin: top left;
   transform: translateX(100vw) rotate(90deg);
 }
-.rotated :is(header, #pad) {
+.rotated header {
   padding-left: env(safe-area-inset-top);
   padding-right: env(safe-area-inset-bottom);
 }
@@ -689,11 +635,6 @@ body.rotated {
     font-size: 12px;
   }
 }
-@container (orientation:portrait) {
-  [data-mode="end"] main {
-    bottom: 15%;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   [data-mode="end"] :is(main, #watch) {
     animation: none;
@@ -716,7 +657,7 @@ body.rotated {
 }
 .rotated.touch #pad {
   --base: 6cqh;
-  --gap: max(4cqw, env(safe-area-inset-bottom));
+  --gap: max(4cqw, env(safe-area-inset-top), env(safe-area-inset-bottom));
 }
 .rotated.touch section,
 .rotated.touch #scoreboard {
@@ -892,4 +833,23 @@ body.rotated {
   background: #a0ffed;
   color: #0d2238;
   box-shadow: 0 0 20px #60ffea66;
+}
+@container (max-width: 540px) {
+  #pad :is(#jump, #boost) {
+    bottom: calc(var(--base) + var(--thumb) + 8px);
+    min-width: 72px;
+    padding: 0 8px;
+  }
+  #pad #jump {
+    left: var(--gap);
+  }
+  #pad #boost {
+    right: var(--gap);
+  }
+  #pad button[data-action]:not(#jump, #boost) {
+    height: calc(var(--thumb) + var(--base));
+  }
+  .touch[data-mode="ride"] #pad {
+    height: 65%;
+  }
 }

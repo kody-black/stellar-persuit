@@ -11,6 +11,15 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body data-mode="home">
+    <script>
+      if (
+        matchMedia("(pointer: coarse)").matches ||
+        navigator.maxTouchPoints > 0
+      ) {
+        document.body.classList.add("touch");
+        document.body.classList.toggle("rotated", innerHeight > innerWidth);
+      }
+    </script>
     <div id="sky" aria-hidden="true">
       <img
         src="./dusk.webp"
