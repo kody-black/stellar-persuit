@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>追星之旅 · Stellar Pursuit</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body data-mode="home">
+    <div id="sky"></div>
+    <canvas id="world"></canvas><canvas id="weather"></canvas>
+    <div id="shade"></div>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="star" viewBox="0 0 40 40">
+        <path
+          fill="currentColor"
+          d="M20 0Q21 18 40 20Q21 22 20 40Q18 22 0 20Q18 18 20 0"
+        />
+      </symbol>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 52 42" width="48">
+          <use href="#star" width="31" height="31" x="9" y="5" />
+          <ellipse
+            cx="25"
+            cy="21"
+            rx="26"
+            ry="6"
+            transform="rotate(-32 25 21)"
+            stroke="currentColor"
+            fill="none"
+          />
+          <use href="#star" width="9" height="9" x="35" /></svg
+        >STELLAR PURSUIT
+      </div>
+      <nav>
+        <button id="pause" aria-label="暂停">
+          <svg><path d="M9 5v14m6-14v14" stroke-width="3" /></svg>
+        </button>
+        <button id="sound" aria-label="声音" aria-pressed="false">
+          <svg>
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            <path id="wave" d="M16 9q3 3 0 6M19 6q6 6 0 12" />
+            <path id="mute" d="M17 10l5 5m0-5-5 5" />
+          </svg>
+        </button>
+        <button id="full" aria-label="全屏">
+          <svg><path d="M4 10V5h5m6 0h5v5m0 4v5h-5m-6 0H4v-5" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="label"><i></i><span id="eyebrow">GEMINIDS · 12.14</span></div>
+      <h1>追星之旅</h1>
+      <p id="tag">骑过漫长的雨夜，追逐双子座流星雨。</p>
+      <button id="start">
+        <svg viewBox="0 0 20 20">
+          <path d="M4 2L18 10 4 18Z" fill="currentColor" /></svg
+        ><span>开始骑行</span>
+      </button>
+    </main>
+    <footer>
+      <div class="keys">
+        <kbd>W</kbd> 加速 <kbd>S</kbd> 刹车 <kbd>A</kbd><kbd>D</kbd> 转向
+        <svg
+          width="17"
+          height="23"
+          viewBox="0 0 18 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <rect x="2" y="1" width="14" height="22" rx="7" />
+          <path d="M9 5v5" />
+        </svg>
+        鼠标拖动
+      </div>
+      <div class="place">
+        <svg
+          width="34"
+          height="32"
+          viewBox="0 0 36 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M6 19a6 6 0 0 1 2-12 9 9 0 0 1 17 3 5 5 0 0 1 1 10H8M12 23l-2 5m9-5-2 5m9-5-2 5"
+          />
+        </svg>
+        <div>雾松山谷<small>17:40 &nbsp; / &nbsp; 小雨</small></div>
+      </div>
+    </footer>
+    <section>
+      <span id="area"></span><progress max="1800" value="0"></progress
+      ><span id="distance"></span>
+    </section>
+    <aside></aside>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

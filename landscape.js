@@ -1,0 +1,251 @@
+import * as T from "three";
+import { split, obstacles, route, clamp } from "./ride.js";
+let seed = 125;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+export const center = (d) => 6 * Math.sin(d * 0.024) + 11 * Math.sin(d * 0.009);
+export function path(d, side) {
+  return center(d) + side * split(d);
+}
+function texture(w, h, paint) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  paint(c.getContext("2d"), w, h);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  return t;
+}
+function pine(g, w, h) {
+  g.fillStyle = g.strokeStyle = "#091f28";
+  g.fillRect(w / 2 - 3, 10, 6, h);
+  for (let i = 0; i < 230; i++) {
+    let y = 8 + rand() * h * 0.88,
+      x = (rand() - 0.5) * w * Math.pow(y / h, 0.78),
+      drop = rand() * 67;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(w / 2, y);
+    g.lineTo(w / 2 + x, y + drop);
+    g.stroke();
+    for (let j = 0; j < 38; j++) {
+      let u = rand(),
+        a = w / 2 + x * u,
+        b = y + drop * u;
+      g.beginPath();
+      g.moveTo(a - 6, b);
+      g.lineTo(a + rand() * 23 - 11, b + rand() * 38 - 12);
+      g.lineTo(a + 6, b);
+      g.fill();
+    }
+  }
+}
+function asphalt(g, w, h) {
+  g.fillStyle = "#314254";
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 32000; i++) {
+    let x = rand() * w,
+      y = rand() * h;
+    g.fillStyle = rand() > 0.38 ? "#14253842" : "#aec4d72a";
+    g.fillRect(x, y, rand() * 18, rand() * 4);
+  }
+  for (let x of [38, w - 38]) {
+    g.fillStyle = "#c8cec6";
+    g.fillRect(x - 4, 0, 8, h);
+  }
+  g.fillStyle = "#ffe4aa";
+  g.fillRect(w / 2 - 5, 0, 10, h * 0.42);
+  for (let i = 0; i < 170000; i++) {
+    g.fillStyle = rand() > 0.5 ? "#ffffff2a" : "#05101c60";
+    g.fillRect(rand() * w, rand() * h, 2, 2);
+  }
+}
+const glow = texture(128, 128, (g) => {
+  const a = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  a.addColorStop(0, "#fff");
+  a.addColorStop(0.12, "#ffbd76a0");
+  a.addColorStop(0.4, "#ff952537");
+  a.addColorStop(1, "#fa903000");
+  g.fillStyle = a;
+  g.fillRect(0, 0, 128, 128);
+});
+export function halo(parent, x, y, z, w, h, color = 0xffffff) {
+  const m = new T.Sprite(
+    new T.SpriteMaterial({
+      map: glow,
+      color,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+      fog: false,
+    }),
+  );
+  m.position.set(x, y, z);
+  m.scale.set(w, h, 1);
+  parent.add(m);
+  return m;
+}
+export function landscape(scene) {
+  const basic = (props) => new T.MeshBasicMaterial(props);
+  const road = texture(768, 768, asphalt);
+  road.wrapT = T.RepeatWrapping;
+  const asphaltMat = new T.MeshPhongMaterial({
+    map: road,
+    specular: 0x84705c,
+    shininess: 32,
+  });
+  const box = new T.BoxGeometry();
+  function block(parent, color, x, y, z, w, h, d) {
+    let m = new T.Mesh(box, basic({ color }));
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+  const grove = basic({
+    map: texture(384, 768, pine),
+    side: T.DoubleSide,
+    alphaTest: 0.42,
+  });
+  const grass = basic({
+    map: texture(512, 128, (g, w, h) => {
+      g.fillStyle = "#101f23";
+      for (let i = 0; i < 850; i++) {
+        let x = rand() * w;
+        g.beginPath();
+        g.moveTo(x - 4, h);
+        g.lineTo(x + rand() * 35 - 18, rand() * h);
+        g.lineTo(x + 6, h);
+        g.fill();
+      }
+    }),
+    side: T.DoubleSide,
+    alphaTest: 0.4,
+  });
+  const chunks = [];
+  for (let start = -40; start < 2000; start += 40) {
+    let group = new T.Group();
+    scene.add(group);
+    chunks.push([group, start]);
+    function strip(side, width, y, mat, offset = 0, height = 0) {
+      const v = [],
+        uv = [],
+        indices = [];
+      for (let j = 0; j <= 40; j++) {
+        const d = start + j,
+          x = path(d, side) + offset;
+        v.push(x - width / 2, y, -d, x + width / 2, y + height, -d);
+        uv.push(0, d / 9, 1, d / 9);
+        const i = j * 2;
+        if (j) indices.push(i - 2, i - 1, i, i, i - 1, i + 1);
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      group.add(new T.Mesh(geo, mat));
+    }
+    strip(0, 160, -0.06, basic({ color: 0x172f32 }));
+    for (let s of [-1, 1]) {
+      strip(s, 8, s * 0.002, asphaltMat);
+      const foliage = (count, mat, blade) => {
+        let m = new T.InstancedMesh(new T.PlaneGeometry(), mat, count);
+        for (let i = 0; i < count; i++) {
+          const d = start + rand() * 40,
+            dist = blade ? 4.26 + rand() * 2 : 8 + rand() * 46;
+          let h = blade
+            ? 0.2 + rand() * 0.65
+            : (4 + rand() * 14) *
+              (d < 150
+                ? 0.35
+                : d > 1670
+                  ? 0.09
+                  : d > 610 && d < 970 && s > 0
+                    ? 0.12
+                    : 0.73);
+          let matrix = new T.Matrix4().makeScale(blade ? 2 : h * 0.46, h, 1);
+          matrix.setPosition(path(d, s) + s * dist, h / 2 - 0.11, -d);
+          m.setMatrixAt(i, matrix);
+        }
+        group.add(m);
+      };
+      foliage(48, grove, false);
+      foliage(55, grass, true);
+      strip(s, 0.14, 0.59, basic({ color: 0x455260 }), s * 4.26);
+      strip(
+        s,
+        0.16,
+        0.45,
+        basic({ color: 0x26323a, side: T.DoubleSide }),
+        s * 4.26,
+        0.15,
+      );
+      for (let j = 0; j < 40; j += 5) {
+        let d = start + j,
+          x = path(d, s) + 4.3 * s;
+        block(group, 0x25303a, x, 0.31, -d, 0.13, 0.77, 0.14);
+        block(group, 0xffcf80, x, 0.655, -d + 0.08, 0.115, 0.09, 0.02);
+        if (j % 10 === 0) halo(group, x, 0.66, -d + 0.11, 0.61, 0.48);
+      }
+      if (start >= 1680) continue;
+      let d = start + (s === 1 ? 12 : 32),
+        x = path(d, s) + s * 4.8;
+      block(group, 0x1b2731, x, 2.9, -d, 0.094, 5.85, 0.094);
+      block(group, 0x1a2935, x - s * 0.74, 5.83, -d, 1.56, 0.09, 0.11);
+      block(group, 0xffe3b4, x - s * 1.32, 5.76, -d, 0.62, 0.08, 0.24);
+      halo(group, x - s * 1.32, 5.71, -d, 4, 3.6);
+      halo(group, x - s * 1.32, 5.68, -d, 1.4, 0.5);
+    }
+  }
+  const items = obstacles.map(([at, x, odd, lane]) => {
+    const group = new T.Group();
+    scene.add(group);
+    if (odd) {
+      const crystal = new T.Mesh(
+        new T.OctahedronGeometry(1),
+        new T.MeshStandardMaterial({
+          color: 0x6133ac,
+          emissive: 0x451380,
+          flatShading: true,
+        }),
+      );
+      group.add(crystal);
+      group.add(
+        new T.LineSegments(
+          new T.EdgesGeometry(crystal.geometry),
+          new T.LineBasicMaterial({ color: 0xe1baff }),
+        ),
+      );
+    } else {
+      for (let s of [-1, 1])
+        block(group, 0x24262a, s * 0.87, 0.55, 0, 0.116, 1.1, 0.17);
+      for (let i = -4; i <= 4; i++)
+        block(
+          group,
+          i % 2 ? 0xffffff : 0xff451a,
+          i * 0.29,
+          0.79,
+          0,
+          0.291,
+          0.42,
+          0.18,
+        );
+      for (let s of [-1, 1]) halo(group, s, 1.1, 0, 1.7, 1.7);
+    }
+    return { at, x, group, odd, lane };
+  });
+  return (r, t) => {
+    for (const [g, d] of chunks) g.visible = d >= r.d - 50 && d < r.d + 160;
+    for (const { at, x, group, odd, lane } of items) {
+      group.visible = at > r.d - 2 && at < r.d + 140;
+      if (!group.visible) continue;
+      const side = lane || 1;
+      group.position.set(
+        path(at, side) + x,
+        odd ? 1.15 + 0.22 * Math.cos(t * 2) : 0,
+        -at,
+      );
+      if (odd) group.rotation.y = t;
+    }
+  };
+}

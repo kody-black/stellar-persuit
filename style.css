@@ -1,0 +1,275 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #102136 url(/dusk.png) center/100% 100% no-repeat;
+  color: #fffaf1;
+  font:
+    15px Arial,
+    "Noto Sans CJK SC",
+    sans-serif;
+  overflow: hidden;
+  height: 100dvh;
+  user-select: none;
+  touch-action: none;
+  --gold: #ffdb9e;
+  --edge: 4.5vw;
+}
+canvas,
+#sky,
+#shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#sky {
+  background: url(/night.png) center/100% 100%;
+  opacity: 0;
+}
+#shade {
+  background:
+    linear-gradient(0deg, #020c19e6, transparent 23%),
+    linear-gradient(90deg, #03132688, transparent 58%),
+    radial-gradient(ellipse, #0120 53%, #01081655);
+}
+header,
+footer,
+section,
+.keys,
+nav,
+.brand,
+.place,
+.label,
+button {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+section {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  justify-content: space-between;
+}
+header {
+  top: 5vh;
+}
+footer,
+section {
+  bottom: 5.5vh;
+}
+.brand {
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  gap: 12px;
+}
+.brand svg,
+.place svg {
+  color: var(--gold);
+}
+nav {
+  gap: 12px;
+}
+button {
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  justify-content: center;
+  transition: 0.2s;
+}
+nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff55;
+  background: #0f213457;
+}
+nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+  box-shadow: 0 0 24px #ffc87b40;
+}
+main {
+  position: absolute;
+  top: 30%;
+  left: 8%;
+}
+.label {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  font-weight: bold;
+  gap: 18px;
+}
+i {
+  width: 44px;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+}
+i:after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+h1 {
+  font:
+    700 clamp(54px, 7.3vw, 140px)/1.25 "Songti SC",
+    "Noto Serif CJK SC",
+    serif;
+  letter-spacing: 0.06em;
+  margin: 0.18em 0 0.15em -0.045em;
+  text-shadow: 0 5px 30px #09223d55;
+}
+p {
+  font-size: clamp(15px, 1.28vw, 23px);
+  letter-spacing: 0.12em;
+  margin: 0;
+  text-shadow: 0 2px 6px #00132c;
+}
+#start {
+  margin-top: 5.5vh;
+  gap: 14px;
+  padding: 0 38px;
+  height: 58px;
+  border-radius: 36px;
+  background: linear-gradient(110deg, #ffe6b7, #ffc67e);
+  font: bold 17px sans-serif;
+  letter-spacing: 0.15em;
+  color: #1e2630;
+  box-shadow: 0 6px 32px #ffc17e33;
+}
+#start svg {
+  width: 16px;
+}
+.keys,
+.place {
+  gap: 10px;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+}
+kbd {
+  border: 1px solid #ffffff88;
+  border-radius: 6px;
+  min-width: 27px;
+  text-align: center;
+  padding: 4px;
+  background: #ffffff0a;
+  font: 14px Arial;
+}
+kbd:not(:first-child),
+.keys svg {
+  margin-left: 16px;
+}
+kbd + kbd {
+  margin-left: -5px !important;
+}
+small {
+  display: block;
+  color: #d1dbe1;
+  margin-top: 4px;
+  font-size: 12px;
+}
+section,
+aside,
+#pause,
+body:not([data-mode="home"]) footer,
+[data-mode="ride"] main,
+[aria-pressed="true"] #mute,
+[aria-pressed="false"] #wave {
+  display: none;
+}
+[data-mode="ride"] :is(section, #pause) {
+  display: flex;
+}
+[data-mode="ride"] #shade {
+  background: linear-gradient(transparent 80%, #0009);
+}
+progress {
+  width: 46%;
+  height: 6px;
+  accent-color: var(--gold);
+}
+aside {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 16%;
+  background: #071b30ba;
+  padding: 12px 24px;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+[data-mode="ride"] aside:not(:empty) {
+  display: block;
+}
+[data-mode="end"] main {
+  top: auto;
+  bottom: 10%;
+}
+[data-mode="end"] h1 {
+  font-size: 4.3vw;
+}
+@media (max-width: 760px), (max-height: 550px) {
+  .brand {
+    font-size: 10px;
+    gap: 5px;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    width: 34px;
+    height: 34px;
+  }
+  .keys {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .place {
+    display: none;
+  }
+  main {
+    top: 23%;
+    left: 5%;
+  }
+  h1 {
+    font-size: 9vw;
+  }
+  p {
+    font-size: 13px;
+  }
+  #start {
+    height: 44px;
+    padding: 0 22px;
+    font-size: 14px;
+  }
+  .keys svg,
+  kbd:not(:first-child) {
+    margin-left: 6px;
+  }
+  section {
+    font-size: 11px;
+  }
+  progress {
+    width: 32%;
+  }
+}

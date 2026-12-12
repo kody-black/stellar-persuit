@@ -3,12 +3,12 @@ export const finish = 1800,
 export const obstacles = [
   [155, 0],
   [278, -2],
-  [492, 0],
-  [544, 1.8, true],
+  [492, 0, false, 1],
+  [544, 1.8, true, -1],
   [786, 1, true],
   [965, -1],
-  [1230, 0, true],
-  [1290, -2],
+  [1230, 0, true, -1],
+  [1290, -2, false, 1],
   [1480, 0],
   [1600, 2, true],
 ];
@@ -36,7 +36,8 @@ export function tick(r, input, dt) {
   r.d = Math.min(finish, r.d + r.v * dt);
   for (const f of forks)
     if (before < f && r.d >= f) r.choices.push(r.x < 0 ? -1 : 1);
-  for (const [at, x, odd] of obstacles) {
+  for (const [at, x, odd, lane] of obstacles) {
+    if (lane && lane !== r.choices[route(at)]) continue;
     if (before < at && r.d >= at && Math.abs(x - r.x) < (odd ? 1.22 : 1.55)) {
       r.v *= 0.23;
       r.hit = 1.1;
