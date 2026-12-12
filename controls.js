@@ -1,5 +1,5 @@
 import { point } from "./display.js";
-import { clamp } from "./ride.js";
+import { clamp } from "./course.js";
 export const touch =
   matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 document.body.classList.toggle("touch", touch);

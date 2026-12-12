@@ -1,3 +1,4 @@
+import { path } from "./course.js";
 import { advance } from "./timing.js";
 import { diagnostics } from "./diagnostics.js";
 const sample = diagnostics();
@@ -22,7 +23,7 @@ const drawSky = createSky();
 import * as T from "three";
 import { reset, tick, finish, clamp, route, forks } from "./ride.js";
 import { cyclist } from "./rider.js";
-import { landscape, path, halo } from "./landscape.js";
+import { landscape, halo } from "./landscape.js";
 const $ = (s) => document.querySelector(s);
 const renderer = new T.WebGLRenderer({
   canvas: $("#world"),

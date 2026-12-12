@@ -25,3 +25,16 @@ test("bounded simulation at four frame rates covers all courses and mirrors", ()
         assert.ok(Number.isFinite(r.score));
       }
 });
+import { pickupX, path, split } from "./course.js";
+test("world coordinates and magnet respect the selected road", () => {
+  const r = reset();
+  r.d = 425;
+  r.x = 3;
+  r.magnet = 2;
+  r.choices = [1];
+  const star = r.pickups.find((p) => p.at === 426);
+  assert.equal(pickupX(r, star), star.x);
+  r.choices = [-1];
+  assert.ok(pickupX(r, star) > 2);
+  assert.ok(Math.abs(path(426, 1) - path(426, -1) - 2 * split(426)) < 1e-8);
+});

@@ -1,9 +1,9 @@
 import { elevation, grade } from "./mountain.js";
-import { flags, flagX, starX } from "./slalom.js";
+import { flags, flagX } from "./slalom.js";
 import * as T from "three";
-import { rewards, route } from "./ride.js";
+import { rewards, path, pickupX } from "./course.js";
 
-export function collectibles(scene, path, halo) {
+export function collectibles(scene, halo) {
   const shape = new T.Shape();
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4,
@@ -96,12 +96,9 @@ export function collectibles(scene, path, halo) {
 
     objects.forEach((g, i) => {
       const { at, lane, gate } = rewards[i];
-      const selected = r.choices[route(at)];
       g.visible = at > r.d && at - r.d < 98;
       if (g.visible && !gate) {
-        g.position.x =
-          path(at, lane || 1) +
-          (lane && lane !== selected ? r.pickups[i].x : starX(r, r.pickups[i]));
+        g.position.x = path(at, lane) + pickupX(r, r.pickups[i]);
         g.position.y = elevation(at) + 1.08 + 0.13 * Math.sin(t * 3 + i);
         g.rotation.y = 0.48 * Math.sin(t * 2 + i);
       }

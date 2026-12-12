@@ -6,15 +6,19 @@ import { suspension } from "./bridge.js";
 import { center, elevation } from "./mountain.js";
 import { jumps } from "./jumps.js";
 import { collectibles } from "./collectibles.js";
-import { obstacleX } from "./ride.js";
+import { obstacleX } from "./course.js";
 import * as T from "three";
-import { split, obstacles, forks, branchLength, clamp } from "./ride.js";
+import {
+  path,
+  split,
+  obstacles,
+  forks,
+  branchLength,
+  clamp,
+} from "./course.js";
 let seed = 125;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-export function path(d, side) {
-  return center(d) + side * split(d);
-}
 function texture(w, h, paint) {
   const c = document.createElement("canvas");
   c.width = w;
@@ -545,7 +549,7 @@ export function landscape(scene) {
     group.add(batch);
   }
   const drawEvents = roadEvents(scene, halo);
-  const drawRewards = collectibles(scene, path, halo);
+  const drawRewards = collectibles(scene, halo);
   const caution = basic({
     map: texture(256, 220, (c, w, h) => {
       c.fillStyle = "#171e29";

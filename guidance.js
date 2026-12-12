@@ -2,7 +2,7 @@ import { forecast } from "./events.js";
 import { bendAt } from "./corners.js";
 import { direction } from "./slalom.js";
 import { jumps } from "./jumps.js";
-import { forks, route } from "./ride.js";
+import { forks, route } from "./course.js";
 
 // One instruction at a time. Time-sensitive controls precede score feedback.
 export function guidance(r, touch, ready, slope) {

@@ -1,4 +1,4 @@
-import { route } from "./ride.js";
+import { route } from "./course.js";
 export function diagnostics() {
   if (!new URLSearchParams(location.search).has("debug")) return;
   const panel = document.createElement("pre");
