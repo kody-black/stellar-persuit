@@ -110,6 +110,10 @@ export function reset(mirror = 1) {
     vertical: 0,
     land: 0,
     jumps: 0,
+    manual: false,
+    freeLand: false,
+    clears: 0,
+    clearFlash: 0,
     carves: 0,
     carving: false,
     carveFlash: 0,
@@ -128,6 +132,7 @@ export function tick(r, input, dt) {
   for (const key of [
     "magnet",
     "carveFlash",
+    "clearFlash",
     "flagFlash",
     "hit",
     "flash",
@@ -166,6 +171,19 @@ export function tick(r, input, dt) {
     -3.5,
     3.5,
   );
+  if (
+    input.jump &&
+    !r.vertical &&
+    !r.height &&
+    !r.land &&
+    !r.hit &&
+    !input.brake &&
+    r.v >= 12 &&
+    finish - r.d > 42
+  ) {
+    r.manual = true;
+    r.vertical = 5.4;
+  }
   airtime(r, dt);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
@@ -179,6 +197,7 @@ export function tick(r, input, dt) {
     if (pad.pair === 1) r.paired = false;
     if (
       !r.vertical &&
+      !r.height &&
       Math.abs(r.x - pad.x) <= 1.24 &&
       r.v >= 12 &&
       !input.brake
@@ -213,7 +232,11 @@ export function tick(r, input, dt) {
     if (!active(lane, at) || !crossed(at)) continue;
     const gap =
       Math.abs(obstacleX(item, r.elapsed) - r.x) - (odd ? 1.22 : 1.55);
-    if (gap < 0) {
+    if (!odd && gap < 0 && r.height >= 1.12) {
+      r.clears++;
+      r.clearFlash = 0.75;
+      r.score += 220;
+    } else if (gap < 0) {
       r.v *= 0.36;
       r.hit = 0.85;
       r.paired = false;

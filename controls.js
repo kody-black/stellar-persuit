@@ -7,10 +7,12 @@ document.body.classList.toggle("touch", touch);
 export function controls(getRide, active, pause, play, retry) {
   const keys = new Set(),
     fingers = new Map();
-  let queued = false;
+  let queued = false,
+    jumping = false;
   function clear() {
     keys.clear();
     queued = false;
+    jumping = false;
     fingers.clear();
     document
       .querySelectorAll(".held")
@@ -41,6 +43,7 @@ export function controls(getRide, active, pause, play, retry) {
       play();
     if (!active()) return;
     keys.add(e.code);
+    if (e.code === "KeyJ") jumping = true;
     if (e.code.startsWith("Shift")) queued = true;
     if (e.code === "Space") e.preventDefault();
   });
@@ -56,6 +59,7 @@ export function controls(getRide, active, pause, play, retry) {
     if (button && !button.dataset.action) return;
     const origin = point(e);
     const action = button?.dataset.action;
+    if (action === "jump") jumping = true;
     if (action === "boost") queued = true;
     button?.classList.add("held");
     fingers.set(e.pointerId, {
@@ -71,7 +75,7 @@ export function controls(getRide, active, pause, play, retry) {
   });
   addEventListener("pointermove", (e) => {
     const f = fingers.get(e.pointerId);
-    if (!f || f.action === "boost") return;
+    if (!f || f.action === "boost" || f.action === "jump") return;
     const { x, y } = point(e);
     const dx = x - f.origin.x,
       dy = y - f.origin.y;
@@ -99,13 +103,15 @@ export function controls(getRide, active, pause, play, retry) {
   return {
     clear,
     read() {
-      const boost = queued;
+      const boost = queued,
+        jump = jumping;
       queued = false;
+      jumping = false;
       // The most recently pressed thumb wins, so fingers can overlap through turns.
       let steer = 0,
         dragging = false;
       for (const f of fingers.values()) {
-        if (f.action === "boost") continue;
+        if (f.action === "boost" || f.action === "jump") continue;
         if (f.action) {
           steer = f.action === "left" ? -1 : 1;
           continue;
@@ -120,6 +126,7 @@ export function controls(getRide, active, pause, play, retry) {
         Number(down("KeyD", "ArrowRight")) - Number(down("KeyA", "ArrowLeft"));
       return {
         boost,
+        jump,
         turn: key || clamp(steer, -1, 1),
         pedal: touch || dragging || down("KeyW", "ArrowUp"),
         brake: down("KeyS", "ArrowDown", "Space"),

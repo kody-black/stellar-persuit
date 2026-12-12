@@ -296,44 +296,48 @@ function render() {
     );
     $("aside").textContent = r.hit
       ? "碰撞减速"
-      : r.close
-        ? "擦身而过  +180"
-        : r.vertical
-          ? "腾空"
-          : r.land
-            ? r.doubleLand
-              ? "双跳落地 +800 · 加速"
-              : "落地  +300"
-            : r.carveFlash
-              ? "完美压弯 +350 · 提速"
-              : r.carving
-                ? "保持内线"
-                : bend && d < bend.at + 10 && r.v > 12
-                  ? bend.side < 0
-                    ? "← 左弯 · 靠左保速"
-                    : "右弯 · 靠右保速 →"
-                  : direction(r) ||
-                    (ramp
-                      ? Math.abs(ramp.x - r.x) < 1.24
-                        ? "金色跳台"
-                        : ramp.x < r.x
-                          ? "← 跳台"
-                          : "跳台 →"
-                      : fork
-                        ? r.x < 0
-                          ? "← 山道双跳 · 风门 →"
-                          : "← 双跳 · 谷道风门 →"
-                        : route(d) >= 0
-                          ? side < 0
-                            ? "左线 · 连续跳台"
-                            : "右线 · 交替风门"
-                          : r.v === 0
-                            ? touch
-                              ? "松开刹车继续"
-                              : "按住 W 或鼠标前进"
-                            : slope < -0.11
-                              ? "下坡 · 顺势加速"
-                              : "");
+      : r.clearFlash
+        ? "跃过路障 +220"
+        : r.close
+          ? "擦身而过  +180"
+          : r.vertical || r.height
+            ? "腾空"
+            : r.land
+              ? r.freeLand
+                ? "平稳落地"
+                : r.doubleLand
+                  ? "双跳落地 +800 · 加速"
+                  : "落地  +300"
+              : r.carveFlash
+                ? "完美压弯 +350 · 提速"
+                : r.carving
+                  ? "保持内线"
+                  : bend && d < bend.at + 10 && r.v > 12
+                    ? bend.side < 0
+                      ? "← 左弯 · 靠左保速"
+                      : "右弯 · 靠右保速 →"
+                    : direction(r) ||
+                      (ramp
+                        ? Math.abs(ramp.x - r.x) < 1.24
+                          ? "金色跳台"
+                          : ramp.x < r.x
+                            ? "← 跳台"
+                            : "跳台 →"
+                        : fork
+                          ? r.x < 0
+                            ? "← 山道双跳 · 风门 →"
+                            : "← 双跳 · 谷道风门 →"
+                          : route(d) >= 0
+                            ? side < 0
+                              ? "左线 · 连续跳台"
+                              : "右线 · 交替风门"
+                            : r.v === 0
+                              ? touch
+                                ? "松开刹车继续"
+                                : "按住 W 或鼠标前进"
+                              : slope < -0.11
+                                ? "下坡 · 顺势加速"
+                                : "");
   }
 }
 let last = performance.now();

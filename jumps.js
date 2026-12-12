@@ -16,6 +16,12 @@ export function airtime(r, dt) {
   if (r.height <= 0) {
     r.height = r.vertical = 0;
     r.land = 0.32;
+    r.freeLand = r.manual;
+    r.doubleLand = false;
+    if (r.manual) {
+      r.manual = false;
+      return;
+    }
     r.jumps++;
     r.doubleLand = r.launch === 2 && r.paired;
     r.paired = r.launch === 1;

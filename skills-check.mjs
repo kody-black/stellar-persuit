@@ -40,6 +40,16 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   await shot("carve");
   await page.keyboard.press("r");
   assert.equal((await go(0)).carves, 0);
+  await go(141);
+  await page.tap("#jump");
+  const air = await go(156);
+  assert.equal(air.clears, 1);
+  assert.ok(air.height > 1);
+  await shot("jump");
+  await page.keyboard.press("r");
+  await go(20);
+  await page.keyboard.press("j");
+  assert.ok((await go(24)).height > 0);
   assert.deepEqual(errors, []);
   console.log("skills passed");
 } finally {

@@ -38,6 +38,12 @@ test("thumb crossover, cancellation, boost and gesture release", async () => {
     });
   }
   press(1, "left");
+  press(8, "jump");
+  const airborne = input.read();
+  assert.equal(airborne.jump, true);
+  assert.equal(airborne.turn, -1);
+  assert.equal(input.read().jump, false);
+  listeners.pointerup({ pointerId: 8 });
   assert.equal(input.read().turn, -1);
   press(2, "right");
   assert.equal(input.read().turn, 1);
