@@ -59,3 +59,10 @@ test("reverse input crosses neutral quickly and landing settles", () => {
   assert.ok(landingResponse(0.24) > 0 && landingResponse(0.08) < 0);
   assert.equal(landingResponse(0), 0);
 });
+import { mix } from "./ambience.js";
+test("wind responds to boost and wheels go silent in air", () => {
+  assert.equal(mix({ v: 0 }).wind, 0);
+  assert.ok(mix({ v: 30, boost: 1 }).wind > mix({ v: 30 }).wind);
+  assert.equal(mix({ v: 25, height: 1 }).road, 0);
+  assert.ok(mix({ v: 25 }).road > 0);
+});

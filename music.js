@@ -1,6 +1,8 @@
+import { ambience } from "./ambience.js";
 // On-demand audio. The ride and stargazing arrangements share a motif.
 export function soundtrack(button) {
   let ctx,
+    environment,
     current,
     enabled = true,
     mode = "home",
@@ -35,7 +37,10 @@ export function soundtrack(button) {
       if (ctx?.state === "running") await ctx.suspend();
       return;
     }
-    if (!ctx) ctx = new AudioContext();
+    if (!ctx) {
+      ctx = new AudioContext();
+      environment = ambience(ctx);
+    }
     const key = mode === "end" ? "finale" : "ride";
     await ctx.resume();
     if (id !== pending || current?.key === key) return;
@@ -82,8 +87,13 @@ export function soundtrack(button) {
   refresh();
   return {
     change(next) {
+      if (next !== "pause") environment?.({ v: 0 });
       mode = next;
       update();
+    },
+    ride(r) {
+      if (enabled && mode === "ride" && ctx?.state === "running")
+        environment?.(r);
     },
     get audio() {
       return enabled ? ctx : null;

@@ -23,6 +23,13 @@ try {
       constructor(...args) {
         super(...args);
         window.context = this;
+        window.bands = [];
+        const createBand = this.createBiquadFilter.bind(this);
+        this.createBiquadFilter = () => {
+          const band = createBand();
+          window.bands.push(band);
+          return band;
+        };
         const meter = this.createAnalyser();
         const makeGain = this.createGain.bind(this);
         this.createGain = () => {
@@ -50,6 +57,7 @@ try {
   );
   await page.tap("#start");
   await audible();
+  await page.waitForFunction(() => window.bands?.[0]?.frequency.value > 400);
   await page.tap("#pause");
   await silent();
   await page.tap("#start");
@@ -58,6 +66,7 @@ try {
   await silent();
   await page.tap("#sound");
   await audible();
+  assert.equal(await page.evaluate(() => window.bands.length), 2);
   await page.goto("about:blank");
   await page.context().setOffline(true);
   await page.setContent(readFileSync("dist/Stellar-Pursuit.html", "utf8"));
