@@ -1,3 +1,5 @@
+import { scenery } from "./scenery.js";
+import { slots } from "./journey.js";
 import { roadEvents } from "./event-art.js";
 import { bends } from "./corners.js";
 import { suspension } from "./bridge.js";
@@ -215,10 +217,14 @@ export function landscape(scene) {
     guide = basic({ color: 0x8cfaff });
   const stone = new T.DodecahedronGeometry(1, 0),
     rock = new T.MeshStandardMaterial({ color: 0x425069, flatShading: true });
+  const shore = [],
+    drawScenery = scenery(scene, grove);
   for (let start = -40; start < 2000; start += 40) {
     let group = new T.Group();
+
     scene.add(group);
     chunks.push([group, start]);
+    const region = slots.findIndex((d) => start >= d && start < d + 80);
     function strip(side, width, y, mat, offset = 0, height = 0) {
       const v = [],
         uv = [],
@@ -237,7 +243,9 @@ export function landscape(scene) {
       geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       geo.setIndex(indices);
       geo.computeVertexNormals();
-      group.add(new T.Mesh(geo, mat));
+      const mesh = new T.Mesh(geo, mat);
+      group.add(mesh);
+      return mesh;
     }
     const bridge = start >= 960 && start < 1120,
       cliff = start >= 1360 && start < 1560;
@@ -264,7 +272,10 @@ export function landscape(scene) {
       }
     } else {
       if (start >= 1120) hillside(group, start);
-      else strip(0, 160, -0.06, earth);
+      else if (region >= 0) {
+        strip(0, 85, -0.06, earth, -37.5);
+        shore.push([region, strip(0, 75, -0.06, earth, 42.5)]);
+      } else strip(0, 160, -0.06, earth);
     }
     for (let s of [-1, 1]) {
       if (s === 1 || split(start) > 0 || split(start + 40) > 0)
@@ -296,6 +307,7 @@ export function landscape(scene) {
           m.setMatrixAt(i, matrix);
         }
         group.add(m);
+        if (region >= 0 && s === 1) shore.push([region, m]);
       };
       if (!bridge && !cliff) {
         foliage(48, grove, false);
@@ -327,7 +339,7 @@ export function landscape(scene) {
         if (j % 10 === 0)
           halo(group, x, elevation(d) + 0.66, -d + 0.11, 0.61, 0.48);
       }
-      if (bridge || cliff || start >= 1680) continue;
+      if (bridge || cliff || region >= 0 || start >= 1680) continue;
       let d = start + (s === 1 ? 12 : 32),
         x = path(d, s) + s * 4.8;
       block(group, 0x1b2731, x, elevation(d) + 2.9, -d, 0.094, 5.85, 0.094);
@@ -532,6 +544,8 @@ export function landscape(scene) {
   });
   return (r, t) => {
     drawEvents(r);
+    drawScenery(r, t);
+    for (const [i, m] of shore) m.visible = r.course[i].kind !== 1;
     drawRewards(r, t);
     for (const { mast, hub, d } of rotors) {
       mast.visible = d > r.d - 10 && d < r.d + 155;
