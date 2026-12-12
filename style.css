@@ -291,6 +291,9 @@ aside {
   }
 }
 
+#sky img:first-of-type {
+  transition: none;
+}
 #sky img.ready {
   opacity: var(--mix, 1);
 }
@@ -542,7 +545,7 @@ button {
     font-size: 13px;
   }
 }
-#sky img:nth-child(2) {
+#sky img:last-child {
   --mix: 0;
 }
 .touch #pad button {
