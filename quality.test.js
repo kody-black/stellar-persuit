@@ -74,3 +74,19 @@ test("warnings respect lane, outrank rewards and yield to landing input", () => 
   r.choices = [1];
   assert.doesNotMatch(guidance(r, true, false), /移动路障/);
 });
+import { resolution } from "./resolution.js";
+test("quality resists spikes, steps down and recovers with headroom", () => {
+  const scale = resolution();
+  function run(n, fps) {
+    let q;
+    while (n--) q = scale(1 / fps);
+    return q;
+  }
+  assert.equal(run(10, 15), 1);
+  assert.equal(run(90, 30), 1);
+  assert.equal(run(32, 20), 0.86);
+  assert.equal(run(60, 15), 0.74);
+  assert.equal(run(239, 60), 0.74);
+  assert.equal(run(1, 60), 0.86);
+  assert.equal(run(240, 60), 1);
+});

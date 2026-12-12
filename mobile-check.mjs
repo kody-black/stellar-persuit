@@ -33,7 +33,7 @@ try {
       change(document.documentElement);
     document.exitFullscreen = async () => change(null);
   });
-  await page.goto("http://127.0.0.1:5173", { waitUntil: "commit" });
+  await page.goto("http://127.0.0.1:5173/?debug", { waitUntil: "commit" });
   await page.waitForSelector("#start");
   assert.ok(
     await page.evaluate(
@@ -45,6 +45,9 @@ try {
     () => document.querySelector("#start").onclick != null,
   );
   await page.tap("#start");
+  await page.waitForFunction(() =>
+    document.querySelector("#diagnostics")?.textContent.includes("FPS"),
+  );
   await page.tap("#full");
   assert.equal(await page.getAttribute("#full", "aria-pressed"), "true");
   for (const [width, height] of [

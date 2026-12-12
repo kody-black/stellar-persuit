@@ -1,3 +1,5 @@
+import { resolution } from "./resolution.js";
+const scale = resolution();
 import { rideHud } from "./hud.js";
 import { rideView, chase } from "./view.js";
 import { advance } from "./timing.js";
@@ -51,7 +53,6 @@ shadow.scale.set(0.31, 1.25, 1);
 scene.add(shadow);
 const ctx = $("#weather").getContext("2d");
 let quality = 1,
-  slowFrames = 0,
   dirty = true;
 function resize() {
   dirty = true;
@@ -242,11 +243,10 @@ let last = performance.now();
 function frame(now) {
   let dt = clamp((now - last) / 1000, 0, 0.25);
   last = now;
-  // Lower fill cost only after sustained slow frames on a touch screen.
-  if (touch && mode === "ride" && quality === 1) {
-    slowFrames = Math.max(0, slowFrames + (dt > 0.042 ? 1 : -1));
-    if (slowFrames >= 32) {
-      quality = 0.78;
+  if (touch && mode === "ride") {
+    const next = scale(dt);
+    if (next !== quality) {
+      quality = next;
       resize();
     }
   }
