@@ -1,27 +1,24 @@
-import { path } from "./course.js";
+import { rideHud } from "./hud.js";
+import { rideView } from "./view.js";
 import { advance } from "./timing.js";
 import { diagnostics } from "./diagnostics.js";
 const sample = diagnostics();
 import { climate } from "./weather.js";
-import { nextSeed, names, segment } from "./journey.js";
-import { guidance } from "./guidance.js";
-import { landingWindow } from "./tricks.js";
-import { curvature } from "./corners.js";
+import { nextSeed } from "./journey.js";
 import { arrivalShot } from "./arrival.js";
-import { elevation, grade } from "./mountain.js";
-import { bestRun, clock, compare, finishTime } from "./pace.js";
+import { bestRun, finishTime } from "./pace.js";
 import { objectives } from "./badges.js";
 
 import { soundtrack } from "./music.js";
 
 import { display } from "./display.js";
 import { shower } from "./finale.js";
-import { hud, trails, chime, results, flourish } from "./feedback.js";
+import { chime, results, flourish } from "./feedback.js";
 import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
 import * as T from "three";
-import { reset, tick, finish, clamp, route, forks } from "./ride.js";
+import { reset, tick, finish, clamp } from "./ride.js";
 import { cyclist } from "./rider.js";
 import { landscape, halo } from "./landscape.js";
 const $ = (s) => document.querySelector(s);
@@ -74,6 +71,7 @@ function resize() {
 }
 resize();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const positionView = rideView({ bike, shadow, pedal, camera, reduced });
 let follow = 0,
   arrival = 0,
   finishSpeed = 0,
@@ -203,14 +201,7 @@ function render() {
     $("#sky").style.setProperty("--lift", shot.sky);
     document.body.classList.toggle("revealing", !shot.results);
   }
-  const velocity = shot?.speed ?? r.v;
-  const lean = r.lean * (shot ? Math.exp(-(time - arrival) * 4) : 1);
-  const home = mode === "home" && camera.aspect > 0.85,
-    d = r.d + (shot?.coast ?? 0),
-    junction = route(d),
-    side = r.choices[junction] || 0,
-    lookSide = side ? side * clamp((d - forks[junction]) / 12) : 0,
-    x = path(d, side) + r.x;
+  const d = r.d + (shot?.coast ?? 0);
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
   mist.density = density;
@@ -223,98 +214,24 @@ function render() {
     .lerp(nightFog, night);
   skyLight.intensity = 1.8 - night * 0.83;
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
-  const ground = elevation(d),
-    slope = grade(d),
-    heading = Math.atan((path(d + 1, side) - path(d - 1, side)) / 2);
-  bike.position.set(x, ground + r.height, -d);
-  bike.rotation.order = "YXZ";
-  bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
-  shadow.material.opacity = 0.6 / (1 + r.height * 2);
-  const turn = curvature(d, (u) => path(u, lookSide));
-  const bank = clamp(turn * velocity * velocity * 0.022, -0.24, 0.24);
-  bike.rotation.z = -bank - 0.122 * lean + 0.017 * Math.sin(phase);
-  bike.rotation.y = -heading - 0.15 * lean;
-  shadow.position.set(x, ground + 0.017, -d);
-  shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);
-  shadow.rotation.z = -heading;
-  pedal(phase, tuck, lean);
+  const slope = positionView({
+    r,
+    shot,
+    time,
+    arrival,
+    mode,
+    phase,
+    tuck,
+    follow,
+  });
   if (!shot || shot.opacity > 0) drawTerrain(shot ? { ...r, d } : r, time);
-  const angle =
-    0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
-  const speed = reduced.matches ? 0 : clamp((velocity - 25) / 11);
-  const kick = reduced.matches
-    ? 0
-    : Math.sin((r.land * Math.PI) / 0.32) * 0.085;
-  const fov = (camera.aspect < 0.85 ? 66 : 52) + speed * 6;
-  if (camera.fov !== fov) {
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
-  }
-  camera.position.set(
-    x +
-      (follow - r.x) * 0.65 -
-      (home ? 1.33 : 0) -
-      (home ? 1.5 : 5.6) * Math.tan(heading),
-    elevation(d - 6) +
-      (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) +
-      r.height * 0.36 -
-      kick,
-    -d + (home ? 6.36 : 6.1),
-  );
-  camera.rotation.order = "YXZ";
-  camera.rotation.y = home
-    ? -0.18
-    : -Math.atan(
-        (path(d + 12, lookSide) - path(d, lookSide) + 5.6 * Math.tan(heading)) /
-          18,
-      ) -
-      lean * 0.038;
-  if (shot) {
-    camera.position.x += Math.tan(heading) * shot.push;
-    camera.position.y += shot.rise;
-    camera.position.z -= shot.push;
-  }
-  camera.rotation.x = angle + (shot?.pitch ?? 0);
-  camera.rotation.z = reduced.matches ? 0 : -bank * 0.14;
   if (dirty || mode === "ride" || shot?.opacity > 0) {
     renderer.render(scene, camera);
     dirty = false;
   }
   weather(rain, night, shot, drift);
   if (mode === "ride") {
-    hud(r, touch, preferences.auto);
-    const ready = landingWindow(r);
-    $("#jump").textContent = ready
-      ? "↓ 落地"
-      : r.precision
-        ? "已锁定"
-        : "↑ 跳跃";
-    $("#jump").classList.toggle("ready", ready);
-    $("#streak").textContent = r.chainTime
-      ? r.move +
-        " ×" +
-        r.streak +
-        (r.streak > 1 ? " · +" + 100 * (r.streak - 1) : "")
-      : "";
-
-    $("#medal").textContent = r.notice ? r.medal : "";
-    trails(ctx, r);
-    const count = r.splits.length;
-    $("#area").textContent =
-      names[segment(r.course, d)?.kind] ??
-      ["雾松山谷", "暮光风场", "蓝调高地", "观星峰"][count];
-    const lastSplit = r.splits.at(-1);
-    const splitVisible = count && r.elapsed - lastSplit < 3.5;
-    $("#timer").textContent = splitVisible
-      ? "第 " + count + " 段 · " + clock(lastSplit)
-      : clock(r.elapsed);
-    $("#delta").textContent = splitVisible
-      ? compare(lastSplit, reference?.[count - 1])
-      : "";
-    $("progress").value = d;
-    $("#distance").textContent =
-      Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
-    $("aside").textContent = guidance(r, touch, ready, slope);
+    rideHud(r, touch, preferences.auto, ctx, reference, slope);
   }
 }
 let last = performance.now();
