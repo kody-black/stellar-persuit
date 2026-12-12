@@ -24,12 +24,21 @@ try {
 window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);render();return {...r,mode}}`,
     });
   });
+  await page.addInitScript(() => {
+    window.notes = [];
+    const play = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (t) {
+      window.notes.push([this.frequency.value, t]);
+      return play.call(this, t);
+    };
+  });
   await page.goto("http://127.0.0.1:5173");
   await page.waitForSelector("#sky img:last-child.ready");
   const go = (d, frames = 8000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, frames]);
   const shot = (name) => page.screenshot({ path: "/tmp/v9-" + name + ".jpg" });
   await page.tap("#start");
+  await page.waitForSelector("[data-playing=ride]");
   await go(302);
   await page.keyboard.down("a");
   await go(330, 21);
@@ -53,10 +62,16 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(landed.precise, 1);
   assert.equal(landed.streak, 2);
   await shot("landing");
+  const notes = await page.evaluate(() => window.notes.slice(-2));
+  assert.equal(notes[0][0], 659);
+  assert.ok(notes[1][1] > notes[0][1]);
+  await page.tap("#sound");
+  const count = await page.evaluate(() => window.notes.length);
   await page.keyboard.press("r");
   await go(20);
   await page.keyboard.press("j");
   assert.ok((await go(24)).height > 0);
+  assert.equal(await page.evaluate(() => window.notes.length), count);
   assert.deepEqual(errors, []);
   console.log("skills passed");
 } finally {

@@ -50,21 +50,47 @@ export function hud(r, touch, auto) {
           : "Shift 冲刺"
       : "星尘 " + r.energy + " / 5";
 }
-export function chime(audio, pitch) {
+export function chime(audio, pitch, delay = 0) {
   if (audio?.state !== "running") return;
   const osc = audio.createOscillator(),
     amp = audio.createGain(),
-    now = audio.currentTime;
+    now = audio.currentTime + delay;
   osc.frequency.value = pitch;
   amp.gain.setValueAtTime(0.065, now);
   amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
   osc.connect(amp).connect(audio.destination);
-  osc.start();
+  osc.start(now);
   osc.stop(now + 0.29);
+}
+export function flourish(audio, level) {
+  const root = [523, 659, 784, 880, 1047][level - 1];
+  chime(audio, root);
+  chime(audio, root * 1.5, 0.085);
+  if (level >= 3) chime(audio, root * 2, 0.17);
+}
+function sparks(ctx, r, w, h) {
+  const age = 1 - r.spark / 0.48;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.translate(0.5 * w, 0.865 * h);
+  ctx.globalAlpha = (1 - age) ** 0.8;
+  ctx.lineWidth = Math.max(1, h / 375);
+  for (let i = 0; i < 12 + 4 * r.streak; i++) {
+    const dir = i % 2 ? 1 : -1;
+    const x = dir * h * (0.035 + age * (0.13 + 0.38 * ((i * 0.618) % 1)));
+    const y = h * (age * age * 0.32 - age * (0.12 + (i % 7) * 0.069));
+    ctx.strokeStyle = i % 3 ? "#6df5fc" : "#ffc36e";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - dir * h * 0.024, y + h * 0.013);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 export function trails(ctx, r) {
   if (motion.matches) return;
   const { width: w, height: h } = ctx.canvas;
+  if (r.spark) sparks(ctx, r, w, h);
   if (r.boost || r.hit) {
     ctx.save();
     ctx.translate(w / 2, h * 0.52);

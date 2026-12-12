@@ -9,7 +9,7 @@ import { soundtrack } from "./music.js";
 import { jumps } from "./jumps.js";
 import { display } from "./display.js";
 import { shower } from "./finale.js";
-import { hud, trails, chime, results } from "./feedback.js";
+import { hud, trails, chime, results, flourish } from "./feedback.js";
 import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
@@ -144,7 +144,7 @@ function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
-  const { v, stars, boost, hit, passes, courses, flag, vertical } = r;
+  const { v, stars, boost, hit, spark, courses, flag, vertical } = r;
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
@@ -152,9 +152,9 @@ function simulate(dt) {
     phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
   tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
   if (r.hit > hit) chime(music.audio, 85);
+  else if (r.spark > spark) flourish(music.audio, r.streak);
   else if (r.courses > courses) chime(music.audio, 1568);
   else if (r.flag > flag && r.flagHit) chime(music.audio, 1046);
-  else if (r.passes > passes) chime(music.audio, 1175);
   else if (!vertical && r.vertical > 0) chime(music.audio, 784);
   else if (r.boost > boost) chime(music.audio, 988);
   else if (r.stars > stars)
