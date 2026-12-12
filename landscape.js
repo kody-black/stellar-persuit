@@ -1,3 +1,4 @@
+import { suspension } from "./bridge.js";
 import { center, elevation } from "./mountain.js";
 import { jumps } from "./jumps.js";
 import { collectibles } from "./collectibles.js";
@@ -166,6 +167,11 @@ export function landscape(scene) {
     scene.add(mast);
     rotors.push({ mast, hub, d });
   }
+  const span = suspension();
+  const deck = basic({ color: 0x293643, side: T.DoubleSide }),
+    guide = basic({ color: 0x8cfaff });
+  const stone = new T.DodecahedronGeometry(1, 0),
+    rock = new T.MeshStandardMaterial({ color: 0x425069, flatShading: true });
   for (let start = -40; start < 2000; start += 40) {
     let group = new T.Group();
     scene.add(group);
@@ -190,7 +196,29 @@ export function landscape(scene) {
       geo.computeVertexNormals();
       group.add(new T.Mesh(geo, mat));
     }
-    strip(0, 160, -0.06, earth);
+    const bridge = start >= 960 && start < 1120,
+      cliff = start >= 1360 && start < 1560;
+    if (bridge || start === 1120) span(group, start, halo);
+    if (bridge || cliff) {
+      strip(0, 9.6, -0.03, deck);
+      for (const side of [-1, 1]) {
+        strip(0, 0.12, -0.85, deck, side * 4.74, 0.84);
+        strip(0, 0.09, 0.62, guide, side * 4.26);
+      }
+      if (cliff) {
+        const ridge = new T.InstancedMesh(stone, rock, 16);
+        const obj = new T.Object3D();
+        for (let i = 0; i < 16; i++) {
+          const d = start + 2.5 * i;
+          obj.position.set(center(d) - 11, elevation(d) - 3, -d);
+          obj.scale.set(4.6, 9 + 5 * Math.sin(d * 0.076), 4.5);
+          obj.rotation.y = d;
+          obj.updateMatrix();
+          ridge.setMatrixAt(i, obj.matrix);
+        }
+        group.add(ridge);
+      }
+    } else strip(0, 160, -0.06, earth);
     for (let s of [-1, 1]) {
       if (s === 1 || split(start) > 0 || split(start + 40) > 0)
         strip(s, 8, s * 0.002, asphaltMat);
@@ -219,8 +247,10 @@ export function landscape(scene) {
         }
         group.add(m);
       };
-      foliage(48, grove, false);
-      foliage(55, grass, true);
+      if (!bridge && !cliff) {
+        foliage(48, grove, false);
+        foliage(55, grass, true);
+      }
       strip(s, 0.14, 0.59, basic({ color: 0x455260 }), s * 4.26);
       strip(
         s,
@@ -247,7 +277,7 @@ export function landscape(scene) {
         if (j % 10 === 0)
           halo(group, x, elevation(d) + 0.66, -d + 0.11, 0.61, 0.48);
       }
-      if (start >= 1680) continue;
+      if (bridge || cliff || start >= 1680) continue;
       let d = start + (s === 1 ? 12 : 32),
         x = path(d, s) + s * 4.8;
       block(group, 0x1b2731, x, elevation(d) + 2.9, -d, 0.094, 5.85, 0.094);
@@ -281,7 +311,7 @@ export function landscape(scene) {
   const rib = new T.TorusGeometry(5.6, 0.185, 6, 32, Math.PI);
   const trim = new T.TorusGeometry(5.42, 0.044, 6, 32, Math.PI);
   for (const [group, start] of chunks) {
-    if (start < 960 || start >= 1120) continue;
+    if (start !== 920 && start !== 1120) continue;
     for (let j = 0; j < 40; j += 10) {
       const d = start + j;
       for (const [geometry, material] of [
@@ -289,17 +319,17 @@ export function landscape(scene) {
         [trim, cyan],
       ]) {
         const m = new T.Mesh(geometry, material);
-        m.position.set(center(d), elevation(d) + 0, -d);
+        m.position.set(center(d), elevation(d), -d);
         group.add(m);
       }
       halo(group, center(d), elevation(d) + 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
     }
   }
-  for (const { at, x } of jumps) {
+  for (const { at, x, lane = 1 } of jumps) {
     const [parent] = chunks.find(([, start]) => at >= start && at < start + 40);
-    const yaw = -Math.atan((center(at) - center(at - 6)) / 6);
+    const yaw = -Math.atan((path(at, lane) - path(at - 6, lane)) / 6);
     const pad = new T.Group();
-    pad.position.set(center(at - 3) + x, elevation(at - 3) + 0.045, 3 - at);
+    pad.position.set(path(at - 3, lane) + x, elevation(at - 3) + 0.045, 3 - at);
     // Shear the whole launch marking onto the sloping road, including its borders.
     pad.matrixAutoUpdate = false;
     pad.matrix.set(

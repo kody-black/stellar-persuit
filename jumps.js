@@ -1,8 +1,12 @@
-// The launch strip ends at "at". Every strip is on a single road.
+// The launch strip ends at "at". Only mountain branches have paired launches.
 export const jumps = [
   { at: 242, x: -1.4 },
+  { at: 448, x: -1.7, lane: -1, pair: 1 },
+  { at: 510, x: 0.85, lane: -1, pair: 2 },
   { at: 746, x: -2.1 },
   { at: 1105, x: 0 },
+  { at: 1186, x: -1.4, lane: -1, pair: 1 },
+  { at: 1262, x: 1.55, lane: -1, pair: 2 },
   { at: 1557, x: -1.9 },
 ];
 export function airtime(r, dt) {
@@ -13,6 +17,10 @@ export function airtime(r, dt) {
     r.height = r.vertical = 0;
     r.land = 0.32;
     r.jumps++;
-    r.score += 300;
+    r.doubleLand = r.launch === 2 && r.paired;
+    r.paired = r.launch === 1;
+    r.launch = 0;
+    r.score += r.doubleLand ? 800 : 300;
+    if (r.doubleLand) r.boost = Math.max(1.5, r.boost);
   }
 }

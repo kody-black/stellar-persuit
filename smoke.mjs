@@ -90,11 +90,15 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await page.keyboard.up("d");
   await rideTo(725);
   await shot("sunset");
+  await rideTo(946);
+  await shot("bridge");
   await rideTo(986);
   await shot("arches");
   const right = await rideTo(1380);
   assert.equal(right.choices[1], 1);
   await shot("night");
+  await rideTo(1410);
+  await shot("cliff");
   const end = await advance(50);
   assert.equal(end.mode, "end");
   assert.equal(end.d, 1800);

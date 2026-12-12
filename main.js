@@ -63,6 +63,7 @@ function resize() {
   ctx.canvas.height = document.body.clientHeight;
 }
 resize();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let follow = 0,
   arrival = 0,
   phase = 0,
@@ -194,7 +195,9 @@ function render() {
   bike.rotation.order = "YXZ";
   bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
   shadow.material.opacity = 0.6 / (1 + r.height * 2);
-  bike.rotation.z = -0.122 * r.lean + 0.017 * Math.sin(phase);
+  const turn = (center(d + 9) + center(d - 9) - 2 * center(d)) / 81;
+  const bank = clamp(turn * r.v * r.v * 0.022, -0.24, 0.24);
+  bike.rotation.z = -bank - 0.122 * r.lean + 0.017 * Math.sin(phase);
   bike.rotation.y = -heading - 0.15 * r.lean;
   shadow.position.set(x, ground + 0.017, -d);
   shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);
@@ -203,6 +206,15 @@ function render() {
   drawTerrain(r, time);
   const angle =
     0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
+  const speed = reduced.matches ? 0 : clamp((r.v - 25) / 11);
+  const kick = reduced.matches
+    ? 0
+    : Math.sin((r.land * Math.PI) / 0.32) * 0.085;
+  const fov = (camera.aspect < 0.85 ? 66 : 52) + speed * 6;
+  if (camera.fov !== fov) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
   camera.position.set(
     x +
       (follow - r.x) * 0.65 -
@@ -210,7 +222,8 @@ function render() {
       (home ? 1.5 : 5.6) * Math.tan(heading),
     elevation(d - 6) +
       (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) +
-      r.height * 0.36,
+      r.height * 0.36 -
+      kick,
     -d + (home ? 6.36 : 6.1),
   );
   camera.rotation.order = "YXZ";
@@ -219,6 +232,7 @@ function render() {
     : -Math.atan((center(d + 12) - center(d) + 5.6 * Math.tan(heading)) / 18) -
       r.lean * 0.038;
   camera.rotation.x = angle;
+  camera.rotation.z = reduced.matches ? 0 : -bank * 0.14;
   if (dirty || mode === "ride") {
     renderer.render(scene, camera);
     dirty = false;
@@ -244,7 +258,12 @@ function render() {
     $("#distance").textContent =
       Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
     const fork = forks.find((f) => f > d && f - d < 95);
-    const ramp = jumps.find((p) => p.at > d && p.at - d < 56);
+    const ramp = jumps.find(
+      (p) =>
+        p.at > d &&
+        p.at - d < 56 &&
+        (!p.lane || r.choices[route(p.at)] === p.lane),
+    );
     $("aside").textContent = r.hit
       ? "碰撞减速"
       : r.close
@@ -252,7 +271,9 @@ function render() {
         : r.vertical
           ? "腾空"
           : r.land
-            ? "落地  +300"
+            ? r.doubleLand
+              ? "双跳落地 +800 · 加速"
+              : "落地  +300"
             : direction(r) ||
               (ramp
                 ? Math.abs(ramp.x - r.x) < 1.24
@@ -262,17 +283,19 @@ function render() {
                     : "跳台 →"
                 : fork
                   ? r.x < 0
-                    ? "← 山侧 · 星尘连击"
-                    : "← 星尘  |  风门 →"
+                    ? "← 山道双跳 · 风门 →"
+                    : "← 双跳 · 谷道风门 →"
                   : route(d) >= 0
                     ? side < 0
-                      ? "左线 · 山侧"
-                      : "右线 · 谷侧"
+                      ? "左线 · 连续跳台"
+                      : "右线 · 交替风门"
                     : r.v === 0
                       ? touch
                         ? "松开刹车继续"
                         : "按住 W 或鼠标前进"
-                      : "");
+                      : slope < -0.11
+                        ? "下坡 · 顺势加速"
+                        : "");
   }
 }
 let last = performance.now();

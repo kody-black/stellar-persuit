@@ -63,9 +63,11 @@ export const rewards = trails.flatMap(([start, x, end, lane]) =>
 for (const [at, x, lane] of [
   [225, -1.5],
   [455, 2.3, 1],
+  [528, -1.85, 1],
   [670, 2],
   [875, 2],
-  [1180, 1, 1],
+  [1180, 1.9, 1],
+  [1245, -1.85, 1],
   [1410, 2],
   [1680, 0],
 ]) {
@@ -107,6 +109,9 @@ export function reset(mirror = 1) {
     vertical: 0,
     land: 0,
     jumps: 0,
+    launch: 0,
+    paired: false,
+    doubleLand: false,
     close: 0,
     passes: 0,
     buffer: 0,
@@ -172,17 +177,21 @@ export function tick(r, input, dt) {
   slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
+  const active = (lane, at) => !lane || lane === r.choices[route(at)];
   for (const pad of jumps) {
+    if (!crossed(pad.at) || !active(pad.lane, pad.at)) continue;
+    if (pad.pair === 1) r.paired = false;
     if (
-      crossed(pad.at) &&
+      !r.vertical &&
       Math.abs(r.x - pad.x) <= 1.24 &&
       r.v >= 12 &&
       !input.brake
     ) {
+      r.launch = pad.pair || 0;
       r.vertical = 4.65;
     }
   }
-  const active = (lane, at) => !lane || lane === r.choices[route(at)];
+
   for (const { at, x, lane, gate } of rewards) {
     if (!crossed(at) || !active(lane, at)) continue;
     if (
@@ -211,6 +220,7 @@ export function tick(r, input, dt) {
     if (gap < 0) {
       r.v *= 0.36;
       r.hit = 0.85;
+      r.paired = false;
       r.combo = 0;
       r.boost = 0;
       r.buffer = 0;
