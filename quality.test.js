@@ -60,9 +60,11 @@ test("reverse input crosses neutral quickly and landing settles", () => {
   assert.equal(landingResponse(0), 0);
 });
 import { mix } from "./ambience.js";
-test("wind responds to boost and wheels go silent in air", () => {
-  assert.equal(mix({ v: 0 }).wind, 0);
-  assert.ok(mix({ v: 30, boost: 1 }).wind > mix({ v: 30 }).wind);
+test("weather and acceleration are independent", () => {
+  assert.equal(mix({ v: 36, boost: 3 }).rain, 0);
+  assert.equal(mix({ v: 36 }, 0.5).rain, mix({ v: 0 }, 0.5).rain);
+  assert.deepEqual(mix({ d: 1540, v: 36, boost: 1 }), { rain: 0, road: 0 });
+  assert.ok(mix({ d: 1440, v: 36 }).road < mix({ d: 1200, v: 36 }).road);
   assert.equal(mix({ v: 25, height: 1 }).road, 0);
   assert.ok(mix({ v: 25 }).road > 0);
 });
@@ -89,4 +91,19 @@ test("quality resists spikes, steps down and recovers with headroom", () => {
   assert.equal(run(239, 60), 0.74);
   assert.equal(run(1, 60), 0.86);
   assert.equal(run(240, 60), 1);
+});
+import { climate } from "./weather.js";
+test("no rain in the tunnel or under the meteor shower at sprint speed", () => {
+  for (let seed = 0; seed < 6; seed++) {
+    const r = reset(1, seed);
+    r.v = 36;
+    r.boost = 3;
+    const tunnel = r.course.find((s) => s.kind === 0);
+    for (const d of [tunnel.start + 35, 1350, 1600, 1799, 1800]) {
+      r.d = d;
+      const levels = mix(r, climate(r.course, d).rain);
+      assert.equal(levels.rain, 0);
+      if (d > 1540) assert.equal(levels.road, 0);
+    }
+  }
 });

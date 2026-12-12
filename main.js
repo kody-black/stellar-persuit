@@ -235,7 +235,7 @@ function render() {
   }
   weather(rain, night, shot, drift);
   if (mode === "ride") {
-    music.ride(r);
+    music.ride(r, rain);
     rideHud(r, touch, preferences.auto, ctx, reference, slope);
   }
 }

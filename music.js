@@ -87,13 +87,13 @@ export function soundtrack(button) {
   refresh();
   return {
     change(next) {
-      if (next !== "pause") environment?.({ v: 0 });
+      if (next === "end" || next === "home") environment?.({ v: 0 });
       mode = next;
       update();
     },
-    ride(r) {
+    ride(r, rain) {
       if (enabled && mode === "ride" && ctx?.state === "running")
-        environment?.(r);
+        environment?.(r, rain);
     },
     get audio() {
       return enabled ? ctx : null;

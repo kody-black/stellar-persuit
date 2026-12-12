@@ -57,7 +57,7 @@ try {
   );
   await page.tap("#start");
   await audible();
-  await page.waitForFunction(() => window.bands?.[0]?.frequency.value > 400);
+  await page.waitForFunction(() => window.bands?.[0]?.frequency.value === 3400);
   await page.tap("#pause");
   await silent();
   await page.tap("#start");
