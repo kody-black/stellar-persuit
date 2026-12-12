@@ -42,7 +42,7 @@ canvas,
   height: 94%;
   object-fit: cover;
   object-position: 60% calc(59% - 10cqh);
-  mask-image: linear-gradient(black 78%, transparent);
+  mask-image: linear-gradient(black 68%, transparent 83%);
   transition: opacity 0.55s;
   opacity: 0;
 }

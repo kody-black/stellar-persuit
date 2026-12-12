@@ -172,6 +172,7 @@ function weather(rain, night) {
 }
 const haze = new T.Color(0x829cb2),
   dusk = new T.Color(0xf5ac79),
+  valleyFog = new T.Color(0x446896),
   nightFog = new T.Color(0x28365f);
 function render() {
   const home = mode === "home" && camera.aspect > 0.85,
@@ -185,6 +186,7 @@ function render() {
   mist.color
     .copy(haze)
     .lerp(dusk, (1 - rain) * 0.62)
+    .lerp(valleyFog, clamp((d - 790) / 140))
     .lerp(nightFog, night);
   skyLight.intensity = 1.8 - night * 0.83;
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;

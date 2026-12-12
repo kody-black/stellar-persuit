@@ -88,7 +88,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#weather").width === 844,
   );
-  await ride(640);
+  await ride(971);
   await page.screenshot({ path: "/tmp/land-ride.jpg" });
   assert.equal((await ride(1800)).mode, "end");
   await page.waitForSelector("#watch");

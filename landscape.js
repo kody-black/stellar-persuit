@@ -168,6 +168,47 @@ export function landscape(scene) {
     rotors.push({ mast, hub, d });
   }
   const span = suspension();
+  // The road shelf narrows into the clouds on both sides. Use the same
+  // surface for trees and terrain, leaving space for both fork lanes.
+  const shoulder = (d, x) =>
+    Math.max(0, Math.abs(x) - 12) *
+    (0.85 +
+      0.21 * Math.sin(0.22 * x + 0.08 * d) +
+      0.14 * Math.cos(0.31 * x - 0.12 * d));
+  const mountainside = new T.MeshBasicMaterial({
+    map: ground,
+    side: T.DoubleSide,
+    vertexColors: true,
+    transparent: true,
+  });
+  function hillside(group, start) {
+    const v = [],
+      uv = [],
+      colors = [],
+      indices = [];
+    const approach = start === 1120 || start === 1560;
+    for (let j = approach ? -40 : 0; j <= 40; j += 2) {
+      const d = start + Math.max(j, 0);
+      for (let x = -80; x <= 80; x += 2) {
+        const drop =
+          shoulder(d, x) +
+          Math.max(0, -j) *
+            (0.98 + 0.24 * Math.sin(x * 0.25) + 0.15 * Math.sin(x * 0.57));
+        const i = v.length / 3;
+        v.push(center(d) + x, elevation(d) - 0.06 - drop, -start - j);
+        colors.push(1, 1, 1, clamp((42 - drop) / 24) * clamp((40 + j) / 14));
+        uv.push((x + 80) / 160, (start + j) / 9);
+        if (i >= 81 && x > -80)
+          indices.push(i - 82, i - 81, i - 1, i - 1, i - 81, i);
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+    geo.setAttribute("color", new T.Float32BufferAttribute(colors, 4));
+    geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    geo.setIndex(indices);
+    group.add(new T.Mesh(geo, mountainside));
+  }
   const deck = basic({ color: 0x293643, side: T.DoubleSide }),
     guide = basic({ color: 0x8cfaff });
   const stone = new T.DodecahedronGeometry(1, 0),
@@ -198,6 +239,7 @@ export function landscape(scene) {
     }
     const bridge = start >= 960 && start < 1120,
       cliff = start >= 1360 && start < 1560;
+
     if (bridge || start === 1120) span(group, start, halo);
     if (bridge || cliff) {
       strip(0, 9.6, -0.03, deck);
@@ -218,7 +260,10 @@ export function landscape(scene) {
         }
         group.add(ridge);
       }
-    } else strip(0, 160, -0.06, earth);
+    } else {
+      if (start >= 1120) hillside(group, start);
+      else strip(0, 160, -0.06, earth);
+    }
     for (let s of [-1, 1]) {
       if (s === 1 || split(start) > 0 || split(start + 40) > 0)
         strip(s, 8, s * 0.002, asphaltMat);
@@ -240,7 +285,10 @@ export function landscape(scene) {
           let matrix = new T.Matrix4().makeScale(blade ? 1.1 : h * 0.46, h, 1);
           matrix.setPosition(
             path(d, s) + s * dist,
-            elevation(d) + h / 2 - 0.11,
+            elevation(d) +
+              h / 2 -
+              0.11 -
+              (start >= 1120 ? shoulder(d, split(d) + dist) : 0),
             -d,
           );
           m.setMatrixAt(i, matrix);
