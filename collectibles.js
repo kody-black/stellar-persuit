@@ -1,3 +1,4 @@
+import { elevation, grade } from "./mountain.js";
 import { flags, flagX, starX } from "./slalom.js";
 import * as T from "three";
 import { rewards, route } from "./ride.js";
@@ -28,8 +29,9 @@ export function collectibles(scene, path, halo) {
   const objects = rewards.map((reward) => {
     const { at, x, lane, gate } = reward,
       g = new T.Group();
-    g.position.set(path(at, lane || 1) + x, 1.1, -at);
+    g.position.set(path(at, lane || 1) + x, elevation(at) + 1.1, -at);
     if (gate) {
+      g.rotation.x = Math.atan(grade(at));
       for (let i = 0; i < 3; i++) {
         const rim = new T.Mesh(arch, i === 0 ? pearl : ice);
         rim.rotation.z = -0.21 * Math.PI;
@@ -87,7 +89,8 @@ export function collectibles(scene, path, halo) {
     portals.forEach((g, i) => {
       const at = flags[i];
       g.visible = at > r.d && at - r.d < 98;
-      if (g.visible) g.position.set(path(at, 1) + flagX(i, r.mirror), 0, -at);
+      if (g.visible)
+        g.position.set(path(at, 1) + flagX(i, r.mirror), elevation(at), -at);
     });
 
     objects.forEach((g, i) => {
@@ -97,7 +100,7 @@ export function collectibles(scene, path, halo) {
         at > r.d && at - r.d < 98 && (!lane || !selected || lane === selected);
       if (g.visible && !gate) {
         g.position.x = path(at, lane || 1) + starX(r, rewards[i]);
-        g.position.y = 1.08 + 0.13 * Math.sin(t * 3 + i);
+        g.position.y = elevation(at) + 1.08 + 0.13 * Math.sin(t * 3 + i);
         g.rotation.y = 0.48 * Math.sin(t * 2 + i);
       }
     });

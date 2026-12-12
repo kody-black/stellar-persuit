@@ -1,3 +1,4 @@
+import { grade } from "./mountain.js";
 import { checkpoints, recordSplit } from "./pace.js";
 import { award } from "./badges.js";
 import { slalom, starX } from "./slalom.js";
@@ -135,22 +136,24 @@ export function tick(r, input, dt) {
     r.boost = 3;
   }
   if (input.brake) r.boost = 0;
+  const descent = Math.max(0, -grade(r.d));
+  const target = cruise + descent * 40;
   const accel = input.brake
     ? -28
     : r.boost
       ? 22
-      : r.v > cruise
-        ? -10
-        : input.pedal
-          ? 12
-          : -4;
-  const v = r.v + dt * accel;
+      : input.pedal
+        ? 12
+        : -4 + descent * 14;
+  const next = r.v + accel * dt;
   r.v = clamp(
-    !r.boost && r.v > cruise && input.pedal && !input.brake
-      ? Math.max(v, cruise)
-      : v,
+    input.pedal && !r.boost && !input.brake
+      ? r.v > target
+        ? Math.max(target, r.v - 10 * dt)
+        : Math.min(target, next)
+      : next,
     0,
-    r.boost || r.v > cruise ? sprint : cruise,
+    sprint,
   );
   r.lean +=
     (input.turn - r.lean) * (1 - Math.exp((input.turn ? -13 : -22) * dt));

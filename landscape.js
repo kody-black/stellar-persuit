@@ -1,3 +1,4 @@
+import { center, elevation } from "./mountain.js";
 import { jumps } from "./jumps.js";
 import { collectibles } from "./collectibles.js";
 import { obstacleX } from "./ride.js";
@@ -5,7 +6,7 @@ import * as T from "three";
 import { split, obstacles, route, clamp } from "./ride.js";
 let seed = 125;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-export const center = (d) => 6 * Math.sin(d * 0.024) + 11 * Math.sin(d * 0.009);
+
 export function path(d, side) {
   return center(d) + side * split(d);
 }
@@ -144,7 +145,7 @@ export function landscape(scene) {
   for (let d = 646; d < 990; d += 56) {
     const mast = new T.Group(),
       hub = new T.Group();
-    mast.position.set(center(d) + 19 + 7 * Math.sin(d), 0, -d);
+    mast.position.set(center(d) + 19 + 7 * Math.sin(d), elevation(d), -d);
     mast.rotation.y = -0.4;
     const paint = basic({ color: 0x627381 });
     const pole = new T.Mesh(new T.CylinderGeometry(0.21, 0.51, 16, 8), paint);
@@ -176,7 +177,8 @@ export function landscape(scene) {
       for (let j = 0; j <= 40; j++) {
         const d = start + j,
           x = path(d, side) + offset;
-        v.push(x - width / 2, y, -d, x + width / 2, y + height, -d);
+        const base = elevation(d) + y;
+        v.push(x - width / 2, base, -d, x + width / 2, base + height, -d);
         uv.push(0, d / 9, 1, d / 9);
         const i = j * 2;
         if (j) indices.push(i - 2, i - 1, i, i, i - 1, i + 1);
@@ -208,7 +210,11 @@ export function landscape(scene) {
                     ? 0.12
                     : 0.73);
           let matrix = new T.Matrix4().makeScale(blade ? 1.1 : h * 0.46, h, 1);
-          matrix.setPosition(path(d, s) + s * dist, h / 2 - 0.11, -d);
+          matrix.setPosition(
+            path(d, s) + s * dist,
+            elevation(d) + h / 2 - 0.11,
+            -d,
+          );
           m.setMatrixAt(i, matrix);
         }
         group.add(m);
@@ -227,18 +233,46 @@ export function landscape(scene) {
       for (let j = 0; j < 40; j += 5) {
         let d = start + j,
           x = path(d, s) + 4.3 * s;
-        block(group, 0x25303a, x, 0.31, -d, 0.13, 0.77, 0.14);
-        block(group, 0xffcf80, x, 0.655, -d + 0.08, 0.115, 0.09, 0.02);
-        if (j % 10 === 0) halo(group, x, 0.66, -d + 0.11, 0.61, 0.48);
+        block(group, 0x25303a, x, elevation(d) + 0.31, -d, 0.13, 0.77, 0.14);
+        block(
+          group,
+          0xffcf80,
+          x,
+          elevation(d) + 0.655,
+          -d + 0.08,
+          0.115,
+          0.09,
+          0.02,
+        );
+        if (j % 10 === 0)
+          halo(group, x, elevation(d) + 0.66, -d + 0.11, 0.61, 0.48);
       }
       if (start >= 1680) continue;
       let d = start + (s === 1 ? 12 : 32),
         x = path(d, s) + s * 4.8;
-      block(group, 0x1b2731, x, 2.9, -d, 0.094, 5.85, 0.094);
-      block(group, 0x1a2935, x - s * 0.74, 5.83, -d, 1.56, 0.09, 0.11);
-      block(group, 0xffe3b4, x - s * 1.32, 5.76, -d, 0.62, 0.08, 0.24);
-      halo(group, x - s * 1.32, 5.71, -d, 4, 3.6);
-      halo(group, x - s * 1.32, 5.68, -d, 1.4, 0.5);
+      block(group, 0x1b2731, x, elevation(d) + 2.9, -d, 0.094, 5.85, 0.094);
+      block(
+        group,
+        0x1a2935,
+        x - s * 0.74,
+        elevation(d) + 5.83,
+        -d,
+        1.56,
+        0.09,
+        0.11,
+      );
+      block(
+        group,
+        0xffe3b4,
+        x - s * 1.32,
+        elevation(d) + 5.76,
+        -d,
+        0.62,
+        0.08,
+        0.24,
+      );
+      halo(group, x - s * 1.32, elevation(d) + 5.71, -d, 4, 3.6);
+      halo(group, x - s * 1.32, elevation(d) + 5.68, -d, 1.4, 0.5);
     }
   }
   // The high pass becomes a ribbon of lit steel arches.
@@ -255,18 +289,37 @@ export function landscape(scene) {
         [trim, cyan],
       ]) {
         const m = new T.Mesh(geometry, material);
-        m.position.set(center(d), 0, -d);
+        m.position.set(center(d), elevation(d) + 0, -d);
         group.add(m);
       }
-      halo(group, center(d), 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
+      halo(group, center(d), elevation(d) + 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
     }
   }
   for (const { at, x } of jumps) {
     const [parent] = chunks.find(([, start]) => at >= start && at < start + 40);
     const yaw = -Math.atan((center(at) - center(at - 6)) / 6);
     const pad = new T.Group();
-    pad.position.set(center(at - 3) + x, 0.033, 3 - at);
-    pad.rotation.y = yaw;
+    pad.position.set(center(at - 3) + x, elevation(at - 3) + 0.045, 3 - at);
+    // Shear the whole launch marking onto the sloping road, including its borders.
+    pad.matrixAutoUpdate = false;
+    pad.matrix.set(
+      1,
+      0,
+      Math.tan(yaw),
+      pad.position.x,
+      0,
+      1,
+      (elevation(at - 6) - elevation(at)) / 6,
+      pad.position.y,
+      0,
+      0,
+      1,
+      pad.position.z,
+      0,
+      0,
+      0,
+      1,
+    );
     parent.add(pad);
     block(pad, 0x392a50, 0, 0, 0, 2.48, 0.04, 6);
     for (const side of [-1, 1]) {
@@ -337,7 +390,7 @@ export function landscape(scene) {
       const side = lane || 1;
       group.position.set(
         path(at, side) + obstacleX([at, x, odd], r.elapsed),
-        odd ? 1.15 + 0.22 * Math.cos(t * 2) : 0,
+        elevation(at) + (odd ? 1.15 + 0.22 * Math.cos(t * 2) : 0),
         -at,
       );
       if (odd) group.rotation.y = t;

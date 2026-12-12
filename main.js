@@ -1,3 +1,4 @@
+import { elevation, grade, center } from "./mountain.js";
 import { bestRun, clock, compare, finishTime } from "./pace.js";
 import { objectives } from "./badges.js";
 import { direction } from "./slalom.js";
@@ -12,7 +13,7 @@ const drawSky = createSky();
 import * as T from "three";
 import { reset, tick, finish, forks, clamp, route } from "./ride.js";
 import { cyclist } from "./rider.js";
-import { landscape, path, center, halo } from "./landscape.js";
+import { landscape, path, halo } from "./landscape.js";
 const $ = (s) => document.querySelector(s);
 const renderer = new T.WebGLRenderer({
   canvas: $("#world"),
@@ -186,27 +187,37 @@ function render() {
     .lerp(nightFog, night);
   skyLight.intensity = 1.8 - night * 0.83;
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
-  bike.position.set(x, r.height, -d);
-  bike.rotation.x = r.vertical * 0.038;
+  const ground = elevation(d),
+    slope = grade(d),
+    heading = Math.atan((path(d + 1, side) - path(d - 1, side)) / 2);
+  bike.position.set(x, ground + r.height, -d);
+  bike.rotation.order = "YXZ";
+  bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
   shadow.material.opacity = 0.6 / (1 + r.height * 2);
   bike.rotation.z = -0.122 * r.lean + 0.017 * Math.sin(phase);
-  bike.rotation.y = -(path(d + 1, side) - path(d, side)) - 0.15 * r.lean;
-  shadow.position.set(x, 0.012, -d);
+  bike.rotation.y = -heading - 0.15 * r.lean;
+  shadow.position.set(x, ground + 0.017, -d);
+  shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);
+  shadow.rotation.z = -heading;
   pedal(phase, tuck, r.lean);
   drawTerrain(r, time);
-  const angle = 0.035;
+  const angle =
+    0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
   camera.position.set(
     x +
       (follow - r.x) * 0.65 -
       (home ? 1.33 : 0) -
-      1.66 * (center(d + 2) - center(d)),
-    (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) + r.height * 0.36,
+      (home ? 1.5 : 5.6) * Math.tan(heading),
+    elevation(d - 6) +
+      (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) +
+      r.height * 0.36,
     -d + (home ? 6.36 : 6.1),
   );
   camera.rotation.order = "YXZ";
   camera.rotation.y = home
-    ? -0.076
-    : -Math.atan((center(d + 16) - center(d)) / 22) - r.lean * 0.038;
+    ? -0.18
+    : -Math.atan((center(d + 12) - center(d) + 5.6 * Math.tan(heading)) / 18) -
+      r.lean * 0.038;
   camera.rotation.x = angle;
   if (dirty || mode === "ride") {
     renderer.render(scene, camera);
