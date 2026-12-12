@@ -1,3 +1,6 @@
+import { advance } from "./timing.js";
+import { diagnostics } from "./diagnostics.js";
+const sample = diagnostics();
 import { climate } from "./weather.js";
 import { nextSeed, names, segment } from "./journey.js";
 import { guidance } from "./guidance.js";
@@ -325,12 +328,9 @@ function frame(now) {
       resize();
     }
   }
-  while (dt > 0) {
-    const step = Math.min(dt, 1 / 60);
-    simulate(step);
-    dt -= step;
-  }
+  advance(dt, simulate);
   render();
+  sample?.(r, renderer);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -32,12 +32,13 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
       return play.call(this, t);
     };
   });
-  await page.goto("http://127.0.0.1:5173");
+  await page.goto("http://127.0.0.1:5173/?debug");
   await page.waitForSelector("#sky img:last-child.ready");
   const go = (d, frames = 8000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, frames]);
   const shot = (name) => page.screenshot({ path: "/tmp/v9-" + name + ".jpg" });
   await page.tap("#start");
+  await page.waitForSelector("#diagnostics");
   await page.waitForSelector("[data-playing=ride]");
   await go(302);
   await page.keyboard.down("a");
