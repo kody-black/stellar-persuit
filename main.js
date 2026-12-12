@@ -57,7 +57,9 @@ function resize() {
   ctx.canvas.height = document.body.clientHeight;
 }
 resize();
-let arrival = 0;
+let arrival = 0,
+  phase = 0,
+  tuck = 0;
 let r = reset(),
   time = 0,
   mode = "home";
@@ -93,6 +95,7 @@ function setMode(next) {
 function play() {
   if (mode === "end") {
     r = reset();
+    phase = tuck = 0;
   }
   setMode("ride");
 }
@@ -139,7 +142,11 @@ function simulate(dt) {
 
   if (mode !== "ride") return;
   const { stars, boost, hit } = r;
-  tick(r, input.read(), dt);
+  const action = input.read();
+  tick(r, action, dt);
+  if (!action.brake && (r.boost || action.pedal))
+    phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
+  tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
   if (r.hit > hit) chime(audio, 85);
   else if (r.boost > boost) chime(audio, 988);
   else if (r.stars > stars)
@@ -183,10 +190,10 @@ function render() {
   skyLight.intensity = 1.8 - night * 0.83;
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
   bike.position.set(x, 0, -d);
-  bike.rotation.z = -0.122 * r.lean + 0.017 * Math.sin(d * 1.6);
+  bike.rotation.z = -0.122 * r.lean + 0.017 * Math.sin(phase);
   bike.rotation.y = -(path(d + 1, side) - path(d, side)) - 0.15 * r.lean;
   shadow.position.set(x, 0.012, -d);
-  pedal(d * 0.8);
+  pedal(phase, tuck, r.lean);
   drawTerrain(r, time);
   const angle = 0.035;
   camera.position.set(

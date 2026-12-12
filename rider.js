@@ -1,10 +1,11 @@
+import { legPose } from "./pose.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 export function cyclist() {
   const bike = new T.Group(),
     black = 0x101821,
-    red = 0xe94718,
-    orange = 0xff6023,
+    coral = 0xff4649,
+    ivory = 0xfff6da,
     gray = 0x394457;
   const ball = new T.SphereGeometry(1, 24, 16),
     tube = new T.CylinderGeometry(1, 1, 1, 10),
@@ -72,58 +73,159 @@ export function cyclist() {
     [head, crank],
     [head, [0, 1, -0.47]],
   ])
-    rod(0x87aab0, a, b, 0.028);
-  rod(black, [-0.35, 1, -0.47], [0.35, 1, -0.47], 0.025);
+    rod(0x35baca, a, b, 0.028);
+  rod(black, [-0.226, 1, -0.47], [0.226, 1, -0.47], 0.025);
   oval(black, 0, 0.934, 0.18, 0.13, 0.05, 0.19);
-  const legs = [];
-  for (let s of [-1, 1]) {
+  const legs = [],
+    arms = [];
+  const taper = new T.CylinderGeometry(1, 0.68, 1, 16);
+  const segment = (c) => part(taper, c, 0, 0, 0);
+  for (const s of [-1, 1]) {
     const axle = [s * 0.065, 0.37, 0.56];
     rod(gray, axle, seat, 0.014);
     rod(gray, axle, crank, 0.014);
     rod(black, [s * 0.065, 0.37, -0.56], head, 0.021);
-    const arm = [s * 0.224, 1.39, -0.12],
-      elbow = [s * 0.345, 1.145, -0.18],
-      hand = [s * 0.31, 1, -0.46];
-    rod(red, arm, elbow, 0.085);
-    oval(red, ...elbow, 0.085, 0.09, 0.09);
-    rod(orange, elbow, hand, 0.067);
-    oval(black, ...hand, 0.063, 0.063, 0.081);
-    rod(0xffcf8d, [s * 0.306, 1.23, -0.16], [s * 0.32, 1.2, -0.166], 0.088);
-    const thigh = part(tube, black, 0, 0, 0),
-      shin = part(tube, gray, 0, 0, 0),
-      knee = oval(black, 0, 0, 0, 0.077, 0.085, 0.08),
-      shoe = box(black, 0, 0, 0, 0.129, 0.11, 0.261),
-      sole = box(0xc3bbab, 0, 0, 0, 0.13, 0.033, 0.26),
-      pedal = part(tube, gray, 0, 0, 0);
-    legs.push((t) => {
-      let y = 0.38 + s * 0.17 * Math.cos(t),
-        z = 0.05 + s * 0.17 * Math.sin(t),
-        k = [s * 0.155, 0.67 + (y - 0.38) * 0.78, z * 0.45 - 0.22],
-        foot = [s * 0.15, y, z];
-      connect(thigh, [s * 0.117, 0.97, 0.125], k, 0.098);
-      connect(shin, k, foot, 0.068);
-      knee.position.set(...k);
-      shoe.position.set(...foot);
-      sole.position.set(s * 0.15, y - 0.06, z);
-      connect(pedal, crank, [s * 0.15, y - 0.07, z], 0.015);
+    const grip = [s * 0.217, 1, -0.545];
+    rod(black, [s * 0.217, 1, -0.47], grip, 0.022);
+    rod(black, grip, [s * 0.217, 0.875, -0.49], 0.021);
+    oval(black, ...grip, 0.048, 0.047, 0.071);
+    const arm = segment(coral),
+      forearm = segment(0x172238),
+      cuff = part(tube, ivory, 0, 0, 0);
+    const elbow = oval(black, 0, 0, 0, 0.055, 0.061, 0.059);
+    arms.push((sway, tuck) => {
+      const shoulder = [
+        s * 0.174 + sway,
+        1.388 - tuck * 0.065,
+        -0.232 - tuck * 0.048,
+      ];
+      const joint = [s * 0.268 + sway * 0.45, 1.14 - tuck * 0.05, -0.258];
+      elbow.position.set(...joint);
+      connect(arm, joint, shoulder, 0.078);
+      connect(forearm, grip, joint, 0.058);
+      connect(
+        cuff,
+        joint.map((v, i) => v + (shoulder[i] - v) * 0.13),
+        joint.map((v, i) => v + (shoulder[i] - v) * 0.24),
+        0.062,
+      );
+    });
+    const thigh = segment(0x151d31),
+      shin = segment(0x273048),
+      sock = segment(ivory);
+    const kneeCap = oval(black, 0, 0, 0, 0.061, 0.066, 0.066);
+    const shoe = oval(ivory, 0, 0, 0, 0.057, 0.052, 0.137);
+    const heel = box(0x22c7c2, 0, 0, 0, 0.071, 0.036, 0.055);
+    const pedal = part(tube, gray, 0, 0, 0);
+    legs.push((phase) => {
+      const { hip, knee, foot } = legPose(phase, s);
+      connect(thigh, knee, hip, 0.097);
+      connect(shin, foot, knee, 0.063);
+      connect(
+        sock,
+        foot,
+        foot.map((v, i) => v + 0.4 * (knee[i] - v)),
+        0.048,
+      );
+      kneeCap.position.set(...knee);
+      shoe.position.set(foot[0], foot[1] - 0.031, foot[2] - 0.047);
+      heel.position.set(foot[0], foot[1] - 0.025, foot[2] + 0.056);
+      connect(pedal, crank, [foot[0], foot[1] - 0.085, foot[2] - 0.06], 0.014);
     });
   }
-  oval(black, 0, 1, 0.157, 0.216, 0.148, 0.18);
-  box(red, 0, 1.252, 0.027, 0.49, 0.54, 0.35, 0.116).rotation.x = -0.52;
-  oval(orange, 0, 1.445, -0.082, 0.26, 0.126, 0.198);
-  oval(black, 0, 1.604, -0.21, 0.137, 0.174, 0.139);
-  oval(0xff6a21, 0, 1.71, -0.22, 0.169, 0.115, 0.22);
-  oval(black, 0, 1.665, -0.212, 0.17, 0.049, 0.218);
-  for (let x of [-0.09, -0.04, 0.04, 0.09])
-    oval(black, x, 1.767, -0.219, 0.014, 0.05, 0.153);
-  const bag = (c, y, z, w, h, d, r) =>
-    (box(c, 0, y, z, w, h, d, r).rotation.x = -0.39);
-  bag(black, 1.309, 0.238, 0.348, 0.449, 0.188, 0.07);
-  bag(0x374457, 1.299, 0.271, 0.31, 0.406, 0.18, 0.064);
-  bag(0x202c39, 1.223, 0.372, 0.29, 0.188, 0.092, 0.035);
-  bag(0xe9dfc6, 1.238, 0.421, 0.155, 0.026, 0.008, 0.004);
-  bag(0xd48744, 1.398, 0.336, 0.066, 0.063, 0.012, 0.006);
-  const lamp = box(0xff1515, 0, 0.831, 0.274, 0.105, 0.047, 0.054);
+  oval(0x151d31, 0, 1, 0.146, 0.186, 0.121, 0.157);
+  // Loft the jersey through elliptical sections following the rider's spine.
+  const torso = new T.Group();
+  torso.position.set(0, 1, 0.14);
+  bike.add(torso);
+  const sections = [
+    [1, 0.14, 0.146, 0.13, 0x131c31],
+    [1.059, 0.128, 0.169, 0.161, 0x15223e],
+    [1.097, 0.095, 0.164, 0.169, 0x18283e],
+    [1.108, 0.086, 0.161, 0.17, 0x5bdce4],
+    [1.122, 0.068, 0.157, 0.175, 0x15223e],
+    [1.17, 0.026, 0.154, 0.178, 0x212947],
+    [1.24, -0.041, 0.166, 0.188, 0x95305b],
+    [1.345, -0.14, 0.21, 0.195, coral],
+    [1.393, -0.209, 0.235, 0.193, coral],
+    [1.432, -0.244, 0.218, 0.181, 0xff6254],
+    [1.47, -0.27, 0.146, 0.134, 0xffa471],
+    [1.485, -0.285, 0.063, 0.07, 0x162030],
+  ];
+  const verts = [],
+    colors = [],
+    indices = [];
+  sections.forEach(([y, z, w, d, color], j) => {
+    for (let i = 0; i < 32; i++) {
+      const a = (i * Math.PI) / 16,
+        idx = j * 32 + i,
+        next = j * 32 + ((i + 1) % 32);
+      verts.push(w * Math.sin(a), y - 1, z - 0.14 + d * Math.cos(a));
+      colors.push(...new T.Color(color).toArray());
+      if (j) indices.push(idx - 32, next - 32, idx, idx, next - 32, next);
+    }
+  });
+  const jersey = new T.BufferGeometry();
+  jersey.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
+  jersey.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  jersey.setIndex(indices);
+  jersey.computeVertexNormals();
+  torso.add(
+    new T.Mesh(
+      jersey,
+      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.76 }),
+    ),
+  );
+  const mount = (obj) => {
+    obj.position.sub(torso.position);
+    torso.add(obj);
+    return obj;
+  };
+  // Inset shoulder seams and reflective team motif.
+  for (const s of [-1, 1]) {
+    mount(
+      rod(ivory, [s * 0.045, 1.371, 0.021], [s * 0.154, 1.393, -0.058], 0.009),
+    );
+    mount(
+      rod(
+        0x53dbdf,
+        [s * 0.047, 1.359, 0.034],
+        [s * 0.154, 1.381, -0.044],
+        0.006,
+      ),
+    );
+  }
+  const crest = new T.Shape();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4,
+      r = i % 2 ? 0.014 : 0.054;
+    const x = r * Math.cos(a),
+      y = r * Math.sin(a) * 1.4;
+    if (i) crest.lineTo(x, y);
+    else crest.moveTo(x, y);
+  }
+  crest.closePath();
+  mount(part(new T.ShapeGeometry(crest), ivory, 0, 1.293, 0.106)).rotation.x =
+    -0.72;
+  mount(oval(black, 0, 1.477, -0.3, 0.083, 0.105, 0.093));
+  mount(oval(0x382733, 0, 1.554, -0.345, 0.105, 0.122, 0.121));
+  mount(oval(black, 0, 1.595, -0.338, 0.123, 0.074, 0.159));
+  mount(oval(ivory, 0, 1.637, -0.34, 0.127, 0.093, 0.177));
+  for (const x of [-0.082, -0.036, 0.036, 0.082]) {
+    mount(oval(0x10213a, x, 1.659, -0.324, 0.015, 0.064, 0.149)).rotation.x =
+      -0.06;
+  }
+  mount(oval(0x2ccfce, 0, 1.605, -0.182, 0.052, 0.012, 0.014));
+  const lamp = box(0xff1515, 0, 0.831, 0.274, 0.086, 0.037, 0.054);
   lamp.material.emissive.set(0xff3322);
-  return { bike, pedal: (t) => legs.forEach((fn) => fn(t)) };
+  return {
+    bike,
+    pedal(phase, tuck, lean) {
+      const sway = 0.012 * Math.sin(phase) + lean * 0.022;
+      torso.rotation.z = -sway / 0.4;
+      torso.rotation.x = -tuck * 0.145;
+      for (const arm of arms) arm(sway, tuck);
+      for (const leg of legs) leg(phase);
+    },
+  };
 }
