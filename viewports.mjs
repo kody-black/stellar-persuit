@@ -59,7 +59,7 @@ async function inspect(width, height, touch) {
       assert.ok(box.width >= 44 && box.height >= 44);
       return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
     };
-    const fingers = [await point("left", 1), await point("brake", 2)];
+    const fingers = [await point("left", 1), await point("right", 2)];
     await client.send("Input.dispatchTouchEvent", {
       type: "touchStart",
       touchPoints: fingers,
@@ -67,8 +67,8 @@ async function inspect(width, height, touch) {
     await page.waitForFunction(
       () => document.querySelectorAll(".held").length === 2,
     );
-    await page.waitForFunction(() =>
-      document.querySelector("#distance").textContent.startsWith("0 km"),
+    await page.waitForFunction(
+      () => document.querySelector("progress").value > 1,
     );
     await client.send("Input.dispatchTouchEvent", {
       type: "touchEnd",

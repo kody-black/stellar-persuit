@@ -1,4 +1,4 @@
-import { axis } from "./display.js";
+import { point } from "./display.js";
 import { clamp } from "./ride.js";
 export const touch =
   matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
@@ -6,19 +6,17 @@ document.body.classList.toggle("touch", touch);
 
 export function controls(getRide, active, pause, play) {
   const keys = new Set(),
-    held = new Map();
-  let drag = null;
+    fingers = new Map();
   let queued = false;
-  const down = (...codes) => codes.some((code) => keys.has(code));
   function clear() {
     keys.clear();
     queued = false;
-    held.clear();
-    drag = null;
+    fingers.clear();
     document
       .querySelectorAll(".held")
       .forEach((el) => el.classList.remove("held"));
   }
+  const down = (...codes) => codes.some((c) => keys.has(c));
   addEventListener("keydown", (e) => {
     if (e.repeat) return;
     if (e.code === "Escape") {
@@ -31,11 +29,10 @@ export function controls(getRide, active, pause, play) {
       document.body.dataset.mode === "home"
     )
       play();
-    if (active()) {
-      keys.add(e.code);
-      if (e.code.startsWith("Shift")) queued = true;
-      if (e.code === "Space") e.preventDefault();
-    }
+    if (!active()) return;
+    keys.add(e.code);
+    if (e.code.startsWith("Shift")) queued = true;
+    if (e.code === "Space") e.preventDefault();
   });
   addEventListener("keyup", (e) => keys.delete(e.code));
   addEventListener("blur", pause);
@@ -46,64 +43,76 @@ export function controls(getRide, active, pause, play) {
   addEventListener("pointerdown", (e) => {
     if (!active()) return;
     const button = e.target.closest("button");
-    if (button) {
-      if (!button.dataset.action) return;
-      if (button.dataset.action === "boost") queued = true;
-      button.classList.add("held");
-      held.set(e.pointerId, button);
-    } else {
-      if (drag) return;
-      drag = {
-        id: e.pointerId,
-        origin: axis(e),
-        x: getRide().x,
-        delta: 0,
-        touch: e.pointerType === "touch",
-      };
-    }
+    if (button && !button.dataset.action) return;
+    const origin = point(e);
+    const action = button?.dataset.action;
+    if (action === "boost") queued = true;
+    button?.classList.add("held");
+    fingers.set(e.pointerId, {
+      origin,
+      action,
+      button,
+      start: getRide().x,
+      delta: 0,
+      swiped: false,
+      touch: e.pointerType === "touch",
+    });
     e.target.setPointerCapture(e.pointerId);
   });
   addEventListener("pointermove", (e) => {
-    if (drag?.id !== e.pointerId) return;
-    const scale = Math.min(38, document.body.clientWidth / 11);
-    const delta = axis(e) - drag.origin;
-    drag.delta = drag.touch
-      ? clamp(delta, (-3.5 - drag.x) * scale, (3.5 - drag.x) * scale)
-      : clamp(delta, -85, 85);
-    drag.origin += delta - drag.delta;
+    const f = fingers.get(e.pointerId);
+    if (!f || f.action === "boost") return;
+    const { x, y } = point(e);
+    const dx = x - f.origin.x,
+      dy = y - f.origin.y;
+    if (f.touch && !f.swiped && dy < -34 && -dy > Math.abs(dx) * 1.2) {
+      queued = true;
+      f.swiped = true;
+    }
+    if (f.action || f.swiped) return;
+    const scale = Math.min(30, document.body.clientWidth / 18);
+    f.delta = f.touch
+      ? clamp(dx, (-3.5 - f.start) * scale, (3.5 - f.start) * scale)
+      : clamp(dx, -85, 85);
+    f.origin.x += dx - f.delta;
   });
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
     addEventListener(name, (e) => {
-      if (drag?.id === e.pointerId) drag = null;
-      const el = held.get(e.pointerId);
-      held.delete(e.pointerId);
-      if (el && ![...held.values()].includes(el)) el.classList.remove("held");
+      const f = fingers.get(e.pointerId);
+      fingers.delete(e.pointerId);
+      if (
+        f?.button &&
+        ![...fingers.values()].some((o) => o.button === f.button)
+      )
+        f.button.classList.remove("held");
     });
-  const pressed = (name) => {
-    for (const el of held.values()) if (el.dataset.action === name) return true;
-    return false;
-  };
   return {
     clear,
     read() {
       const boost = queued;
       queued = false;
-      const steer =
-        Number(down("KeyD", "ArrowRight") || pressed("right")) -
-        Number(down("KeyA", "ArrowLeft") || pressed("left"));
-      let turn = 0;
-      if (drag)
-        turn = drag.touch
-          ? (drag.x +
-              drag.delta / Math.min(38, document.body.clientWidth / 11) -
-              getRide().x) *
-            1.7
-          : drag.delta / 85;
+      // The most recently pressed thumb wins, so fingers can overlap through turns.
+      let steer = 0,
+        dragging = false;
+      for (const f of fingers.values()) {
+        if (f.action === "boost") continue;
+        if (f.action) {
+          steer = f.action === "left" ? -1 : 1;
+          continue;
+        }
+        dragging = true;
+        const scale = Math.min(30, document.body.clientWidth / 18);
+        steer = f.touch
+          ? (f.start + f.delta / scale - getRide().x) * 1.65
+          : f.delta / 85;
+      }
+      const key =
+        Number(down("KeyD", "ArrowRight")) - Number(down("KeyA", "ArrowLeft"));
       return {
         boost,
-        turn: steer || clamp(turn, -1, 1),
-        pedal: touch || !!drag || down("KeyW", "ArrowUp"),
-        brake: pressed("brake") || down("KeyS", "ArrowDown", "Space"),
+        turn: key || clamp(steer, -1, 1),
+        pedal: touch || dragging || down("KeyW", "ArrowUp"),
+        brake: down("KeyS", "ArrowDown", "Space"),
       };
     },
   };

@@ -39,6 +39,20 @@ try {
   );
   await tap("#start");
   const client = await page.context().newCDPSession(page);
+  assert.equal((await ride(77)).energy, 5);
+  for (const [type, x] of [
+    ["touchStart", 125],
+    ["touchMove", 200],
+  ])
+    await client.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: [{ x, y: 425, id: 2 }],
+    });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  assert.ok((await ride(99)).boost > 0);
   for (const [type, y] of [
     ["touchStart", 350],
     ["touchMove", 475],
@@ -47,7 +61,7 @@ try {
       type,
       touchPoints: [{ x: 175, y, id: 1 }],
     });
-  assert.ok((await ride(100)).x > 1);
+  assert.ok((await ride(180)).x > 1);
   await client.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],

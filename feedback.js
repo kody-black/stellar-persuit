@@ -26,6 +26,16 @@ export function hud(r, touch) {
   $("charge").firstElementChild.style.width =
     (r.boost ? r.boost / 3 : r.energy / 5) * 100 + "%";
   $("boost").classList.toggle("charged", r.energy === 5 || !!r.boost);
+  if (touch) {
+    const label = r.boost
+      ? r.boost.toFixed(1) + " s"
+      : r.energy === 5
+        ? "冲刺"
+        : r.energy + " / 5";
+    const text = $("boost").querySelector("span");
+    if (text.textContent !== label) text.textContent = label;
+    $("boost").style.setProperty("--fill", r.energy * 20 + "%");
+  }
   $("hint").textContent = r.boost
     ? "疾风冲刺 " + r.boost.toFixed(1) + " s"
     : r.energy === 5
