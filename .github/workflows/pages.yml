@@ -31,6 +31,8 @@ jobs:
           path: dist
 
   deploy:
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -46,3 +48,21 @@ jobs:
           enablement: true
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start a ride on the published site
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
+        run: CHROMIUM="$(command -v google-chrome)" node verify-pages.mjs "$SITE_URL"
