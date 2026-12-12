@@ -884,3 +884,12 @@ body.rotated {
   color: #102338;
   background: #ffda90;
 }
+#streak {
+  color: #98ffed;
+  font-weight: 600;
+}
+#pad #jump.ready {
+  background: #a0ffed;
+  color: #0d2238;
+  box-shadow: 0 0 20px #60ffea66;
+}

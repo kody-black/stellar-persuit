@@ -1,3 +1,4 @@
+import { landingWindow } from "./tricks.js";
 import { curvature, bendAt } from "./corners.js";
 import { arrivalShot } from "./arrival.js";
 import { elevation, grade, center } from "./mountain.js";
@@ -269,6 +270,20 @@ function render() {
   weather(rain, night, shot);
   if (mode === "ride") {
     hud(r, touch, preferences.auto);
+    const ready = landingWindow(r) && (!r.manual || r.vault);
+    $("#jump").textContent = ready
+      ? "↓ 落地"
+      : r.precision
+        ? "已锁定"
+        : "↑ 跳跃";
+    $("#jump").classList.toggle("ready", ready);
+    $("#streak").textContent = r.chainTime
+      ? r.move +
+        " ×" +
+        r.streak +
+        (r.streak > 1 ? " · +" + 100 * (r.streak - 1) : "")
+      : "";
+
     $("#medal").textContent = r.notice ? r.medal : "";
     trails(ctx, r);
     const count = r.splits.length;
@@ -296,48 +311,54 @@ function render() {
     );
     $("aside").textContent = r.hit
       ? "碰撞减速"
-      : r.clearFlash
-        ? "跃过路障 +220"
-        : r.close
-          ? "擦身而过  +180"
-          : r.vertical || r.height
-            ? "腾空"
-            : r.land
-              ? r.freeLand
-                ? "平稳落地"
-                : r.doubleLand
-                  ? "双跳落地 +800 · 加速"
-                  : "落地  +300"
-              : r.carveFlash
-                ? "完美压弯 +350 · 提速"
-                : r.carving
-                  ? "保持内线"
-                  : bend && d < bend.at + 10 && r.v > 12
-                    ? bend.side < 0
-                      ? "← 左弯 · 靠左保速"
-                      : "右弯 · 靠右保速 →"
-                    : direction(r) ||
-                      (ramp
-                        ? Math.abs(ramp.x - r.x) < 1.24
-                          ? "金色跳台"
-                          : ramp.x < r.x
-                            ? "← 跳台"
-                            : "跳台 →"
-                        : fork
-                          ? r.x < 0
-                            ? "← 山道双跳 · 风门 →"
-                            : "← 双跳 · 谷道风门 →"
-                          : route(d) >= 0
-                            ? side < 0
-                              ? "左线 · 连续跳台"
-                              : "右线 · 交替风门"
-                            : r.v === 0
-                              ? touch
-                                ? "松开刹车继续"
-                                : "按住 W 或鼠标前进"
-                              : slope < -0.11
-                                ? "下坡 · 顺势加速"
-                                : "");
+      : r.land && r.perfect
+        ? "精准落地 +250 · 提速"
+        : ready
+          ? touch
+            ? "点按落地"
+            : "按 J 落地"
+          : r.clearFlash
+            ? "跃过路障 +220"
+            : r.close
+              ? "擦身而过  +180"
+              : r.vertical || r.height
+                ? "腾空"
+                : r.land
+                  ? r.freeLand
+                    ? "平稳落地"
+                    : r.doubleLand
+                      ? "双跳落地 +800 · 加速"
+                      : "落地  +300"
+                  : r.carveFlash
+                    ? "完美压弯 +350 · 提速"
+                    : r.carving
+                      ? "保持内线"
+                      : bend && d < bend.at + 10 && r.v > 12
+                        ? bend.side < 0
+                          ? "← 左弯 · 靠左保速"
+                          : "右弯 · 靠右保速 →"
+                        : direction(r) ||
+                          (ramp
+                            ? Math.abs(ramp.x - r.x) < 1.24
+                              ? "金色跳台"
+                              : ramp.x < r.x
+                                ? "← 跳台"
+                                : "跳台 →"
+                            : fork
+                              ? r.x < 0
+                                ? "← 山道双跳 · 风门 →"
+                                : "← 双跳 · 谷道风门 →"
+                              : route(d) >= 0
+                                ? side < 0
+                                  ? "左线 · 连续跳台"
+                                  : "右线 · 交替风门"
+                                : r.v === 0
+                                  ? touch
+                                    ? "松开刹车继续"
+                                    : "按住 W 或鼠标前进"
+                                  : slope < -0.11
+                                    ? "下坡 · 顺势加速"
+                                    : "");
   }
 }
 let last = performance.now();

@@ -46,6 +46,13 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(air.clears, 1);
   assert.ok(air.height > 1);
   await shot("jump");
+  await go(164.6);
+  assert.ok(await page.locator("#jump.ready").count());
+  await page.tap("#jump");
+  const landed = await go(170);
+  assert.equal(landed.precise, 1);
+  assert.equal(landed.streak, 2);
+  await shot("landing");
   await page.keyboard.press("r");
   await go(20);
   await page.keyboard.press("j");

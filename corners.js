@@ -1,3 +1,4 @@
+import { trick } from "./tricks.js";
 import { center } from "./mountain.js";
 
 // Signed planar curvature of the road, measured over a bicycle's lookahead.
@@ -44,6 +45,7 @@ export function carve(r, before, braking) {
     r.carving = false;
   if (before < exit && r.d >= exit && r.carving) {
     r.carving = false;
+    trick(r, "压弯");
     r.carves++;
     r.score += 350;
     r.boost = Math.max(1.6, r.boost);

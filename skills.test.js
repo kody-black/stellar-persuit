@@ -27,3 +27,29 @@ test("air control without double jump, points or free ramp badges", () => {
   assert.equal(r.jumps, 0);
   assert.equal(r.score, 0);
 });
+test("vault then brace near touchdown, no spam or empty jump rewards", () => {
+  for (const [early, x, expected] of [
+    [false, 0, 1],
+    [true, 0, 0],
+    [false, 3, 0],
+  ]) {
+    const r = { ...reset(), d: 141, v: 25, x };
+    const jump = { ...go, jump: true };
+    run(r, 1, jump);
+    run(r, 1, early ? jump : go);
+    run(r, 55);
+    run(r, 1, jump);
+    run(r, 12);
+    assert.equal(r.precise, expected);
+    if (expected) {
+      assert.equal(r.topStreak, 2);
+      assert.ok(r.boost > 0);
+    }
+  }
+});
+test("collision ends a chain", () => {
+  const r = { ...reset(), d: 154.9, v: 25, chainTime: 2, streak: 3 };
+  run(r, 1);
+  assert.equal(r.streak, 0);
+  assert.equal(r.chainTime, 0);
+});

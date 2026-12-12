@@ -1,3 +1,4 @@
+import { touchdown } from "./tricks.js";
 // The launch strip ends at "at". Only mountain branches have paired launches.
 export const jumps = [
   { at: 242, x: -1.4 },
@@ -15,6 +16,7 @@ export function airtime(r, dt) {
   r.vertical -= 9.81 * dt;
   if (r.height <= 0) {
     r.height = r.vertical = 0;
+    touchdown(r);
     r.land = 0.32;
     r.freeLand = r.manual;
     r.doubleLand = false;

@@ -1,3 +1,4 @@
+import { brace, trick, breakChain } from "./tricks.js";
 import { carve, lineLoss } from "./corners.js";
 import { grade } from "./mountain.js";
 import { checkpoints, recordSplit } from "./pace.js";
@@ -110,6 +111,16 @@ export function reset(mirror = 1) {
     vertical: 0,
     land: 0,
     jumps: 0,
+    streak: 0,
+    topStreak: 0,
+    chainTime: 0,
+    move: "",
+    spark: 0,
+    attempted: false,
+    precision: false,
+    perfect: false,
+    precise: 0,
+    vault: false,
     manual: false,
     freeLand: false,
     clears: 0,
@@ -133,6 +144,8 @@ export function tick(r, input, dt) {
     "magnet",
     "carveFlash",
     "clearFlash",
+    "chainTime",
+    "spark",
     "flagFlash",
     "hit",
     "flash",
@@ -184,6 +197,7 @@ export function tick(r, input, dt) {
     r.manual = true;
     r.vertical = 5.4;
   }
+  if (input.jump && r.height) brace(r);
   airtime(r, dt);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
@@ -233,11 +247,14 @@ export function tick(r, input, dt) {
     const gap =
       Math.abs(obstacleX(item, r.elapsed) - r.x) - (odd ? 1.22 : 1.55);
     if (!odd && gap < 0 && r.height >= 1.12) {
+      r.vault = true;
+      trick(r, "越障");
       r.clears++;
       r.clearFlash = 0.75;
       r.score += 220;
     } else if (gap < 0) {
       r.v *= 0.36;
+      breakChain(r);
       r.hit = 0.85;
       r.paired = false;
       r.combo = 0;
@@ -245,6 +262,7 @@ export function tick(r, input, dt) {
       r.buffer = 0;
     } else if (gap < 0.58 && r.v >= 15) {
       r.close = 0.85;
+      trick(r, "擦身");
       r.passes++;
       r.score += 180;
       r.energy = Math.min(5, r.energy + 1);
