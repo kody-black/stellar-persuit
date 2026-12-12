@@ -51,6 +51,13 @@
         >STELLAR PURSUIT
       </div>
       <nav>
+        <button id="settings" aria-label="骑行设置">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h8m5 0h5M3 17h4m5 0h9" />
+            <circle cx="13.5" cy="7" r="2.5" />
+            <circle cx="9.5" cy="17" r="2.5" />
+          </svg>
+        </button>
         <button id="pause" aria-label="暂停">
           <svg><path d="M9 5v14m6-14v14" stroke-width="3" /></svg>
         </button>
@@ -139,6 +146,26 @@
       <small id="hint"></small>
     </div>
     <aside></aside>
+    <div
+      id="options"
+      role="dialog"
+      aria-modal="true"
+      aria-label="骑行设置"
+      hidden
+    >
+      <div class="sheet">
+        <b>骑行设置</b>
+        <div>转向灵敏度 <span id="feel"></span></div>
+        <div id="levels" role="group" aria-label="转向灵敏度">
+          <button>1</button><button>2</button><button>3</button
+          ><button>4</button><button>5</button>
+        </div>
+        <button id="auto">自动冲刺 <small>集满 5 颗星尘触发</small></button>
+        <div class="actions">
+          <button id="defaults">恢复默认</button><button id="done">完成</button>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

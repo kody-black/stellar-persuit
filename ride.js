@@ -105,7 +105,8 @@ export function tick(r, input, dt) {
     r[key] = Math.max(0, r[key] - dt);
   if (input.boost) r.buffer = 0.36;
   if (input.brake) r.buffer = 0;
-  if (r.buffer && r.energy >= 5 && !r.boost) {
+  const auto = input.auto && input.pedal && !input.brake && !r.hit;
+  if ((r.buffer || auto) && r.energy >= 5 && !r.boost) {
     r.buffer = 0;
     r.energy = 0;
     r.boost = 3;
@@ -128,8 +129,16 @@ export function tick(r, input, dt) {
     0,
     r.boost || r.v > cruise ? sprint : cruise,
   );
-  r.lean += (input.turn - r.lean) * (1 - Math.exp(-13 * dt));
-  r.x = clamp(r.x + r.lean * dt * Math.min(7.4, r.v), -3.5, 3.5);
+  r.lean +=
+    (input.turn - r.lean) * (1 - Math.exp((input.turn ? -13 : -22) * dt));
+  r.x = clamp(
+    r.x +
+      r.lean *
+        dt *
+        Math.min([4.1, 4.9, 5.7, 6.5, 7.4][input.level - 1] ?? 5.7, r.v),
+    -3.5,
+    3.5,
+  );
   airtime(r, dt);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);

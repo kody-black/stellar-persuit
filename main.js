@@ -115,13 +115,15 @@ $("#start").addEventListener(
   () => ($("#watch").textContent = "静静观星"),
 );
 const music = soundtrack($("#sound"));
+import { settings } from "./settings.js";
+const preferences = settings(() => mode, setMode);
 function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
   const { stars, boost, hit, passes, vertical } = r;
   const action = input.read();
-  tick(r, action, dt);
+  tick(r, Object.assign(action, preferences), dt);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   if (!r.vertical && !action.brake && (r.boost || action.pedal))
     phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
@@ -198,7 +200,7 @@ function render() {
   }
   weather(rain, night);
   if (mode === "ride") {
-    hud(r, touch);
+    hud(r, touch, preferences.auto);
     trails(ctx, r);
     $("#area").textContent =
       d < 460

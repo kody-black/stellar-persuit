@@ -96,3 +96,39 @@ test("a short early press activates on the fifth star", () => {
   assert.ok(r.boost > 2.6);
   assert.equal(r.energy, 0);
 });
+test("steering levels and release drift", () => {
+  const times = [1, 2, 3, 4, 5].map((level) => {
+    const r = reset();
+    r.v = 25;
+    let frames = 0;
+    while (r.x < 3.5 && frames++ < 100)
+      tick(r, { ...go, turn: 1, level }, 1 / 60);
+    return frames;
+  });
+  assert.deepEqual(times, [56, 47, 41, 37, 33]);
+  const r = reset();
+  r.v = 25;
+  r.lean = 1;
+  for (let i = 0; i < 30; i++) tick(r, go, 1 / 60);
+  assert.ok(r.x < 0.23);
+});
+test("automatic sprint waits for pedalling, recovery and clear boost", () => {
+  const r = reset();
+  r.energy = 5;
+  for (const input of [
+    go,
+    { ...go, auto: true, brake: true },
+    { ...go, auto: true, pedal: false },
+  ])
+    tick(r, input, 0.01);
+  r.hit = 0.1;
+  const auto = { ...go, auto: true };
+  tick(r, auto, 0.05);
+  assert.equal(r.energy, 5);
+  tick(r, auto, 0.06);
+  assert.equal(r.boost, 3);
+  assert.equal(r.energy, 0);
+  r.energy = 5;
+  tick(r, auto, 0.1);
+  assert.equal(r.energy, 5);
+});

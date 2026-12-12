@@ -19,7 +19,7 @@ export function results(r) {
     r.best +
     " 连击";
 }
-export function hud(r, touch) {
+export function hud(r, touch, auto) {
   $("score").textContent = "✦ " + r.score.toLocaleString();
   $("combo").textContent = r.combo > 1 ? "× " + r.combo + " 连击" : "";
   $("scoreboard").classList.toggle("pulse", r.flash > 0.16);
@@ -39,9 +39,11 @@ export function hud(r, touch) {
   $("hint").textContent = r.boost
     ? "疾风冲刺 " + r.boost.toFixed(1) + " s"
     : r.energy === 5
-      ? touch
-        ? "轻触冲刺"
-        : "Shift 冲刺"
+      ? auto
+        ? "自动冲刺就绪"
+        : touch
+          ? "轻触冲刺"
+          : "Shift 冲刺"
       : "星尘 " + r.energy + " / 5";
 }
 export function chime(audio, pitch) {

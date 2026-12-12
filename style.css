@@ -717,3 +717,72 @@ body.rotated {
 .rotated.touch #scoreboard {
   left: max(4cqw, env(safe-area-inset-top));
 }
+#options:not([hidden]) {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  background: #051022ba;
+  place-items: center;
+}
+.sheet {
+  display: grid;
+  width: min(390px, 92cqw);
+  gap: 12px;
+  padding: 20px 24px;
+  background: linear-gradient(145deg, #213951, #101d32);
+  border: 1px solid #ffffff35;
+  border-radius: 22px;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  max-height: 97cqh;
+  overflow: auto;
+}
+.sheet b {
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+.sheet button {
+  min-height: 44px;
+  background: #ffffff12;
+  border-radius: 12px;
+  font-size: 15px;
+  flex: 1;
+}
+#levels,
+.actions {
+  display: flex;
+  gap: 7px;
+}
+#feel {
+  float: right;
+  color: var(--gold);
+}
+#auto {
+  padding: 0 12px;
+  gap: 12px;
+}
+#auto small {
+  margin-right: auto;
+  color: #c6d6e9;
+}
+#auto:after {
+  content: "关";
+  color: #ccd9eb;
+}
+#auto[aria-pressed="true"]:after {
+  content: "开";
+  color: #71ffe1;
+}
+#levels [aria-pressed="true"],
+#done {
+  background: var(--gold);
+  color: #162238;
+  font-weight: bold;
+}
+@container (height < 340px) {
+  .sheet {
+    gap: 7px;
+    padding: 12px 20px;
+  }
+}

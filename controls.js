@@ -18,7 +18,7 @@ export function controls(getRide, active, pause, play) {
   }
   const down = (...codes) => codes.some((c) => keys.has(c));
   addEventListener("keydown", (e) => {
-    if (e.repeat) return;
+    if (!document.getElementById("options").hidden || e.repeat) return;
     if (e.code === "Escape") {
       if (active()) pause();
       else if (document.body.dataset.mode === "pause") play();
