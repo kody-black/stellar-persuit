@@ -13,7 +13,7 @@ export function recordSplit(r, before) {
   const at = checkpoints[r.splits.length];
   if (before < at && r.d >= at) r.splits.push(r.elapsed - (r.d - at) / r.v);
 }
-const key = (mirror) => "stellar-time-v2-" + mirror;
+const key = (mirror) => "stellar-time-v3-" + mirror;
 export function bestRun(mirror) {
   try {
     const a = JSON.parse(localStorage.getItem(key(mirror)));

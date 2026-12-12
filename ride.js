@@ -1,3 +1,4 @@
+import { lineLoss } from "./corners.js";
 import { grade } from "./mountain.js";
 import { checkpoints, recordSplit } from "./pace.js";
 import { award } from "./badges.js";
@@ -142,24 +143,15 @@ export function tick(r, input, dt) {
   }
   if (input.brake) r.boost = 0;
   const descent = Math.max(0, -grade(r.d));
-  const target = cruise + descent * 40;
-  const accel = input.brake
-    ? -28
-    : r.boost
-      ? 22
-      : input.pedal
-        ? 12
-        : -4 + descent * 14;
-  const next = r.v + accel * dt;
-  r.v = clamp(
-    input.pedal && !r.boost && !input.brake
-      ? r.v > target
+  const target = (r.boost ? sprint : cruise + descent * 40) - lineLoss(r);
+  if (input.brake) r.v = Math.max(0, r.v - 28 * dt);
+  else if (input.pedal || r.boost) {
+    // Ease towards the line speed; never snap to it on a sudden steer.
+    r.v =
+      r.v > target
         ? Math.max(target, r.v - 10 * dt)
-        : Math.min(target, next)
-      : next,
-    0,
-    sprint,
-  );
+        : Math.min(target, r.v + (r.boost ? 22 : 12) * dt);
+  } else r.v = Math.max(0, r.v + (-4 + descent * 14) * dt);
   r.lean +=
     (input.turn - r.lean) * (1 - Math.exp((input.turn ? -13 : -22) * dt));
   r.x = clamp(

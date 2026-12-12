@@ -1,3 +1,4 @@
+import { bends } from "./corners.js";
 import { suspension } from "./bridge.js";
 import { center, elevation } from "./mountain.js";
 import { jumps } from "./jumps.js";
@@ -351,6 +352,39 @@ export function landscape(scene) {
       );
       halo(group, x - s * 1.32, elevation(d) + 5.71, -d, 4, 3.6);
       halo(group, x - s * 1.32, elevation(d) + 5.68, -d, 1.4, 0.5);
+    }
+  }
+  // Retroreflective chevrons stand outside the playable road.
+  const sign = texture(128, 128, (g, w, h) => {
+    g.fillStyle = "#ffcc5c";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#152137";
+    g.fillRect(5, 5, w - 10, h - 10);
+    g.fillStyle = "#ffdc73";
+    g.beginPath();
+    g.moveTo(24, 16);
+    g.lineTo(65, 16);
+    g.lineTo(107, 64);
+    g.lineTo(65, 112);
+    g.lineTo(24, 112);
+    g.lineTo(66, 64);
+    g.fill();
+  });
+  const board = new T.PlaneGeometry(1.05, 1.05);
+  const reflector = basic({ map: sign });
+  for (const { at, side } of bends) {
+    for (const offset of [-12, 0, 12]) {
+      const d = at + offset,
+        x = center(d) - side * 4.34;
+      const [group] = chunks.find(([, start]) => start <= d && d < start + 40);
+      block(group, 0x34435a, x, elevation(d) + 0.96, -d, 0.08, 0.85, 0.08);
+      const marker = new T.Mesh(board, reflector);
+      marker.position.set(x, elevation(d) + 1.52, -d);
+      marker.scale.x = side;
+      marker.rotation.y = Math.atan(
+        (center(d - 18) - center(d) + side * 4.34) / 18,
+      );
+      group.add(marker);
     }
   }
   // The high pass becomes a ribbon of lit steel arches.
