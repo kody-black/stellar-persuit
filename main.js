@@ -1,3 +1,4 @@
+import { forecast } from "./events.js";
 import { landingWindow } from "./tricks.js";
 import { curvature, bendAt } from "./corners.js";
 import { arrivalShot } from "./arrival.js";
@@ -318,7 +319,7 @@ function render() {
             ? "点按落地"
             : "按 J 落地"
           : r.clearFlash
-            ? "跃过路障 +220"
+            ? "飞跃障碍 +220"
             : r.close
               ? "擦身而过  +180"
               : r.vertical || r.height
@@ -337,7 +338,8 @@ function render() {
                         ? bend.side < 0
                           ? "← 左弯 · 靠左保速"
                           : "右弯 · 靠右保速 →"
-                        : direction(r) ||
+                        : forecast(r) ||
+                          direction(r) ||
                           (ramp
                             ? Math.abs(ramp.x - r.x) < 1.24
                               ? "金色跳台"

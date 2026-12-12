@@ -53,3 +53,38 @@ test("collision ends a chain", () => {
   assert.equal(r.streak, 0);
   assert.equal(r.chainTime, 0);
 });
+import { gusts, windX, rockX, rockAt } from "./events.js";
+for (const mirror of [-1, 1])
+  test("rolling rock and crosswind " + mirror, () => {
+    const r = {
+      ...reset(mirror),
+      v: 25,
+      d: rockAt - 1,
+      x: rockX(rockAt, mirror),
+    };
+    run(r, 4);
+    assert.ok(r.hit);
+    const jump = {
+      ...reset(mirror),
+      v: 25,
+      d: rockAt - 14,
+      x: rockX(rockAt, mirror),
+    };
+    run(jump, 1, { ...go, jump: true });
+    run(jump, 36);
+    assert.equal(jump.clears, 1);
+    assert.equal(jump.hit, 0);
+    const wind = { ...reset(mirror), d: 990, v: 25 };
+    for (const at of gusts) {
+      while (wind.d < at) {
+        run(wind, 1, {
+          ...go,
+          turn: Math.min(1, Math.max(-1, windX(at, mirror) - wind.x)),
+          level: 1,
+        });
+      }
+    }
+    assert.equal(wind.wind, 3);
+    assert.equal(wind.boost, 2);
+    assert.equal(reset().wind, 0);
+  });

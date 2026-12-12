@@ -1,3 +1,4 @@
+import { rockAt, rockX, catchWind } from "./events.js";
 import { brace, trick, breakChain } from "./tricks.js";
 import { carve, lineLoss } from "./corners.js";
 import { grade } from "./mountain.js";
@@ -19,6 +20,7 @@ export const obstacles = [
   [1480, 0],
   [1600, 2, true],
 ];
+const hazards = [...obstacles, [rockAt]];
 export const clamp = (x, m = 0, M = 1) => Math.min(M, Math.max(m, x));
 export function split(d) {
   for (const f of forks)
@@ -110,6 +112,7 @@ export function reset(mirror = 1) {
     height: 0,
     vertical: 0,
     land: 0,
+    wind: 0,
     jumps: 0,
     streak: 0,
     topStreak: 0,
@@ -241,11 +244,15 @@ export function tick(r, input, dt) {
       r.flash = 0.32;
     }
   }
-  for (const item of obstacles) {
+  catchWind(r, before, input.brake);
+  for (const item of hazards) {
     const [at, , odd, lane] = item;
     if (!active(lane, at) || !crossed(at)) continue;
+    const rock = at === rockAt;
     const gap =
-      Math.abs(obstacleX(item, r.elapsed) - r.x) - (odd ? 1.22 : 1.55);
+      Math.abs(
+        (rock ? rockX(at, r.mirror) : obstacleX(item, r.elapsed)) - r.x,
+      ) - (rock ? 0.92 : odd ? 1.22 : 1.55);
     if (!odd && gap < 0 && r.height >= 1.12) {
       r.vault = true;
       trick(r, "越障");

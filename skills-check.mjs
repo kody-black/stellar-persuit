@@ -72,6 +72,13 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   await page.keyboard.press("j");
   assert.ok((await go(24)).height > 0);
   assert.equal(await page.evaluate(() => window.notes.length), count);
+  const rock = await go(626);
+  await shot("rock");
+  assert.match(await page.innerText("aside"), /滚石/);
+  assert.ok((await go(649)).hit);
+  await go(987);
+  await shot("gust");
+  assert.match(await page.innerText("aside"), /风带/);
   assert.deepEqual(errors, []);
   console.log("skills passed");
 } finally {

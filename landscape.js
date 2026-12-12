@@ -1,3 +1,4 @@
+import { roadEvents } from "./event-art.js";
 import { bends } from "./corners.js";
 import { suspension } from "./bridge.js";
 import { center, elevation } from "./mountain.js";
@@ -451,6 +452,7 @@ export function landscape(scene) {
       halo(pad, side * 1.21, 0.1, -2.9, 1.3, 1.3);
     }
   }
+  const drawEvents = roadEvents(scene, halo);
   const drawRewards = collectibles(scene, path, halo);
   const items = obstacles.map(([at, x, odd, lane]) => {
     const group = new T.Group();
@@ -490,6 +492,7 @@ export function landscape(scene) {
     return { at, x, group, odd, lane };
   });
   return (r, t) => {
+    drawEvents(r);
     drawRewards(r, t);
     for (const { mast, hub, d } of rotors) {
       mast.visible = d > r.d - 10 && d < r.d + 155;
