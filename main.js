@@ -1,3 +1,4 @@
+import { jumps } from "./jumps.js";
 import { display } from "./display.js";
 import { shower } from "./finale.js";
 import { hud, trails, chime, results } from "./feedback.js";
@@ -57,7 +58,8 @@ function resize() {
   ctx.canvas.height = document.body.clientHeight;
 }
 resize();
-let arrival = 0,
+let follow = 0,
+  arrival = 0,
   phase = 0,
   tuck = 0;
 let r = reset(),
@@ -95,7 +97,7 @@ function setMode(next) {
 function play() {
   if (mode === "end") {
     r = reset();
-    phase = tuck = 0;
+    follow = phase = tuck = 0;
   }
   setMode("ride");
 }
@@ -141,13 +143,16 @@ function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
-  const { stars, boost, hit } = r;
+  const { stars, boost, hit, passes, vertical } = r;
   const action = input.read();
   tick(r, action, dt);
-  if (!action.brake && (r.boost || action.pedal))
+  follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
+  if (!r.vertical && !action.brake && (r.boost || action.pedal))
     phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
   tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
   if (r.hit > hit) chime(audio, 85);
+  else if (r.passes > passes) chime(audio, 1175);
+  else if (!vertical && r.vertical > 0) chime(audio, 784);
   else if (r.boost > boost) chime(audio, 988);
   else if (r.stars > stars)
     chime(audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
@@ -189,7 +194,9 @@ function render() {
     .lerp(nightFog, night);
   skyLight.intensity = 1.8 - night * 0.83;
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
-  bike.position.set(x, 0, -d);
+  bike.position.set(x, r.height, -d);
+  bike.rotation.x = r.vertical * 0.038;
+  shadow.material.opacity = 0.6 / (1 + r.height * 2);
   bike.rotation.z = -0.122 * r.lean + 0.017 * Math.sin(phase);
   bike.rotation.y = -(path(d + 1, side) - path(d, side)) - 0.15 * r.lean;
   shadow.position.set(x, 0.012, -d);
@@ -197,8 +204,11 @@ function render() {
   drawTerrain(r, time);
   const angle = 0.035;
   camera.position.set(
-    x - (home ? 1.33 : 0) - 1.66 * (center(d + 2) - center(d)),
-    home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06,
+    x +
+      (follow - r.x) * 0.65 -
+      (home ? 1.33 : 0) -
+      1.66 * (center(d + 2) - center(d)),
+    (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) + r.height * 0.36,
     -d + (home ? 6.36 : 6.1),
   );
   camera.rotation.order = "YXZ";
@@ -226,21 +236,34 @@ function render() {
     $("#distance").textContent =
       Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
     const fork = forks.find((f) => f > d && f - d < 95);
+    const ramp = jumps.find((p) => p.at > d && p.at - d < 56);
     $("aside").textContent = r.hit
       ? "碰撞减速"
-      : fork
-        ? r.x < 0
-          ? "← 山侧 · 星尘连击"
-          : "← 星尘  |  风门 →"
-        : route(d) >= 0
-          ? side < 0
-            ? "左线 · 山侧"
-            : "右线 · 谷侧"
-          : r.v === 0
-            ? touch
-              ? "松开刹车继续"
-              : "按住 W 或鼠标前进"
-            : "";
+      : r.close
+        ? "擦身而过  +180"
+        : r.vertical
+          ? "腾空"
+          : r.land
+            ? "落地  +300"
+            : ramp
+              ? Math.abs(ramp.x - r.x) < 1.24
+                ? "金色跳台"
+                : ramp.x < r.x
+                  ? "← 跳台"
+                  : "跳台 →"
+              : fork
+                ? r.x < 0
+                  ? "← 山侧 · 星尘连击"
+                  : "← 星尘  |  风门 →"
+                : route(d) >= 0
+                  ? side < 0
+                    ? "左线 · 山侧"
+                    : "右线 · 谷侧"
+                  : r.v === 0
+                    ? touch
+                      ? "松开刹车继续"
+                      : "按住 W 或鼠标前进"
+                    : "";
   }
 }
 let last = performance.now();

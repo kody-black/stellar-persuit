@@ -1,3 +1,4 @@
+import { jumps } from "./jumps.js";
 import { collectibles } from "./collectibles.js";
 import { obstacleX } from "./ride.js";
 import * as T from "three";
@@ -258,6 +259,31 @@ export function landscape(scene) {
         group.add(m);
       }
       halo(group, center(d), 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
+    }
+  }
+  for (const { at, x } of jumps) {
+    const [parent] = chunks.find(([, start]) => at >= start && at < start + 40);
+    const yaw = -Math.atan((center(at) - center(at - 6)) / 6);
+    const pad = new T.Group();
+    pad.position.set(center(at - 3) + x, 0.033, 3 - at);
+    pad.rotation.y = yaw;
+    parent.add(pad);
+    block(pad, 0x392a50, 0, 0, 0, 2.48, 0.04, 6);
+    for (const side of [-1, 1]) {
+      block(pad, 0xffb445, side * 1.21, 0.035, 0, 0.08, 0.02, 6);
+      for (let i = -2; i <= 2; i += 2) {
+        block(
+          pad,
+          0xffde83,
+          side * 0.48,
+          0.043,
+          i,
+          1.16,
+          0.025,
+          0.36,
+        ).rotation.y = -side * 0.57;
+      }
+      halo(pad, side * 1.21, 0.1, -2.9, 1.3, 1.3);
     }
   }
   const drawRewards = collectibles(scene, path, halo);

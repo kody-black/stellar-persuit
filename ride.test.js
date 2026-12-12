@@ -64,3 +64,35 @@ test("fast traversal does not skip pickups, gates or obstacles", () => {
     assert.equal(r.boost, 0);
   }
 });
+test("launch, ballistic arc and one landing bonus", () => {
+  const r = reset();
+  let peak = 0;
+  for (let i = 0; i < 1300 && r.d < 277; i++) {
+    const target = r.d < 175 ? 0 : -1.4;
+    tick(r, { ...go, turn: Math.max(-1, Math.min(1, target - r.x)) }, 1 / 60);
+    peak = Math.max(peak, r.height);
+  }
+  assert.ok(peak > 1 && peak < 1.12);
+  assert.equal(r.jumps, 1);
+  assert.equal(r.height, 0);
+});
+test("a close pass never counts as a collision", () => {
+  for (const offset of [0, 1.85, 3]) {
+    const r = reset();
+    for (let i = 0; i < 600 && r.d < 156; i++)
+      tick(r, { ...go, turn: Math.min(1, offset - r.x) }, 1 / 60);
+    assert.equal(r.passes, offset === 1.85 ? 1 : 0);
+    assert.equal(r.hit > 0, offset === 0);
+  }
+});
+test("a short early press activates on the fifth star", () => {
+  const r = reset();
+  let requested = false;
+  for (let i = 0; i < 600 && r.d < 76; i++) {
+    const boost = !requested && r.d >= 67;
+    requested ||= boost;
+    tick(r, { ...go, boost }, 1 / 60);
+  }
+  assert.ok(r.boost > 2.6);
+  assert.equal(r.energy, 0);
+});

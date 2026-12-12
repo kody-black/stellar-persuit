@@ -1,3 +1,4 @@
+import { jumps, airtime } from "./jumps.js";
 export const finish = 1800,
   forks = [395, 1130];
 export const obstacles = [
@@ -87,15 +88,25 @@ export function reset() {
     boost: 0,
     flash: 0,
     gates: 0,
+    height: 0,
+    vertical: 0,
+    land: 0,
+    jumps: 0,
+    close: 0,
+    passes: 0,
+    buffer: 0,
   };
 }
 export function tick(r, input, dt) {
   if (r.d >= finish) return;
   dt = clamp(dt, 0, 0.1);
   r.elapsed += dt;
-  for (const key of ["hit", "flash", "boost"])
+  for (const key of ["hit", "flash", "boost", "close", "land", "buffer"])
     r[key] = Math.max(0, r[key] - dt);
-  if (input.boost && r.energy >= 5 && !r.boost && !input.brake) {
+  if (input.boost) r.buffer = 0.36;
+  if (input.brake) r.buffer = 0;
+  if (r.buffer && r.energy >= 5 && !r.boost) {
+    r.buffer = 0;
     r.energy = 0;
     r.boost = 3;
   }
@@ -119,10 +130,21 @@ export function tick(r, input, dt) {
   );
   r.lean += (input.turn - r.lean) * (1 - Math.exp(-13 * dt));
   r.x = clamp(r.x + r.lean * dt * Math.min(7.4, r.v), -3.5, 3.5);
+  airtime(r, dt);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
+  for (const pad of jumps) {
+    if (
+      crossed(pad.at) &&
+      Math.abs(r.x - pad.x) <= 1.24 &&
+      r.v >= 12 &&
+      !input.brake
+    ) {
+      r.vertical = 4.65;
+    }
+  }
   const active = (lane, at) => !lane || lane === r.choices[route(at)];
   for (const { at, x, lane, gate } of rewards) {
     if (!crossed(at) || !active(lane, at)) continue;
@@ -144,15 +166,20 @@ export function tick(r, input, dt) {
   }
   for (const item of obstacles) {
     const [at, , odd, lane] = item;
-    if (
-      active(lane, at) &&
-      crossed(at) &&
-      Math.abs(obstacleX(item, r.elapsed) - r.x) < (odd ? 1.22 : 1.55)
-    ) {
+    if (!active(lane, at) || !crossed(at)) continue;
+    const gap =
+      Math.abs(obstacleX(item, r.elapsed) - r.x) - (odd ? 1.22 : 1.55);
+    if (gap < 0) {
       r.v *= 0.36;
       r.hit = 0.85;
       r.combo = 0;
       r.boost = 0;
+      r.buffer = 0;
+    } else if (gap < 0.58 && r.v >= 15) {
+      r.close = 0.85;
+      r.passes++;
+      r.score += 180;
+      r.energy = Math.min(5, r.energy + 1);
     }
   }
   if (r.d === finish) {

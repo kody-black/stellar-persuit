@@ -64,7 +64,13 @@ export function controls(getRide, active, pause, play) {
     e.target.setPointerCapture(e.pointerId);
   });
   addEventListener("pointermove", (e) => {
-    if (drag?.id === e.pointerId) drag.delta = axis(e) - drag.origin;
+    if (drag?.id !== e.pointerId) return;
+    const scale = Math.min(38, document.body.clientWidth / 11);
+    const delta = axis(e) - drag.origin;
+    drag.delta = drag.touch
+      ? clamp(delta, (-3.5 - drag.x) * scale, (3.5 - drag.x) * scale)
+      : clamp(delta, -85, 85);
+    drag.origin += delta - drag.delta;
   });
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
     addEventListener(name, (e) => {
@@ -73,8 +79,10 @@ export function controls(getRide, active, pause, play) {
       held.delete(e.pointerId);
       if (el && ![...held.values()].includes(el)) el.classList.remove("held");
     });
-  const pressed = (name) =>
-    [...held.values()].some((el) => el.dataset.action === name);
+  const pressed = (name) => {
+    for (const el of held.values()) if (el.dataset.action === name) return true;
+    return false;
+  };
   return {
     clear,
     read() {
