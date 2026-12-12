@@ -30,22 +30,21 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
     shadow.material.opacity = 0.6 / (1 + r.height * 2);
     const turn = curvature(d, (u) => path(u, lookSide));
-    const bank = clamp(turn * velocity * velocity * 0.022, -0.24, 0.24);
+    const bank = 0.28 * Math.tanh(turn * velocity * velocity * 0.09);
     bike.rotation.z = -bank - 0.122 * lean + 0.017 * Math.sin(phase);
     bike.rotation.y = -heading - 0.15 * lean;
     shadow.position.set(x, ground + 0.017, -d);
     shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);
     shadow.rotation.z = -heading;
-    pedal(phase, tuck, lean);
+    const compression = landingResponse(r.land);
+    pedal(phase, tuck + (1 - tuck) * 0.26 * compression, lean);
     const angle =
       0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
     const speed = reduced.matches
       ? 0
       : pace * (shot ? Math.exp(-2 * (time - arrival)) : 1);
     const pull = 0.52 * speed;
-    const kick = reduced.matches
-      ? 0
-      : Math.sin((r.land * Math.PI) / 0.32) * 0.085;
+    const kick = reduced.matches ? 0 : compression * (r.perfect ? 0.055 : 0.1);
     const fov = (camera.aspect < 0.85 ? 66 : 52) + speed * 7;
     if (camera.fov !== fov) {
       camera.fov = fov;
@@ -89,4 +88,9 @@ export function chase(previous, r, dt) {
     previous +
     (target - previous) * -Math.expm1(-dt * (target > previous ? 7 : 3.5))
   );
+}
+export function landingResponse(remaining) {
+  if (remaining <= 0) return 0;
+  const t = clamp(1 - remaining / 0.32);
+  return Math.sin(2 * Math.PI * t) * (1 - t) ** 2 * 1.6;
 }

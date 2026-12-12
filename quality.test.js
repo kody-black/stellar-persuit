@@ -48,3 +48,14 @@ test("sprint pullback converges independently of render frequency", () => {
     assert.ok(release > 0 && release < p);
   }
 });
+import { landingResponse } from "./view.js";
+test("reverse input crosses neutral quickly and landing settles", () => {
+  const r = reset();
+  r.lean = 1;
+  r.v = 25;
+  for (let i = 0; i < 3; i++) tick(r, { turn: -1, pedal: true }, 1 / 60);
+  assert.ok(r.lean < 0 && r.x < 0.12);
+  assert.equal(landingResponse(0.32), 0);
+  assert.ok(landingResponse(0.24) > 0 && landingResponse(0.08) < 0);
+  assert.equal(landingResponse(0), 0);
+});
