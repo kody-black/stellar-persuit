@@ -1,3 +1,4 @@
+import { arrivalShot } from "./arrival.js";
 import { elevation, grade, center } from "./mountain.js";
 import { bestRun, clock, compare, finishTime } from "./pace.js";
 import { objectives } from "./badges.js";
@@ -66,6 +67,7 @@ resize();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let follow = 0,
   arrival = 0,
+  finishSpeed = 0,
   phase = 0,
   tuck = 0;
 let r = reset(),
@@ -86,9 +88,14 @@ function setMode(next) {
   music.change(mode);
   dirty = true;
   input.clear();
-  document.body.classList.remove("watching");
+  document.body.classList.remove("watching", "revealing");
+  if (mode !== "end") {
+    renderer.domElement.style.opacity = "";
+    $("#sky").style.removeProperty("--lift");
+  }
   if (mode === "end") {
     arrival = time;
+    document.body.classList.add("revealing");
     results(r, finishTime(r, reference));
     $("#stats").textContent += "\n" + objectives(r);
     chime(music.audio, 659);
@@ -135,7 +142,7 @@ function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
-  const { stars, boost, hit, passes, courses, flag, vertical } = r;
+  const { v, stars, boost, hit, passes, courses, flag, vertical } = r;
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
@@ -150,9 +157,12 @@ function simulate(dt) {
   else if (r.boost > boost) chime(music.audio, 988);
   else if (r.stars > stars)
     chime(music.audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
-  if (r.d === finish) setMode("end");
+  if (r.d === finish) {
+    finishSpeed = v;
+    setMode("end");
+  }
 }
-function weather(rain, night) {
+function weather(rain, night, shot) {
   const w = document.body.clientWidth,
     h = document.body.clientHeight;
   ctx.clearRect(0, 0, w, h);
@@ -168,15 +178,26 @@ function weather(rain, night) {
     }
     ctx.stroke();
   }
-  if (night > 0.7) shower(ctx, time, mode === "end" ? time - arrival : -1);
+  if (night > 0.7) shower(ctx, time, shot);
 }
 const haze = new T.Color(0x829cb2),
   dusk = new T.Color(0xf5ac79),
   valleyFog = new T.Color(0x446896),
   nightFog = new T.Color(0x28365f);
 function render() {
+  const shot =
+    mode === "end"
+      ? arrivalShot(time - arrival, finishSpeed, reduced.matches)
+      : null;
+  if (shot) {
+    renderer.domElement.style.opacity = shot.opacity;
+    $("#sky").style.setProperty("--lift", shot.sky);
+    document.body.classList.toggle("revealing", !shot.results);
+  }
+  const velocity = shot?.speed ?? r.v;
+  const lean = r.lean * (shot ? Math.exp(-(time - arrival) * 4) : 1);
   const home = mode === "home" && camera.aspect > 0.85,
-    d = r.d,
+    d = r.d + (shot?.coast ?? 0),
     side = r.choices[route(d)] || 1,
     x = path(d, side) + r.x;
   const night = clamp((d - 760) / 610),
@@ -198,17 +219,17 @@ function render() {
   bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
   shadow.material.opacity = 0.6 / (1 + r.height * 2);
   const turn = (center(d + 9) + center(d - 9) - 2 * center(d)) / 81;
-  const bank = clamp(turn * r.v * r.v * 0.022, -0.24, 0.24);
-  bike.rotation.z = -bank - 0.122 * r.lean + 0.017 * Math.sin(phase);
-  bike.rotation.y = -heading - 0.15 * r.lean;
+  const bank = clamp(turn * velocity * velocity * 0.022, -0.24, 0.24);
+  bike.rotation.z = -bank - 0.122 * lean + 0.017 * Math.sin(phase);
+  bike.rotation.y = -heading - 0.15 * lean;
   shadow.position.set(x, ground + 0.017, -d);
   shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);
   shadow.rotation.z = -heading;
-  pedal(phase, tuck, r.lean);
-  drawTerrain(r, time);
+  pedal(phase, tuck, lean);
+  if (!shot || shot.opacity > 0) drawTerrain(shot ? { ...r, d } : r, time);
   const angle =
     0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
-  const speed = reduced.matches ? 0 : clamp((r.v - 25) / 11);
+  const speed = reduced.matches ? 0 : clamp((velocity - 25) / 11);
   const kick = reduced.matches
     ? 0
     : Math.sin((r.land * Math.PI) / 0.32) * 0.085;
@@ -232,14 +253,19 @@ function render() {
   camera.rotation.y = home
     ? -0.18
     : -Math.atan((center(d + 12) - center(d) + 5.6 * Math.tan(heading)) / 18) -
-      r.lean * 0.038;
-  camera.rotation.x = angle;
+      lean * 0.038;
+  if (shot) {
+    camera.position.x += Math.tan(heading) * shot.push;
+    camera.position.y += shot.rise;
+    camera.position.z -= shot.push;
+  }
+  camera.rotation.x = angle + (shot?.pitch ?? 0);
   camera.rotation.z = reduced.matches ? 0 : -bank * 0.14;
-  if (dirty || mode === "ride") {
+  if (dirty || mode === "ride" || shot?.opacity > 0) {
     renderer.render(scene, camera);
     dirty = false;
   }
-  weather(rain, night);
+  weather(rain, night, shot);
   if (mode === "ride") {
     hud(r, touch, preferences.auto);
     $("#medal").textContent = r.notice ? r.medal : "";

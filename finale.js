@@ -32,11 +32,11 @@ function glow(ctx, x, y, r) {
   ctx.fillStyle = gradient;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
-export function shower(ctx, time, age) {
+export function shower(ctx, time, shot) {
   const { width: w, height: h } = ctx.canvas,
-    ending = age >= 0;
+    ending = !!shot;
   const t = reduced.matches ? 3.8 : time;
-  const reveal = ending ? (reduced.matches ? 1 : Math.min(age / 2.3, 1)) : 0;
+  const reveal = shot?.stars ?? 0;
   ctx.save();
   if (ending) {
     ctx.globalAlpha = reveal;
@@ -61,8 +61,10 @@ export function shower(ctx, time, age) {
     ];
     ctx.beginPath();
     for (const [a, b] of links) {
-      ctx.moveTo(...point(twins[a]));
-      ctx.lineTo(...point(twins[b]));
+      const [x, y] = point(twins[a]),
+        [endX, endY] = point(twins[b]);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (endX - x) * reveal, y + (endY - y) * reveal);
     }
     ctx.stroke();
     twins.forEach((p, i) => {

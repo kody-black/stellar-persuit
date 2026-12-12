@@ -294,11 +294,19 @@ aside {
 #sky img.ready {
   opacity: var(--mix, 1);
 }
-#world {
-  transition: opacity 1.8s;
+[data-mode="end"].revealing :is(main, header, #watch, #shade) {
+  visibility: hidden;
+  animation: none;
 }
-[data-mode="end"] #world {
-  opacity: 0;
+[data-mode="end"] #sky img:last-child {
+  mask-image: linear-gradient(
+    black 68%,
+    transparent calc(83% + var(--lift, 0) * 12%)
+  );
+  object-position: 60% calc((59% - var(--offset, 10cqh)) * (1 - var(--lift, 0)));
+}
+.touch #sky {
+  --offset: 12cqh;
 }
 @media (prefers-reduced-motion: reduce) {
   #world,
@@ -635,7 +643,7 @@ body.rotated {
   z-index: 3;
 }
 [data-mode="end"] :is(main, #watch) {
-  animation: arrive 1s 2.1s both;
+  animation: arrive 0.85s both;
 }
 [data-mode="end"] #shade {
   background: linear-gradient(20deg, #040f22bf, transparent 52%);
@@ -693,9 +701,6 @@ body.rotated {
 }
 [data-mode="end"].watching main {
   visibility: hidden !important;
-}
-[data-mode="end"].watching #watch {
-  animation: arrive 1s 2.1s both;
 }
 
 .touch #sky img {
