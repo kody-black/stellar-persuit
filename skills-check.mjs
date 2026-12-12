@@ -78,6 +78,8 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   await shot("rock");
   assert.match(await page.innerText("aside"), /滚石/);
   assert.ok((await go(649)).hit);
+  await go(773);
+  await shot("barrier");
   await go(987);
   await shot("gust");
   assert.match(await page.innerText("aside"), /风带/);

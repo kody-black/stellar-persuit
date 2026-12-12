@@ -468,25 +468,50 @@ export function landscape(scene) {
   }
   const drawEvents = roadEvents(scene, halo);
   const drawRewards = collectibles(scene, path, halo);
+  const caution = basic({
+    map: texture(256, 220, (c, w, h) => {
+      c.fillStyle = "#171e29";
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#ffb323";
+      c.lineWidth = 20;
+      for (let x = -32; x < w + 60; x += 43)
+        for (const y of [0, 176]) {
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x - 26, y + 44);
+          c.stroke();
+        }
+      c.fillStyle = "#ff4823";
+      c.beginPath();
+      c.moveTo(128, 49);
+      c.lineTo(204, 172);
+      c.lineTo(52, 172);
+      c.fill();
+      c.fillStyle = "#fff7da";
+      c.beginPath();
+      c.moveTo(128, 69);
+      c.lineTo(184, 161);
+      c.lineTo(72, 161);
+      c.fill();
+      c.fillStyle = "#291720";
+      c.fillRect(121, 99, 14, 34);
+      c.fillRect(121, 140, 14, 13);
+    }),
+  });
+  const face = new T.PlaneGeometry(1.75, 1.5);
   const items = obstacles.map(([at, x, odd, lane]) => {
     const group = new T.Group();
     scene.add(group);
     if (odd) {
-      const crystal = new T.Mesh(
-        new T.OctahedronGeometry(1),
-        new T.MeshStandardMaterial({
-          color: 0x6133ac,
-          emissive: 0x451380,
-          flatShading: true,
-        }),
-      );
-      group.add(crystal);
-      group.add(
-        new T.LineSegments(
-          new T.EdgesGeometry(crystal.geometry),
-          new T.LineBasicMaterial({ color: 0xe1baff }),
-        ),
-      );
+      const notice = new T.Mesh(face, caution);
+      notice.position.set(0, 1.07, 0.12);
+      group.add(notice);
+      block(group, 0x192334, 0, 1.07, 0, 1.8, 1.56, 0.21);
+      for (const side of [-1, 1]) {
+        block(group, 0x151923, side * 0.65, 0.17, 0, 0.37, 0.34, 0.58);
+        block(group, 0xff4f12, side * 0.7, 1.93, 0, 0.22, 0.18, 0.2);
+        halo(group, side * 0.7, 1.96, 0.13, 1.7, 1.7, 0xff4d21);
+      }
     } else {
       for (let s of [-1, 1])
         block(group, 0x24262a, s * 0.87, 0.55, 0, 0.116, 1.1, 0.17);
@@ -519,10 +544,13 @@ export function landscape(scene) {
       const side = lane || 1;
       group.position.set(
         path(at, side) + obstacleX([at, x, odd], r.elapsed),
-        elevation(at) + (odd ? 1.15 + 0.22 * Math.cos(t * 2) : 0),
+        elevation(at),
         -at,
       );
-      if (odd) group.rotation.y = t;
+      if (odd)
+        for (const lamp of group.children)
+          if (lamp.isSprite)
+            lamp.material.opacity = 0.7 + 0.3 * Math.sin(5 * t);
     }
   };
 }
