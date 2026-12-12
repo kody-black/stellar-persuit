@@ -12,7 +12,16 @@ const page = read("index.html")
   .replace(/<link rel="stylesheet" [^>]*href="\/([^"]+)"[^>]*>/, (_, file) => {
     return "<style>" + read(file) + "</style>";
   })
-  .replace(/ data-fallback="[^"]+"/g, "")
+  .replace(/\s+data-fallback="[^"]+"/g, "")
+  .replace(
+    /data-(ride|finale)="\.\/([\w-]+\.mp3)"/g,
+    (_, key, file) =>
+      "data-" +
+      key +
+      '="data:audio/mpeg;base64,' +
+      readFileSync("dist/" + file).toString("base64") +
+      '"',
+  )
   .replace(
     /src="(?:\.)?\/(\w+\.webp)"/g,
     (_, image) =>
@@ -20,7 +29,11 @@ const page = read("index.html")
       readFileSync("dist/" + image).toString("base64") +
       '"',
   );
-if (page.includes('src="/assets/') || !page.includes("data:image/webp"))
+if (
+  page.includes('src="/assets/') ||
+  !page.includes("data:image/webp") ||
+  page.split("data:audio/mpeg").length !== 3
+)
   throw Error("Unexpected Vite output");
 writeFileSync(
   "dist/Stellar-Pursuit.html",

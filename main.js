@@ -1,3 +1,4 @@
+import { soundtrack } from "./music.js";
 import { jumps } from "./jumps.js";
 import { display } from "./display.js";
 import { shower } from "./finale.js";
@@ -75,13 +76,14 @@ const input = controls(
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
+  music.change(mode);
   dirty = true;
   input.clear();
   document.body.classList.remove("watching");
   if (mode === "end") {
     arrival = time;
     results(r);
-    chime(audio, 659);
+    chime(music.audio, 659);
   } else $("#stats").textContent = "";
   if (mode === "ride") return;
   const end = mode === "end";
@@ -112,33 +114,7 @@ $("#start").addEventListener(
   "click",
   () => ($("#watch").textContent = "静静观星"),
 );
-let audio;
-$("#sound").onclick = async () => {
-  if (!audio) {
-    audio = new AudioContext();
-    const noise = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate);
-    const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 0.12 - 0.06;
-    const wind = audio.createBufferSource(),
-      filter = audio.createBiquadFilter();
-    filter.frequency.value = 650;
-    wind.buffer = noise;
-    wind.loop = true;
-    wind.connect(filter).connect(audio.destination);
-    wind.start();
-    for (const freq of [146.83, 220, 293.66, 369.99]) {
-      const o = audio.createOscillator(),
-        gain = audio.createGain();
-      o.frequency.value = freq;
-      gain.gain.value = 0.015;
-      o.connect(gain).connect(audio.destination);
-      o.start();
-    }
-  } else if (audio.state === "running") await audio.suspend();
-  else await audio.resume();
-  $("#sound").setAttribute("aria-pressed", audio.state === "running");
-};
-
+const music = soundtrack($("#sound"));
 function simulate(dt) {
   if (mode !== "pause") time += dt;
 
@@ -150,12 +126,12 @@ function simulate(dt) {
   if (!r.vertical && !action.brake && (r.boost || action.pedal))
     phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
   tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
-  if (r.hit > hit) chime(audio, 85);
-  else if (r.passes > passes) chime(audio, 1175);
-  else if (!vertical && r.vertical > 0) chime(audio, 784);
-  else if (r.boost > boost) chime(audio, 988);
+  if (r.hit > hit) chime(music.audio, 85);
+  else if (r.passes > passes) chime(music.audio, 1175);
+  else if (!vertical && r.vertical > 0) chime(music.audio, 784);
+  else if (r.boost > boost) chime(music.audio, 988);
   else if (r.stars > stars)
-    chime(audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
+    chime(music.audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
   if (r.d === finish) setMode("end");
 }
 function weather(rain, night) {

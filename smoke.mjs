@@ -74,12 +74,14 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("#watch")).opacity === "1",
   );
+  await page.waitForSelector("[data-playing=finale]");
   await shot("end");
   await page.click("#watch");
   assert.ok(await page.locator("main").isHidden());
   await page.click("#watch");
   await page.keyboard.up("w");
   await page.click("#start");
+  await page.waitForSelector("[data-playing=ride]");
   const restarted = await advance(0);
   assert.equal(restarted.d, 0);
   assert.equal(restarted.score, 0);

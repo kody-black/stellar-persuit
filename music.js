@@ -1,0 +1,92 @@
+// On-demand audio. The ride and stargazing arrangements share a motif.
+export function soundtrack(button) {
+  let ctx,
+    current,
+    enabled = true,
+    mode = "home",
+    pending = 0;
+  const buffers = new Map();
+  try {
+    enabled = localStorage.getItem("stellar-sound") !== "off";
+  } catch {}
+  function refresh() {
+    button.setAttribute("aria-pressed", String(enabled));
+    button.setAttribute("aria-label", enabled ? "静音" : "开启音乐");
+  }
+  function load(key) {
+    if (!buffers.has(key)) {
+      const data = fetch(button.dataset[key])
+        .then((response) => {
+          if (!response.ok) throw Error("Soundtrack unavailable");
+          return response.arrayBuffer();
+        })
+        .then((bytes) => ctx.decodeAudioData(bytes))
+        .catch((error) => {
+          buffers.delete(key);
+          throw error;
+        });
+      buffers.set(key, data);
+    }
+    return buffers.get(key);
+  }
+  async function sync() {
+    const id = ++pending;
+    if (!enabled || mode === "pause" || document.hidden) {
+      if (ctx?.state === "running") await ctx.suspend();
+      return;
+    }
+    if (!ctx) ctx = new AudioContext();
+    const key = mode === "end" ? "finale" : "ride";
+    await ctx.resume();
+    if (id !== pending || current?.key === key) return;
+    const buffer = await load(key);
+    if (id !== pending) return;
+    const now = ctx.currentTime,
+      fade = current ? 1.65 : 0.55;
+    if (current) {
+      const volume = current.gain.gain;
+      volume.cancelScheduledValues(now);
+      volume.setValueAtTime(volume.value, now);
+      volume.linearRampToValueAtTime(0, now + fade);
+      current.source.stop(now + fade);
+    }
+    const source = ctx.createBufferSource(),
+      gain = ctx.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.33, now + fade);
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    current = { source, gain, key };
+    button.dataset.playing = key;
+  }
+  function update() {
+    sync().catch(() => {
+      enabled = false;
+      refresh();
+      ctx?.suspend();
+    });
+  }
+  button.onclick = () => {
+    enabled = !enabled;
+    try {
+      localStorage.setItem("stellar-sound", enabled ? "on" : "off");
+    } catch {}
+    refresh();
+    update();
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (ctx) update();
+  });
+  refresh();
+  return {
+    change(next) {
+      mode = next;
+      update();
+    },
+    get audio() {
+      return enabled ? ctx : null;
+    },
+  };
+}
