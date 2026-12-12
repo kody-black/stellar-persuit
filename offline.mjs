@@ -1,17 +1,30 @@
-// Package Vite's single entry and both sky textures for file:// use.
+// Rebundle the published module graph for browsers that block file:// imports.
+import { buildSync } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 const read = (path) => readFileSync("dist/" + path, "utf8");
+function inlineScript(_, file) {
+  const { outputFiles } = buildSync({
+    entryPoints: ["dist/" + file],
+    bundle: true,
+    format: "esm",
+    minify: true,
+    write: false,
+  });
+  return (
+    '<script type="module">' +
+    outputFiles[0].text.replaceAll("</script", "<\\/script") +
+    "</script>"
+  );
+}
 const page = read("index.html")
+  .replace(/<link rel="modulepreload"[^>]*>/g, "")
+  .replace(/<script [^>]*src="(?:\.)?\/([^"]+)"[^>]*><\/script>/, inlineScript)
   .replace(
-    /<script [^>]*src="\/([^"]+)"[^>]*><\/script>/,
-    (_, file) =>
-      '<script type="module">' +
-      read(file).replaceAll("</script", "<\\/script") +
-      "</script>",
+    /<link rel="stylesheet" [^>]*href="(?:\.)?\/([^"]+)"[^>]*>/,
+    (_, file) => {
+      return "<style>" + read(file) + "</style>";
+    },
   )
-  .replace(/<link rel="stylesheet" [^>]*href="\/([^"]+)"[^>]*>/, (_, file) => {
-    return "<style>" + read(file) + "</style>";
-  })
   .replace(/\s+data-fallback="[^"]+"/g, "")
   .replace(
     /data-(ride|finale)="\.\/([\w-]+\.mp3)"/g,
@@ -30,7 +43,8 @@ const page = read("index.html")
       '"',
   );
 if (
-  page.includes('src="/assets/') ||
+  /(?:src|href)="(?:\.)?\/assets\//.test(page) ||
+  !page.includes('<script type="module">') ||
   !page.includes("data:image/webp") ||
   page.split("data:audio/mpeg").length !== 3
 )

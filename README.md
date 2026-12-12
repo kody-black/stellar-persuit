@@ -48,7 +48,7 @@
 
 运行 node viewports.mjs 检查延迟加载、横竖屏和多指操作。运行 node landscape-check.mjs 验证默认横屏、上划冲刺、横向拖动、观星和重玩。
 
-npm run build 构建静态站点。随后运行 node offline.mjs 生成 dist/Stellar-Pursuit.html 单文件版。单文件打包依赖当前 Vite 单入口输出格式。
+npm run build 构建静态站点。随后运行 node offline.mjs 生成 dist/Stellar-Pursuit.html 单文件版。离线脚本用 esbuild 合并入口及其依赖。
 
 设计和迭代记录见 DESIGN.md、AGENTS.md 和 PROGRESS.md。
 
@@ -82,3 +82,11 @@ npm run build 构建静态站点。随后运行 node offline.mjs 生成 dist/Ste
 - `npm test` 包含 15、30、60、120 Hz 的模拟输入、六个种子和两种镜像，以及镜头响应、提示优先级和分辨率策略测试。
 - `node skills-check.mjs` 比较滚石段绘制调用和重试 20 次后的几何体、纹理计数。计数稳定不能证明所有内存都已释放。
 - `course.js` 维护道路坐标与物件规则，`ride.js` 推进模拟，`view.js` 控制跟随镜头与骑手姿态，`hud.js` 刷新骑行信息。
+
+## 发布体积和网络
+
+Pages 的 main 分支工作流运行 Node 24、npm ci、npm test、`npm run build -- --base=./` 和 `node check-size.mjs`，只上传干净的 dist。请在生成单文件离线版之前做站点检查。Three.js 核心和 WebGL 渲染器随入口并行加载，内容哈希没有变化时可复用浏览器缓存。
+
+项目预算为单个 JS 500 kB、全部 JS 700 kB、按文件 gzip 合计 200 kB、整个站点 10 MB，均按十进制计。超过预算会阻止上传。Vite 保留默认警告阈值。预算由项目自行设定，与 [Actions 限制](https://docs.github.com/en/actions/reference/limits) 和 [Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) 分开。
+
+本轮构建约 6.97 MB，其中两张备用 PNG 共 4.30 MB，只有 WebP 失败时才请求。正常首次打开的 HTML、CSS、JS 及两张 WebP 合计约 1.05 MB，文本资源按 gzip 估算后合计约 0.61 MB。启用音乐后开始骑行加载 1.23 MB，终点配乐另需 0.39 MB。实际传输受缓存、压缩与网络影响。调试相对路径时把 dist 内容挂在子目录，运行 `node verify-pages.mjs http://127.0.0.1:4187/stellar-persuit/`。
