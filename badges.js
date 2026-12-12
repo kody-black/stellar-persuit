@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 // A second set rewards taking the valley route and riding close to obstacles.
 const sets = [
   [
@@ -32,6 +33,6 @@ export function award(r, dt) {
     r.badges.push(key);
     r.notice = 1.6;
     r.medal = "✦ " + name + " +500";
-    r.score += 500;
+    reward(r, "badge");
   }
 }

@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 export const rockAt = 648;
 export const gusts = [1008, 1030, 1052];
 // Advance the boulder on approach so even a sprint gives time to respond.
@@ -13,7 +14,7 @@ export function catchWind(r, before, brake) {
       continue;
     }
     r.wind++;
-    r.score += 90;
+    reward(r, "wind");
     r.boost = Math.max(r.boost, r.wind === 3 ? 2 : 0.65);
   }
 }
@@ -29,7 +30,6 @@ export function catchComet(r, before) {
   const { at, x, magnetic } = r.comet;
   if (before >= at || r.d < at || Math.abs(r.x - x) > 1.05) return;
   r.caught = true;
-  r.score += 500;
+  reward(r, "comet");
   if (magnetic) r.magnet = Math.max(3, r.magnet);
-  else r.energy = Math.min(5, r.energy + 3);
 }

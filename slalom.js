@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 // Each course alternates sides. Leave room to change direction at sprint speed.
 export const flags = [104, 155, 206, 818, 864, 910, 1618, 1662, 1706];
 export function flagX(i, mirror) {
@@ -13,11 +14,11 @@ export function slalom(r, before) {
   r.flagHit = inside;
   if (!inside) return;
   r.chain++;
-  r.score += 120;
+  reward(r, "portal");
   if (r.chain === 3) {
     r.courses++;
     r.magnet = 4;
-    r.score += 750;
+    reward(r, "course");
   }
 }
 export function starX(r, { x, at }) {

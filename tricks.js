@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 // Consecutive distinct moves extend a short chain. Only crossings and landings qualify.
 export function trick(r, name) {
   r.streak = r.chainTime && r.move !== name ? Math.min(5, r.streak + 1) : 1;
@@ -5,7 +6,7 @@ export function trick(r, name) {
   r.chainTime = 4;
   r.move = name;
   r.spark = 0.48;
-  r.score += 100 * (r.streak - 1);
+  reward(r, "chain");
 }
 export function breakChain(r) {
   r.chainTime = r.streak = r.spark = 0;
@@ -29,7 +30,7 @@ export function touchdown(r) {
   r.perfect = r.precision && !r.hit && r.v >= 12 && (!r.manual || r.vault);
   if (r.perfect) {
     r.precise++;
-    r.score += 250;
+    reward(r, "perfect");
     r.boost = Math.max(r.boost, 1.15);
     trick(r, "精准落地");
   }

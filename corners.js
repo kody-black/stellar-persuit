@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 import { trick } from "./tricks.js";
 import { center } from "./mountain.js";
 
@@ -47,7 +48,7 @@ export function carve(r, before, braking) {
     r.carving = false;
     trick(r, "压弯");
     r.carves++;
-    r.score += 350;
+    reward(r, "carve");
     r.boost = Math.max(1.6, r.boost);
     r.carveFlash = 1;
   }

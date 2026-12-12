@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 import {
   forks,
   hazards,
@@ -50,6 +51,7 @@ export function reset(mirror = 1, seed = 0) {
     combo: 0,
     best: 0,
     score: 0,
+    meter: 0,
     energy: 0,
     boost: 0,
     flash: 0,
@@ -179,12 +181,12 @@ export function tick(r, input, dt) {
     if (gate) {
       r.boost = Math.max(2, r.boost);
       r.gates++;
-      r.score += 250;
+      reward(r, "gate");
     } else {
       r.stars++;
       r.best = Math.max(++r.combo, r.best);
-      r.energy = Math.min(5, r.energy + 1);
-      r.score += 100 + 25 * Math.min(8, r.combo - 1);
+
+      reward(r, "star");
       r.flash = 0.32;
     }
   }
@@ -203,7 +205,7 @@ export function tick(r, input, dt) {
       trick(r, "越障");
       r.clears++;
       r.clearFlash = 0.75;
-      r.score += 220;
+      reward(r, "vault");
     } else if (gap < 0) {
       r.v *= 0.36;
       breakChain(r);
@@ -216,8 +218,7 @@ export function tick(r, input, dt) {
       r.close = 0.85;
       trick(r, "擦身");
       r.passes++;
-      r.score += 180;
-      r.energy = Math.min(5, r.energy + 1);
+      reward(r, "pass");
     }
   }
   carve(r, before, input.brake);

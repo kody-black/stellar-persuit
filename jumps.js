@@ -1,3 +1,4 @@
+import { reward } from "./rewards.js";
 import { touchdown } from "./tricks.js";
 // The launch strip ends at "at". Only mountain branches have paired launches.
 export const jumps = [
@@ -28,7 +29,7 @@ export function airtime(r, dt) {
     r.doubleLand = r.launch === 2 && r.paired;
     r.paired = r.launch === 1;
     r.launch = 0;
-    r.score += r.doubleLand ? 800 : 300;
+    reward(r, r.doubleLand ? "double" : "jump");
     if (r.doubleLand) r.boost = Math.max(1.5, r.boost);
   }
 }
