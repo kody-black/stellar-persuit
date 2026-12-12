@@ -21,7 +21,11 @@ export function results(r) {
 }
 export function hud(r, touch, auto) {
   $("score").textContent = "✦ " + r.score.toLocaleString();
-  $("combo").textContent = r.combo > 1 ? "× " + r.combo + " 连击" : "";
+  $("combo").textContent = r.magnet
+    ? "磁吸 " + r.magnet.toFixed(1) + " s"
+    : r.combo > 1
+      ? "× " + r.combo + " 连击"
+      : "";
   $("scoreboard").classList.toggle("pulse", r.flash > 0.16);
   $("charge").firstElementChild.style.width =
     (r.boost ? r.boost / 3 : r.energy / 5) * 100 + "%";

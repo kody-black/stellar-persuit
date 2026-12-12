@@ -1,3 +1,4 @@
+import { slalom, starX } from "./slalom.js";
 import { jumps, airtime } from "./jumps.js";
 export const finish = 1800,
   forks = [395, 1130];
@@ -71,8 +72,15 @@ rewards.sort((a, b) => a.at - b.at);
 
 export const obstacleX = ([at, x, odd], t) =>
   odd ? clamp(x + Math.sin(t * 1.65 + at) * 1.65, -2.9, 2.9) : x;
-export function reset() {
+export function reset(mirror = 1) {
   return {
+    mirror,
+    flag: 0,
+    chain: 0,
+    courses: 0,
+    magnet: 0,
+    flagFlash: 0,
+    flagHit: false,
     d: 0,
     x: 0,
     v: 0,
@@ -101,7 +109,16 @@ export function tick(r, input, dt) {
   if (r.d >= finish) return;
   dt = clamp(dt, 0, 0.1);
   r.elapsed += dt;
-  for (const key of ["hit", "flash", "boost", "close", "land", "buffer"])
+  for (const key of [
+    "magnet",
+    "flagFlash",
+    "hit",
+    "flash",
+    "boost",
+    "close",
+    "land",
+    "buffer",
+  ])
     r[key] = Math.max(0, r[key] - dt);
   if (input.boost) r.buffer = 0.36;
   if (input.brake) r.buffer = 0;
@@ -142,6 +159,7 @@ export function tick(r, input, dt) {
   airtime(r, dt);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
+  slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
   for (const pad of jumps) {
@@ -157,7 +175,9 @@ export function tick(r, input, dt) {
   const active = (lane, at) => !lane || lane === r.choices[route(at)];
   for (const { at, x, lane, gate } of rewards) {
     if (!crossed(at) || !active(lane, at)) continue;
-    if (Math.abs(x - r.x) > (gate ? 1.65 : 1.1)) {
+    if (
+      Math.abs((gate ? x : starX(r, { at, x })) - r.x) > (gate ? 1.65 : 1.1)
+    ) {
       if (!gate) r.combo = 0;
       continue;
     }

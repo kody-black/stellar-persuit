@@ -132,3 +132,42 @@ test("automatic sprint waits for pedalling, recovery and clear boost", () => {
   tick(r, auto, 0.1);
   assert.equal(r.energy, 5);
 });
+import { flags, flagX, starX } from "./slalom.js";
+for (const mirror of [1, -1])
+  test("slow steering through every sprint course " + mirror, () => {
+    for (let i = 0; i < 9; i += 3) {
+      const r = reset(mirror);
+      r.d = flags[i] - 40;
+      r.flag = i;
+      r.v = 36;
+      r.boost = 3;
+      r.energy = 5;
+      while (r.d < flags[i + 2]) {
+        const dx = flagX(r.flag, mirror) - r.x;
+        tick(
+          r,
+          {
+            ...go,
+            auto: true,
+            level: 1,
+            turn: Math.abs(dx) < 0.16 ? 0 : Math.sign(dx),
+          },
+          1 / 60,
+        );
+      }
+      assert.equal(r.courses, 1);
+      assert.equal(r.magnet, 4);
+      assert.equal(r.hit, 0);
+      assert.equal(starX(r, { at: r.d, x: 3 }), r.x);
+      for (let j = 0; j < 250 && r.d < finish; j++) tick(r, go, 1 / 60);
+      if (r.d < finish) assert.equal(r.magnet, 0);
+    }
+  });
+test("missing the middle portal forfeits the magnet", () => {
+  const r = reset();
+  r.x = -1.68;
+  while (r.d < 210) tick(r, go, 1 / 60);
+  assert.equal(r.chain, 2);
+  assert.equal(r.magnet, 0);
+  assert.equal(reset().flag, 0);
+});

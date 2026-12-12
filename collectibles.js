@@ -1,3 +1,4 @@
+import { flags, flagX, starX } from "./slalom.js";
 import * as T from "three";
 import { rewards, route } from "./ride.js";
 
@@ -53,13 +54,49 @@ export function collectibles(scene, path, halo) {
     scene.add(g);
     return g;
   });
+
+  const violet = new T.MeshBasicMaterial({ color: 0xba70ff });
+  const pole = new T.BoxGeometry(0.105, 2.6, 0.1);
+  const ribbon = new T.BoxGeometry(2.16, 0.065, 0.08);
+  const gem = new T.OctahedronGeometry(0.26);
+  const portals = flags.map((at) => {
+    const g = new T.Group();
+    for (const side of [-1, 1]) {
+      const bar = new T.Mesh(pole, violet);
+      bar.position.set(side * 1.08, 1.3, 0);
+      const core = new T.Mesh(pole, pearl);
+      core.scale.x = 0.38;
+      core.position.set(side * 1.08, 1.3, 0.02);
+      g.add(bar, core);
+      halo(g, side * 1.08, 1.3, 0, 1.4, 4.8, 0xb348ff);
+    }
+    for (const y of [0.055, 2.6]) {
+      const edge = new T.Mesh(ribbon, violet);
+      edge.position.y = y;
+      g.add(edge);
+    }
+    const jewel = new T.Mesh(gem, pearl);
+    jewel.scale.y = 1.6;
+    jewel.position.y = 2.6;
+    g.add(jewel);
+    halo(g, 0, 2.6, 0, 2, 2, 0xca69ff);
+    scene.add(g);
+    return g;
+  });
   return (r, t) => {
+    portals.forEach((g, i) => {
+      const at = flags[i];
+      g.visible = at > r.d && at - r.d < 98;
+      if (g.visible) g.position.set(path(at, 1) + flagX(i, r.mirror), 0, -at);
+    });
+
     objects.forEach((g, i) => {
       const { at, lane, gate } = rewards[i];
       const selected = r.choices[route(at)];
       g.visible =
         at > r.d && at - r.d < 98 && (!lane || !selected || lane === selected);
       if (g.visible && !gate) {
+        g.position.x = path(at, lane || 1) + starX(r, rewards[i]);
         g.position.y = 1.08 + 0.13 * Math.sin(t * 3 + i);
         g.rotation.y = 0.48 * Math.sin(t * 2 + i);
       }

@@ -63,6 +63,8 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await page.keyboard.press("Escape");
   await page.keyboard.down("w");
   const rideTo = (d) => page.evaluate((d) => window.goTo(d), d);
+  await rideTo(79);
+  await shot("slalom");
   await rideTo(310);
   await shot("ride");
   const left = await rideTo(485);

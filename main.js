@@ -1,3 +1,4 @@
+import { direction } from "./slalom.js";
 import { soundtrack } from "./music.js";
 import { jumps } from "./jumps.js";
 import { display } from "./display.js";
@@ -121,7 +122,7 @@ function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
-  const { stars, boost, hit, passes, vertical } = r;
+  const { stars, boost, hit, passes, courses, flag, vertical } = r;
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
@@ -129,6 +130,8 @@ function simulate(dt) {
     phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
   tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
   if (r.hit > hit) chime(music.audio, 85);
+  else if (r.courses > courses) chime(music.audio, 1568);
+  else if (r.flag > flag && r.flagHit) chime(music.audio, 1046);
   else if (r.passes > passes) chime(music.audio, 1175);
   else if (!vertical && r.vertical > 0) chime(music.audio, 784);
   else if (r.boost > boost) chime(music.audio, 988);
@@ -223,25 +226,26 @@ function render() {
           ? "腾空"
           : r.land
             ? "落地  +300"
-            : ramp
-              ? Math.abs(ramp.x - r.x) < 1.24
-                ? "金色跳台"
-                : ramp.x < r.x
-                  ? "← 跳台"
-                  : "跳台 →"
-              : fork
-                ? r.x < 0
-                  ? "← 山侧 · 星尘连击"
-                  : "← 星尘  |  风门 →"
-                : route(d) >= 0
-                  ? side < 0
-                    ? "左线 · 山侧"
-                    : "右线 · 谷侧"
-                  : r.v === 0
-                    ? touch
-                      ? "松开刹车继续"
-                      : "按住 W 或鼠标前进"
-                    : "";
+            : direction(r) ||
+              (ramp
+                ? Math.abs(ramp.x - r.x) < 1.24
+                  ? "金色跳台"
+                  : ramp.x < r.x
+                    ? "← 跳台"
+                    : "跳台 →"
+                : fork
+                  ? r.x < 0
+                    ? "← 山侧 · 星尘连击"
+                    : "← 星尘  |  风门 →"
+                  : route(d) >= 0
+                    ? side < 0
+                      ? "左线 · 山侧"
+                      : "右线 · 谷侧"
+                    : r.v === 0
+                      ? touch
+                        ? "松开刹车继续"
+                        : "按住 W 或鼠标前进"
+                      : "");
   }
 }
 let last = performance.now();
