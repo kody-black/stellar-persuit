@@ -1,3 +1,5 @@
+import { collectibles } from "./collectibles.js";
+import { obstacleX } from "./ride.js";
 import * as T from "three";
 import { split, obstacles, route, clamp } from "./ride.js";
 let seed = 125;
@@ -238,6 +240,27 @@ export function landscape(scene) {
       halo(group, x - s * 1.32, 5.68, -d, 1.4, 0.5);
     }
   }
+  // The high pass becomes a ribbon of lit steel arches.
+  const steel = basic({ color: 0x223147 }),
+    cyan = basic({ color: 0x83e8fd });
+  const rib = new T.TorusGeometry(5.6, 0.185, 6, 32, Math.PI);
+  const trim = new T.TorusGeometry(5.42, 0.044, 6, 32, Math.PI);
+  for (const [group, start] of chunks) {
+    if (start < 960 || start >= 1120) continue;
+    for (let j = 0; j < 40; j += 10) {
+      const d = start + j;
+      for (const [geometry, material] of [
+        [rib, steel],
+        [trim, cyan],
+      ]) {
+        const m = new T.Mesh(geometry, material);
+        m.position.set(center(d), 0, -d);
+        group.add(m);
+      }
+      halo(group, center(d), 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
+    }
+  }
+  const drawRewards = collectibles(scene, path, halo);
   const items = obstacles.map(([at, x, odd, lane]) => {
     const group = new T.Group();
     scene.add(group);
@@ -276,6 +299,7 @@ export function landscape(scene) {
     return { at, x, group, odd, lane };
   });
   return (r, t) => {
+    drawRewards(r, t);
     for (const { mast, hub, d } of rotors) {
       mast.visible = d > r.d - 10 && d < r.d + 155;
       hub.rotation.z = t * 0.45 + d;
@@ -286,7 +310,7 @@ export function landscape(scene) {
       if (!group.visible) continue;
       const side = lane || 1;
       group.position.set(
-        path(at, side) + x,
+        path(at, side) + obstacleX([at, x, odd], r.elapsed),
         odd ? 1.15 + 0.22 * Math.cos(t * 2) : 0,
         -at,
       );

@@ -22,26 +22,141 @@ export function split(d) {
 export function route(d) {
   return forks.findIndex((f) => d >= f && d < f + 210);
 }
+export const cruise = 25,
+  sprint = 36;
+// Each trail describes a line through the road, not a random spawn.
+const trails = [
+  [32, 0, 0],
+  [90, 0, 2.3],
+  [185, 2.3, -1.4],
+  [290, 1.5, 0],
+  [409, -1, -2, -1],
+  [468, -2, -1, -1],
+  [526, -1, -2, -1],
+  [600, 0, 2],
+  [687, 2, -2.4],
+  [800, -2, 1.5],
+  [890, 2, 1],
+  [1000, 1, -2],
+  [1075, -2, 0],
+  [1145, 0, -2, -1],
+  [1200, -2, -2.7, -1],
+  [1265, -2, 1, -1],
+  [1350, 1, 2],
+  [1440, 2, 2],
+  [1520, 2, -2],
+  [1610, -2, 0],
+  [1715, 0, 0],
+];
+export const rewards = trails.flatMap(([start, x, end, lane]) =>
+  Array.from({ length: 5 }, (_, i) => ({
+    at: start + i * 10,
+    x: x + ((end - x) * i) / 4,
+    lane,
+  })),
+);
+for (const [at, x, lane] of [
+  [225, -1.5],
+  [455, 2.3, 1],
+  [670, 2],
+  [875, 2],
+  [1180, 1, 1],
+  [1410, 2],
+  [1680, 0],
+]) {
+  rewards.push({ at, x, lane, gate: true });
+}
+rewards.sort((a, b) => a.at - b.at);
+
+export const obstacleX = ([at, x, odd], t) =>
+  odd ? clamp(x + Math.sin(t * 1.65 + at) * 1.65, -2.9, 2.9) : x;
 export function reset() {
-  return { d: 0, x: 0, v: 0, lean: 0, hit: 0, choices: [] };
+  return {
+    d: 0,
+    x: 0,
+    v: 0,
+    lean: 0,
+    hit: 0,
+    choices: [],
+    elapsed: 0,
+    stars: 0,
+    combo: 0,
+    best: 0,
+    score: 0,
+    energy: 0,
+    boost: 0,
+    flash: 0,
+    gates: 0,
+  };
 }
 export function tick(r, input, dt) {
   if (r.d >= finish) return;
   dt = clamp(dt, 0, 0.1);
-  r.hit = Math.max(0, r.hit - dt);
-  r.v = clamp(r.v + dt * (input.brake ? -17 : input.pedal ? 6 : -2), 0, 16);
-  r.lean += (input.turn - r.lean) * (1 - Math.exp(-10 * dt));
-  r.x = clamp(r.x + r.lean * dt * Math.min(6, r.v), -3.5, 3.5);
+  r.elapsed += dt;
+  for (const key of ["hit", "flash", "boost"])
+    r[key] = Math.max(0, r[key] - dt);
+  if (input.boost && r.energy >= 5 && !r.boost && !input.brake) {
+    r.energy = 0;
+    r.boost = 3;
+  }
+  if (input.brake) r.boost = 0;
+  const accel = input.brake
+    ? -28
+    : r.boost
+      ? 22
+      : r.v > cruise
+        ? -10
+        : input.pedal
+          ? 12
+          : -4;
+  const v = r.v + dt * accel;
+  r.v = clamp(
+    !r.boost && r.v > cruise && input.pedal && !input.brake
+      ? Math.max(v, cruise)
+      : v,
+    0,
+    r.boost || r.v > cruise ? sprint : cruise,
+  );
+  r.lean += (input.turn - r.lean) * (1 - Math.exp(-13 * dt));
+  r.x = clamp(r.x + r.lean * dt * Math.min(7.4, r.v), -3.5, 3.5);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
-  for (const f of forks)
-    if (before < f && r.d >= f) r.choices.push(r.x < 0 ? -1 : 1);
-  for (const [at, x, odd, lane] of obstacles) {
-    if (lane && lane !== r.choices[route(at)]) continue;
-    if (before < at && r.d >= at && Math.abs(x - r.x) < (odd ? 1.22 : 1.55)) {
-      r.v *= 0.23;
-      r.hit = 1.1;
+  const crossed = (at) => before < at && r.d >= at;
+  for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
+  const active = (lane, at) => !lane || lane === r.choices[route(at)];
+  for (const { at, x, lane, gate } of rewards) {
+    if (!crossed(at) || !active(lane, at)) continue;
+    if (Math.abs(x - r.x) > (gate ? 1.65 : 1.1)) {
+      if (!gate) r.combo = 0;
+      continue;
+    }
+    if (gate) {
+      r.boost = Math.max(2, r.boost);
+      r.gates++;
+      r.score += 250;
+    } else {
+      r.stars++;
+      r.best = Math.max(++r.combo, r.best);
+      r.energy = Math.min(5, r.energy + 1);
+      r.score += 100 + 25 * Math.min(8, r.combo - 1);
+      r.flash = 0.32;
     }
   }
-  if (r.d === finish) r.v = 0;
+  for (const item of obstacles) {
+    const [at, , odd, lane] = item;
+    if (
+      active(lane, at) &&
+      crossed(at) &&
+      Math.abs(obstacleX(item, r.elapsed) - r.x) < (odd ? 1.22 : 1.55)
+    ) {
+      r.v *= 0.36;
+      r.hit = 0.85;
+      r.combo = 0;
+      r.boost = 0;
+    }
+  }
+  if (r.d === finish) {
+    r.v = 0;
+    r.boost = 0;
+  }
 }

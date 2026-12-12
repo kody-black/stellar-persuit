@@ -64,6 +64,7 @@
       <div class="label"><i></i><span id="eyebrow">GEMINIDS · 12.14</span></div>
       <h1>追星之旅</h1>
       <p id="tag">骑过漫长的雨夜，追逐双子座流星雨。</p>
+      <div id="stats"></div>
       <button id="start">
         <svg viewBox="0 0 20 20">
           <path d="M4 2L18 10 4 18Z" fill="currentColor" /></svg
@@ -73,7 +74,8 @@
     <div id="pad">
       <button data-action="left" aria-label="左转">‹</button>
       <button data-action="right" aria-label="右转">›</button>
-      <button data-action="brake">刹车</button>
+      <button data-action="brake">刹车</button
+      ><button id="boost" data-action="boost">冲刺</button>
     </div>
     <footer>
       <span class="gesture">自动骑行 · 左右滑动转向</span>
@@ -112,6 +114,11 @@
       <span id="area"></span><progress max="1800" value="0"></progress
       ><span id="distance"></span>
     </section>
+    <div id="scoreboard">
+      <strong id="score"></strong><span id="combo"></span>
+      <div id="charge"><div></div></div>
+      <small id="hint"></small>
+    </div>
     <aside></aside>
     <script type="module" src="/main.js"></script>
   </body>

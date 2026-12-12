@@ -7,9 +7,11 @@ export function controls(getRide, active, pause, play) {
   const keys = new Set(),
     held = new Map();
   let drag = null;
+  let queued = false;
   const down = (...codes) => codes.some((code) => keys.has(code));
   function clear() {
     keys.clear();
+    queued = false;
     held.clear();
     drag = null;
     document
@@ -30,6 +32,7 @@ export function controls(getRide, active, pause, play) {
       play();
     if (active()) {
       keys.add(e.code);
+      if (e.code.startsWith("Shift")) queued = true;
       if (e.code === "Space") e.preventDefault();
     }
   });
@@ -44,6 +47,7 @@ export function controls(getRide, active, pause, play) {
     const button = e.target.closest("button");
     if (button) {
       if (!button.dataset.action) return;
+      if (button.dataset.action === "boost") queued = true;
       button.classList.add("held");
       held.set(e.pointerId, button);
     } else {
@@ -73,6 +77,8 @@ export function controls(getRide, active, pause, play) {
   return {
     clear,
     read() {
+      const boost = queued;
+      queued = false;
       const steer =
         Number(down("KeyD", "ArrowRight") || pressed("right")) -
         Number(down("KeyA", "ArrowLeft") || pressed("left"));
@@ -85,6 +91,7 @@ export function controls(getRide, active, pause, play) {
             1.7
           : drag.delta / 85;
       return {
+        boost,
         turn: steer || clamp(turn, -1, 1),
         pedal: touch || !!drag || down("KeyW", "ArrowUp"),
         brake: pressed("brake") || down("KeyS", "ArrowDown", "Space"),

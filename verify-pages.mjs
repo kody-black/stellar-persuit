@@ -16,7 +16,9 @@ try {
   assert.ok(response.ok(), String(response.status()));
   await page.click("#start");
   await page.keyboard.down("w");
-  await page.waitForFunction(() => document.querySelector("progress").value > 1);
+  await page.waitForFunction(
+    () => document.querySelector("progress").value > 1,
+  );
   await page.keyboard.up("w");
   assert.deepEqual(errors, []);
   console.log("Verified ride", page.url(), await page.innerText("#distance"));

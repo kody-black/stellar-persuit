@@ -1,3 +1,4 @@
+import { hud, trails, chime, results } from "./feedback.js";
 import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
@@ -59,6 +60,8 @@ const input = controls(
 function setMode(next) {
   mode = document.body.dataset.mode = next;
   input.clear();
+  if (mode === "end") results(r);
+  else $("#stats").textContent = "";
   if (mode === "ride") return;
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
@@ -113,7 +116,12 @@ function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
+  const { stars, boost, hit } = r;
   tick(r, input.read(), dt);
+  if (r.hit > hit) chime(audio, 85);
+  else if (r.boost > boost) chime(audio, 988);
+  else if (r.stars > stars)
+    chime(audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
   if (r.d === finish) setMode("end");
 }
 function weather(rain, night) {
@@ -197,6 +205,8 @@ function render() {
   renderer.render(scene, camera);
   weather(rain, night);
   if (mode === "ride") {
+    hud(r, touch);
+    trails(ctx, r);
     $("#area").textContent =
       d < 460
         ? "雾松山谷"
@@ -210,11 +220,11 @@ function render() {
       Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
     const fork = forks.find((f) => f > d && f - d < 95);
     $("aside").textContent = r.hit
-      ? "碰撞减速 · 继续踩踏"
+      ? "碰撞减速"
       : fork
         ? r.x < 0
-          ? "← 已靠左 · 山侧"
-          : "谷侧 · 靠左可换线 →"
+          ? "← 山侧 · 星尘连击"
+          : "← 星尘  |  风门 →"
         : route(d) >= 0
           ? side < 0
             ? "左线 · 山侧"
@@ -228,9 +238,13 @@ function render() {
 }
 let last = performance.now();
 function frame(now) {
-  const dt = clamp((now - last) / 1000, 0, 0.1);
+  let dt = clamp((now - last) / 1000, 0, 0.25);
   last = now;
-  simulate(dt);
+  while (dt > 0) {
+    const step = Math.min(dt, 1 / 60);
+    simulate(step);
+    dt -= step;
+  }
   render();
   requestAnimationFrame(frame);
 }

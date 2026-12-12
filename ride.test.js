@@ -12,9 +12,9 @@ test("steer and stop", () => {
 test("impact and recovery", () => {
   let r = reset();
   while (r.d < 155) tick(r, go, 0.05);
-  assert.ok(r.hit && r.v < 5);
+  assert.ok(r.hit && r.v < 10);
   for (let i = 0; i < 60; i++) tick(r, go, 0.05);
-  assert.equal(r.v, 16);
+  assert.equal(r.v, 25);
   assert.equal(r.hit, 0);
 });
 for (let turn of [-1, 1])
@@ -38,4 +38,29 @@ test("branch obstacles affect only the selected road", () => {
   };
   assert.equal(run(-1), 0);
   assert.ok(run(1) > 0);
+});
+test("collect a chain, spend energy and brake out of boost", () => {
+  const r = reset();
+  for (let i = 0; i < 86; i++) tick(r, go, 0.05);
+  assert.equal(r.energy, 5);
+  assert.equal(r.best, 5);
+  for (let i = 0; i < 14; i++) tick(r, { ...go, boost: true }, 0.05);
+  assert.equal(r.v, 36);
+  assert.ok(r.energy < 5);
+  assert.ok(r.boost > 0);
+  tick(r, { ...go, brake: true }, 0.05);
+  assert.equal(r.boost, 0);
+  assert.equal(reset().score, 0);
+});
+test("fast traversal does not skip pickups, gates or obstacles", () => {
+  for (const dt of [0.1, 1 / 60]) {
+    const r = reset();
+    for (let i = 0; i < 110 / dt && r.d < finish; i++)
+      tick(r, { ...go, boost: true }, dt);
+    assert.equal(r.d, finish);
+    assert.ok(r.gates >= 2);
+    assert.ok(r.stars >= 15);
+    assert.ok(r.elapsed < 85);
+    assert.equal(r.boost, 0);
+  }
 });

@@ -21,7 +21,7 @@ try {
       body:
         (await res.text()) +
         `
-window.advance=(seconds)=>{for(let i=0;i<seconds*60;i++)simulate(1/60);render();return {...r,mode}}`,
+window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {...r,mode}}; window.advance=(seconds)=>{for(let i=0;i<seconds*60;i++)simulate(1/60);render();return {...r,mode}}`,
     });
   });
   await page.goto("http://127.0.0.1:5173");
@@ -44,17 +44,20 @@ window.advance=(seconds)=>{for(let i=0;i<seconds*60;i++)simulate(1/60);render();
   assert.equal((await advance(2)).d, paused.d);
   await page.keyboard.press("Escape");
   await page.keyboard.down("w");
-  await advance(20);
+  const rideTo = (d) => page.evaluate((d) => window.goTo(d), d);
+  await rideTo(310);
   await shot("ride");
-  const left = await advance(9);
+  const left = await rideTo(485);
   assert.equal(left.choices[0], -1);
   await shot("fork");
   await page.keyboard.down("d");
   await advance(2);
   await page.keyboard.up("d");
-  await advance(12);
+  await rideTo(725);
   await shot("sunset");
-  const right = await advance(40);
+  await rideTo(986);
+  await shot("arches");
+  const right = await rideTo(1380);
   assert.equal(right.choices[1], 1);
   await shot("night");
   const end = await advance(50);
@@ -64,6 +67,12 @@ window.advance=(seconds)=>{for(let i=0;i<seconds*60;i++)simulate(1/60);render();
   await page.keyboard.up("w");
   await page.click("#start");
   assert.equal((await advance(0)).d, 0);
+  await page.keyboard.down("w");
+  const chain = await rideTo(80);
+  assert.equal(chain.energy, 5);
+  await page.keyboard.press("Shift");
+  assert.ok((await advance(0.6)).boost > 0);
+  await shot("boost");
   assert.deepEqual(errors, []);
   console.log("Ride, pause, branches, finish and replay passed");
 } finally {
