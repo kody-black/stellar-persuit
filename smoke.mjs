@@ -102,6 +102,8 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   const restarted = await advance(0);
   assert.equal(restarted.d, 0);
   assert.equal(restarted.score, 0);
+  assert.equal(restarted.mirror, -1);
+  assert.deepEqual(restarted.badges, []);
   assert.deepEqual(await horizon(), initial);
   await page.keyboard.down("w");
   const chain = await rideTo(80);

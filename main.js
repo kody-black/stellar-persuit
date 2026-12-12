@@ -1,3 +1,4 @@
+import { objectives } from "./badges.js";
 import { direction } from "./slalom.js";
 import { soundtrack } from "./music.js";
 import { jumps } from "./jumps.js";
@@ -84,8 +85,9 @@ function setMode(next) {
   if (mode === "end") {
     arrival = time;
     results(r);
+    $("#stats").textContent += "\n" + objectives(r);
     chime(music.audio, 659);
-  } else $("#stats").textContent = "";
+  } else $("#stats").textContent = next === "pause" ? objectives(r) : "";
   if (mode === "ride") return;
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
@@ -99,7 +101,7 @@ function setMode(next) {
 }
 function play() {
   if (mode === "end") {
-    r = reset();
+    r = reset(-r.mirror);
     follow = phase = tuck = 0;
   }
   setMode("ride");
@@ -118,6 +120,7 @@ $("#start").addEventListener(
 const music = soundtrack($("#sound"));
 import { settings } from "./settings.js";
 const preferences = settings(() => mode, setMode);
+$("#stats").textContent = objectives(r);
 function simulate(dt) {
   if (mode !== "pause") time += dt;
 
@@ -204,6 +207,7 @@ function render() {
   weather(rain, night);
   if (mode === "ride") {
     hud(r, touch, preferences.auto);
+    $("#medal").textContent = r.notice ? r.medal : "";
     trails(ctx, r);
     $("#area").textContent =
       d < 460

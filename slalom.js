@@ -1,7 +1,7 @@
 // Each course alternates sides. Leave room to change direction at sprint speed.
 export const flags = [104, 155, 206, 818, 864, 910, 1618, 1662, 1706];
 export function flagX(i, mirror) {
-  return (i % 2 ? 1 : -1) * mirror * (i === 1 ? 2.48 : 1.68);
+  return (i % 2 ? 1 : -1) * mirror * (i === 1 ? 2.64 : 1.68);
 }
 export function slalom(r, before) {
   const i = r.flag;

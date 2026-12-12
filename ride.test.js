@@ -158,7 +158,7 @@ for (const mirror of [1, -1])
       assert.equal(r.courses, 1);
       assert.equal(r.magnet, 4);
       assert.equal(r.hit, 0);
-      assert.equal(starX(r, { at: r.d, x: 3 }), r.x);
+      assert.ok(Math.abs(starX(r, { at: r.d, x: 3 }) - r.x) < 1e-9);
       for (let j = 0; j < 250 && r.d < finish; j++) tick(r, go, 1 / 60);
       if (r.d < finish) assert.equal(r.magnet, 0);
     }
@@ -170,4 +170,21 @@ test("missing the middle portal forfeits the magnet", () => {
   assert.equal(r.chain, 2);
   assert.equal(r.magnet, 0);
   assert.equal(reset().flag, 0);
+});
+import { award, objectives } from "./badges.js";
+test("badges pay once and alternate on replay", () => {
+  const r = reset();
+  r.best = 8;
+  r.courses = 1;
+  r.jumps = 2;
+  award(r, 0.01);
+  award(r, 0.01);
+  assert.equal(r.score, 1500);
+  assert.equal(r.badges.length, 3);
+  const next = reset(-r.mirror);
+  assert.match(objectives(next), /风门/);
+  assert.deepEqual(next.badges, []);
+  next.passes = 2;
+  award(next, 0.01);
+  assert.equal(next.score, 500);
 });

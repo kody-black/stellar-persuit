@@ -1,3 +1,4 @@
+import { award } from "./badges.js";
 import { slalom, starX } from "./slalom.js";
 import { jumps, airtime } from "./jumps.js";
 export const finish = 1800,
@@ -75,6 +76,9 @@ export const obstacleX = ([at, x, odd], t) =>
 export function reset(mirror = 1) {
   return {
     mirror,
+    badges: [],
+    notice: 0,
+    medal: "",
     flag: 0,
     chain: 0,
     courses: 0,
@@ -211,6 +215,7 @@ export function tick(r, input, dt) {
       r.energy = Math.min(5, r.energy + 1);
     }
   }
+  award(r, dt);
   if (r.d === finish) {
     r.v = 0;
     r.boost = 0;

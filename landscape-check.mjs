@@ -37,6 +37,12 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#weather").width === 844,
   );
+  await tap("#settings");
+  await tap("#levels button:nth-child(2)");
+  await tap("#auto");
+  await page.screenshot({ path: "/tmp/land-settings.jpg" });
+  await tap("#defaults");
+  await tap("#done");
   await tap("#start");
   const client = await page.context().newCDPSession(page);
   assert.equal((await ride(77)).energy, 5);
@@ -85,6 +91,12 @@ try {
   await tap("#watch");
   await tap("#start");
   assert.equal((await ride(0)).mode, "ride");
+  await tap("#settings");
+  await tap("#auto");
+  await tap("#done");
+  const replay = await ride(79);
+  assert.equal(replay.mirror, -1);
+  assert.ok(replay.boost > 0);
   assert.deepEqual(errors, []);
   console.log(
     "Landscape fallback, drag, rotate, finale, watch and replay passed",
