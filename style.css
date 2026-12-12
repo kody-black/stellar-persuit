@@ -839,3 +839,27 @@ body.rotated {
     gap: 10px;
   }
 }
+#timer,
+#delta {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+#timer {
+  font-size: 14px;
+  color: #fff;
+}
+#delta {
+  color: #9fffea;
+  font-weight: bold;
+}
+.touch #timer {
+  font-size: 12px;
+}
+@container (max-height:360px) {
+  [data-mode="end"] main {
+    bottom: 3%;
+  }
+  [data-mode="end"] #tag {
+    display: none;
+  }
+}

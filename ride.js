@@ -1,7 +1,8 @@
+import { checkpoints, recordSplit } from "./pace.js";
 import { award } from "./badges.js";
 import { slalom, starX } from "./slalom.js";
 import { jumps, airtime } from "./jumps.js";
-export const finish = 1800,
+export const finish = checkpoints.at(-1),
   forks = [395, 1130];
 export const obstacles = [
   [155, 0],
@@ -92,6 +93,7 @@ export function reset(mirror = 1) {
     hit: 0,
     choices: [],
     elapsed: 0,
+    splits: [],
     stars: 0,
     combo: 0,
     best: 0,
@@ -112,7 +114,7 @@ export function reset(mirror = 1) {
 export function tick(r, input, dt) {
   if (r.d >= finish) return;
   dt = clamp(dt, 0, 0.1);
-  r.elapsed += dt;
+  if (r.elapsed || input.pedal || r.v) r.elapsed += dt;
   for (const key of [
     "magnet",
     "flagFlash",
@@ -163,6 +165,7 @@ export function tick(r, input, dt) {
   airtime(r, dt);
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
+  recordSplit(r, before);
   slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);

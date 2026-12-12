@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-export function results(r) {
+export function results(r, time) {
   let record = "";
   try {
     const best = Number(localStorage.getItem("stellar-best") || 0);
@@ -12,8 +12,8 @@ export function results(r) {
     " 分" +
     record +
     "\n" +
-    r.elapsed.toFixed(1) +
-    " 秒  ·  " +
+    time +
+    "\n" +
     r.stars +
     " 星尘  ·  " +
     r.best +

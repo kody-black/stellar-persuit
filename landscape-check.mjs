@@ -74,7 +74,10 @@ try {
       type,
       touchPoints: [{ x: 175, y, id: 1 }],
     });
-  assert.ok((await ride(180)).x > 1);
+  // Allow a full steering interval even when touch dispatch spans several frames.
+  const dragStart = await ride(0);
+  const dragged = await ride(dragStart.d + 36);
+  assert.ok(dragged.x > 1, JSON.stringify({ dragStart, dragged }));
   await client.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],

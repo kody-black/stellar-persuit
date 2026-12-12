@@ -1,3 +1,4 @@
+import { bestRun, clock, compare, finishTime } from "./pace.js";
 import { objectives } from "./badges.js";
 import { direction } from "./slalom.js";
 import { soundtrack } from "./music.js";
@@ -66,6 +67,7 @@ let follow = 0,
   phase = 0,
   tuck = 0;
 let r = reset(),
+  reference = bestRun(r.mirror),
   time = 0,
   mode = "home";
 const input = controls(
@@ -85,7 +87,7 @@ function setMode(next) {
   document.body.classList.remove("watching");
   if (mode === "end") {
     arrival = time;
-    results(r);
+    results(r, finishTime(r, reference));
     $("#stats").textContent += "\n" + objectives(r);
     chime(music.audio, 659);
   } else $("#stats").textContent = next === "pause" ? objectives(r) : "";
@@ -103,6 +105,7 @@ function setMode(next) {
 }
 function freshRide(layout) {
   r = reset(layout);
+  reference = bestRun(layout);
   follow = phase = tuck = arrival = 0;
   $("#watch").textContent = "静静观星";
   setMode("ride");
@@ -122,10 +125,6 @@ $("#watch").onclick = () => {
   const watching = document.body.classList.toggle("watching");
   $("#watch").textContent = watching ? "显示成绩" : "静静观星";
 };
-$("#start").addEventListener(
-  "click",
-  () => ($("#watch").textContent = "静静观星"),
-);
 const music = soundtrack($("#sound"));
 import { settings } from "./settings.js";
 const preferences = settings(() => mode, setMode);
@@ -218,14 +217,18 @@ function render() {
     hud(r, touch, preferences.auto);
     $("#medal").textContent = r.notice ? r.medal : "";
     trails(ctx, r);
-    $("#area").textContent =
-      d < 460
-        ? "雾松山谷"
-        : d < 980
-          ? "暮光风场"
-          : d < 1500
-            ? "蓝调高地"
-            : "观星峰";
+    const count = r.splits.length;
+    $("#area").textContent = ["雾松山谷", "暮光风场", "蓝调高地", "观星峰"][
+      count
+    ];
+    const lastSplit = r.splits.at(-1);
+    const splitVisible = count && r.elapsed - lastSplit < 3.5;
+    $("#timer").textContent = splitVisible
+      ? "第 " + count + " 段 · " + clock(lastSplit)
+      : clock(r.elapsed);
+    $("#delta").textContent = splitVisible
+      ? compare(lastSplit, reference?.[count - 1])
+      : "";
     $("progress").value = d;
     $("#distance").textContent =
       Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";

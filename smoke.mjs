@@ -83,6 +83,7 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await shot("ride");
   const left = await rideTo(485);
   assert.equal(left.choices[0], -1);
+  assert.match(await page.innerText("#timer"), /第 1 段/);
   await shot("fork");
   await page.keyboard.down("d");
   await advance(2);
@@ -107,6 +108,7 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   );
   await page.waitForSelector("[data-playing=finale]");
   await shot("end");
+  assert.match(await page.innerText("#stats"), /个人最快/);
   await page.click("#watch");
   assert.ok(await page.locator("main").isHidden());
   await page.click("#watch");
@@ -130,6 +132,16 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   assert.equal(retry.mirror, -1);
   assert.equal(retry.boost, 0);
   assert.equal(retry.d, 0);
+  await page.keyboard.up("w");
+  await page.keyboard.down("w");
+  await rideTo(1800);
+  await page.keyboard.up("w");
+  await page.click("#retry");
+  assert.equal((await advance(1)).mirror, -1);
+  await page.keyboard.down("w");
+  await rideTo(480);
+  assert.match(await page.innerText("#delta"), /快|慢|持平/);
+  await shot("delta");
   assert.deepEqual(errors, []);
   console.log("Ride, pause, branches, finish and replay passed");
 } finally {
