@@ -66,3 +66,11 @@ test("wind responds to boost and wheels go silent in air", () => {
   assert.equal(mix({ v: 25, height: 1 }).road, 0);
   assert.ok(mix({ v: 25 }).road > 0);
 });
+import { guidance } from "./guidance.js";
+test("warnings respect lane, outrank rewards and yield to landing input", () => {
+  const r = { ...reset(), d: 540, choices: [-1], close: 0.1 };
+  assert.match(guidance(r, true, false), /移动路障/);
+  assert.match(guidance(r, true, true), /落地/);
+  r.choices = [1];
+  assert.doesNotMatch(guidance(r, true, false), /移动路障/);
+});

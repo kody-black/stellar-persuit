@@ -11,12 +11,13 @@ export function rideHud(r, touch, auto, ctx, reference, slope) {
   const ready = landingWindow(r);
   $("#jump").textContent = ready ? "↓ 落地" : r.precision ? "已锁定" : "↑ 跳跃";
   $("#jump").classList.toggle("ready", ready);
-  $("#streak").textContent = r.chainTime
-    ? r.move +
-      " ×" +
-      r.streak +
-      (r.streak > 1 ? " · +" + 100 * (r.streak - 1) : "")
-    : "";
+  $("#streak").textContent =
+    !r.notice && r.chainTime && r.streak > 1
+      ? r.move +
+        " ×" +
+        r.streak +
+        (r.streak > 1 ? " · +" + 100 * (r.streak - 1) : "")
+      : "";
 
   $("#medal").textContent = r.notice ? r.medal : "";
   trails(ctx, r);
@@ -35,5 +36,17 @@ export function rideHud(r, touch, auto, ctx, reference, slope) {
   $("progress").value = d;
   $("#distance").textContent =
     Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
-  $("aside").textContent = guidance(r, touch, ready, slope);
+  const prompt = $("aside"),
+    message = guidance(r, touch, ready, slope);
+  if (prompt.textContent !== message) {
+    prompt.textContent = message;
+    prompt.dataset.kind =
+      message.startsWith("⚠") || message.includes("滚石")
+        ? "danger"
+        : ready
+          ? "land"
+          : message.includes("✓")
+            ? "fork"
+            : "normal";
+  }
 }
