@@ -35,8 +35,14 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.scale.set(0.31, 1.25, 1);
 scene.add(shadow);
 const ctx = $("#weather").getContext("2d");
+let quality = 1,
+  slowFrames = 0,
+  dirty = true;
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.2 : 1.5));
+  dirty = true;
+  renderer.setPixelRatio(
+    quality * Math.min(devicePixelRatio, touch ? 1.2 : 1.5),
+  );
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = camera.aspect < 0.85 ? 66 : 52;
@@ -59,6 +65,7 @@ const input = controls(
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
+  dirty = true;
   input.clear();
   if (mode === "end") results(r);
   else $("#stats").textContent = "";
@@ -202,7 +209,10 @@ function render() {
     ? -0.076
     : -Math.atan((center(d + 16) - center(d)) / 22) - r.lean * 0.038;
   camera.rotation.x = angle;
-  renderer.render(scene, camera);
+  if (dirty || mode === "ride") {
+    renderer.render(scene, camera);
+    dirty = false;
+  }
   weather(rain, night);
   if (mode === "ride") {
     hud(r, touch);
@@ -240,6 +250,14 @@ let last = performance.now();
 function frame(now) {
   let dt = clamp((now - last) / 1000, 0, 0.25);
   last = now;
+  // Lower fill cost only after sustained slow frames on a touch screen.
+  if (touch && mode === "ride" && quality === 1) {
+    slowFrames = Math.max(0, slowFrames + (dt > 0.042 ? 1 : -1));
+    if (slowFrames >= 32) {
+      quality = 0.78;
+      resize();
+    }
+  }
   while (dt > 0) {
     const step = Math.min(dt, 1 / 60);
     simulate(step);

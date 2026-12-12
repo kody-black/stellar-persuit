@@ -14,6 +14,9 @@ try {
   });
   const response = await page.goto(process.argv[2]);
   assert.ok(response.ok(), String(response.status()));
+  await page.waitForFunction(
+    () => document.querySelectorAll("#sky img.ready").length === 2,
+  );
   await page.click("#start");
   await page.keyboard.down("w");
   await page.waitForFunction(

@@ -547,3 +547,15 @@ button {
     width: 45vw;
   }
 }
+
+#sky img:nth-child(2) {
+  --mix: 0;
+}
+.touch #pad button {
+  touch-action: none;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .touch #scoreboard {
+    top: max(61px, calc(env(safe-area-inset-top) + 56px));
+  }
+}

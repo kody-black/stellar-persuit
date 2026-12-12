@@ -31,6 +31,9 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
     console.log(name);
   };
   await page.waitForFunction(() => window.advance !== undefined);
+  await page.waitForSelector("#sky img.ready");
+  const horizon = () => page.locator("#sky img").first().boundingBox();
+  const initial = await horizon();
   await shot("home");
   await page.click("#start");
   await page.mouse.move(420, 350);
@@ -63,10 +66,17 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   const end = await advance(50);
   assert.equal(end.mode, "end");
   assert.equal(end.d, 1800);
+  assert.deepEqual(await horizon(), initial);
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelector("#world")).opacity === "0",
+  );
   await shot("end");
   await page.keyboard.up("w");
   await page.click("#start");
-  assert.equal((await advance(0)).d, 0);
+  const restarted = await advance(0);
+  assert.equal(restarted.d, 0);
+  assert.equal(restarted.score, 0);
+  assert.deepEqual(await horizon(), initial);
   await page.keyboard.down("w");
   const chain = await rideTo(80);
   assert.equal(chain.energy, 5);

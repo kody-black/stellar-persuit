@@ -7,7 +7,10 @@ export function createSky() {
       .then(() => image.classList.add("ready"))
       .catch(() => image.remove());
   }
+  let previous = -1;
   return (night) => {
+    if (previous === night) return;
+    previous = night;
     layers[1].style.setProperty("--mix", night);
   };
 }
