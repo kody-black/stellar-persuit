@@ -26,6 +26,12 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   });
   await page.addInitScript(() => {
     window.notes = [];
+    const connect = AudioBufferSourceNode.prototype.connect;
+    AudioBufferSourceNode.prototype.connect = function (...args) {
+      if (Math.abs(this.buffer.duration - 19.2) < 0.01)
+        window.accent = args[0].gain;
+      return connect.apply(this, args);
+    };
     const play = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (t) {
       window.notes.push([this.frequency.value, t]);
@@ -66,11 +72,12 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   const notes = await page.evaluate(() => window.notes.slice(-2));
   assert.equal(notes[0][0], 659);
   assert.ok(notes[1][1] > notes[0][1]);
-  await page.tap("#sound");
   const burst = await go(310);
   assert.ok(burst.meteor > 0);
   assert.equal(await page.innerText("#meteor span"), "流星 ×2");
   await shot("meteor");
+  await page.waitForFunction(() => window.accent?.value > 0.04);
+  await page.tap("#sound");
   const count = await page.evaluate(() => window.notes.length);
   await page.keyboard.press("r");
   await go(20);

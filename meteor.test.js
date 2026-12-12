@@ -47,3 +47,25 @@ test("impact ends burst and a fresh ride has no charge", () => {
   assert.equal(r.meteor, 0);
   assert.equal(reset().meter, 0);
 });
+import { intensity, accents } from "./accents.js";
+test("music motif loops every eight bars and recedes before the summit", () => {
+  const data = new Float32Array(22050 * 19.2);
+  accents({
+    createBuffer: (_, n) => {
+      assert.equal(n, data.length);
+      return { getChannelData: () => data };
+    },
+  });
+  assert.ok(data.some((x) => x > 0.1));
+  assert.equal(data.length, 22050 * 19.2);
+  const r = reset();
+  assert.equal(intensity(r), 0);
+  r.chainTime = 1;
+  r.streak = 2;
+  const chain = intensity(r);
+  assert.ok(chain > 0);
+  r.meteor = 6;
+  assert.ok(intensity(r) > chain);
+  r.d = 1710;
+  assert.equal(intensity(r), 0);
+});

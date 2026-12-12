@@ -1,8 +1,10 @@
+import { accents, intensity } from "./accents.js";
 import { ambience } from "./ambience.js";
 // On-demand audio. The ride and stargazing arrangements share a motif.
 export function soundtrack(button) {
   let ctx,
     environment,
+    motif,
     current,
     enabled = true,
     mode = "home",
@@ -46,6 +48,7 @@ export function soundtrack(button) {
     if (id !== pending || current?.key === key) return;
     const buffer = await load(key);
     if (id !== pending) return;
+    if (key === "ride") motif ??= accents(ctx);
     const now = ctx.currentTime,
       fade = current ? 1.65 : 0.55;
     if (current) {
@@ -54,6 +57,7 @@ export function soundtrack(button) {
       volume.setValueAtTime(volume.value, now);
       volume.linearRampToValueAtTime(0, now + fade);
       current.source.stop(now + fade);
+      current.layer?.stop(now + fade);
     }
     const source = ctx.createBufferSource(),
       gain = ctx.createGain();
@@ -62,8 +66,20 @@ export function soundtrack(button) {
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(0.33, now + fade);
     source.connect(gain).connect(ctx.destination);
-    source.start();
-    current = { source, gain, key };
+    const start = ctx.currentTime;
+    source.start(start);
+    let layer, level;
+    if (key === "ride") {
+      layer = ctx.createBufferSource();
+      level = ctx.createGain();
+      level.gain.value = 0;
+      layer.buffer = motif;
+      layer.loop = true;
+      layer.playbackRate.value = (4 * motif.duration) / buffer.duration;
+      layer.connect(level).connect(gain);
+      layer.start(start);
+    }
+    current = { source, gain, key, layer, level };
     button.dataset.playing = key;
   }
   function update() {
@@ -88,12 +104,20 @@ export function soundtrack(button) {
   return {
     change(next) {
       if (next === "end" || next === "home") environment?.({ v: 0 });
+      if (next !== "pause" && current?.level)
+        current.level.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
       mode = next;
       update();
     },
     ride(r, rain) {
-      if (enabled && mode === "ride" && ctx?.state === "running")
+      if (enabled && mode === "ride" && ctx?.state === "running") {
         environment?.(r, rain);
+        current?.level?.gain.setTargetAtTime(
+          intensity(r),
+          ctx.currentTime,
+          0.13,
+        );
+      }
     },
     get audio() {
       return enabled ? ctx : null;
