@@ -513,6 +513,7 @@ export function landscape(scene) {
   const face = new T.PlaneGeometry(1.75, 1.5);
   const items = obstacles.map(([at, x, odd, lane]) => {
     const group = new T.Group();
+    group.userData.target = at;
     scene.add(group);
     if (odd) {
       const notice = new T.Mesh(face, caution);

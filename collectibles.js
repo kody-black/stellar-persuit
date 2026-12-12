@@ -29,6 +29,7 @@ export function collectibles(scene, path, halo) {
   const objects = rewards.map((reward) => {
     const { at, x, lane, gate } = reward,
       g = new T.Group();
+    g.userData.target = at;
     g.position.set(path(at, lane || 1) + x, elevation(at) + 1.1, -at);
     if (gate) {
       g.rotation.x = Math.atan(grade(at));
@@ -96,10 +97,11 @@ export function collectibles(scene, path, halo) {
     objects.forEach((g, i) => {
       const { at, lane, gate } = rewards[i];
       const selected = r.choices[route(at)];
-      g.visible =
-        at > r.d && at - r.d < 98 && (!lane || !selected || lane === selected);
+      g.visible = at > r.d && at - r.d < 98;
       if (g.visible && !gate) {
-        g.position.x = path(at, lane || 1) + starX(r, r.pickups[i]);
+        g.position.x =
+          path(at, lane || 1) +
+          (lane && lane !== selected ? r.pickups[i].x : starX(r, r.pickups[i]));
         g.position.y = elevation(at) + 1.08 + 0.13 * Math.sin(t * 3 + i);
         g.rotation.y = 0.48 * Math.sin(t * 2 + i);
       }
