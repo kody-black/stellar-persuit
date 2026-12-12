@@ -40,6 +40,16 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   }
   await go(1200);
   await shot("gust");
+  await go(1590);
+  await page.keyboard.down("d");
+  assert.ok((await go(1626)).secret);
+  await page.keyboard.up("d");
+  await page.keyboard.down("a");
+  await go(1640);
+  await page.keyboard.up("a");
+  await go(1656);
+  await shot("moon");
+  assert.ok((await go(1740)).secret);
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
   await go(1800);

@@ -1,3 +1,4 @@
+import { entry, moon, offset } from "./moon.js";
 import { elevation, grade } from "./mountain.js";
 import { flags, flagX, starX } from "./slalom.js";
 import * as T from "three";
@@ -85,7 +86,25 @@ export function collectibles(scene, path, halo) {
     scene.add(g);
     return g;
   });
+  const lunar = new T.Mesh(new T.TorusGeometry(1.6, 0.105, 8, 56), gold);
+  lunar.position.set(
+    path(moon, 1) + offset(moon),
+    elevation(moon) + 1.55,
+    -moon,
+  );
+  scene.add(lunar);
+  for (let i = 0; i < 10; i++)
+    halo(
+      lunar,
+      1.6 * Math.cos((i * Math.PI) / 5),
+      1.6 * Math.sin((i * Math.PI) / 5),
+      0,
+      1.8,
+      1.8,
+      0xffa321,
+    );
   return (r, t) => {
+    lunar.visible = (r.secret || r.d < entry) && r.d < moon && moon - r.d < 100;
     portals.forEach((g, i) => {
       const at = flags[i];
       g.visible = at > r.d && at - r.d < 98;

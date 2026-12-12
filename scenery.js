@@ -3,7 +3,7 @@ import { slots } from "./journey.js";
 import { center, elevation } from "./mountain.js";
 
 // Sweep pairs of vertices along the grade, batching panels by colour.
-function ribbon(group, color, rows) {
+export function ribbon(group, color, rows) {
   const geo = new T.BufferGeometry(),
     indices = [];
   for (let i = 2; i < rows.length / 3; i += 2)

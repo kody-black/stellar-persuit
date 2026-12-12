@@ -1,3 +1,4 @@
+import { offset } from "./moon.js";
 import { climate } from "./weather.js";
 import { nextSeed, names, segment } from "./journey.js";
 import { guidance } from "./guidance.js";
@@ -110,7 +111,11 @@ function setMode(next) {
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
   $("#tag").textContent = end
-    ? "双子座流星雨 · 观星峰  1,800 m"
+    ? r.moon
+      ? "月径揽月 · 双子座流星雨"
+      : r.secret
+        ? "发现月径 · 双子座流星雨"
+        : "双子座流星雨 · 观星峰  1,800 m"
     : touch
       ? "轻触下方按钮继续"
       : "Esc 继续 · R 重新开始";
@@ -204,7 +209,8 @@ function render() {
   const home = mode === "home" && camera.aspect > 0.85,
     d = r.d + (shot?.coast ?? 0),
     side = r.choices[route(d)] || 1,
-    x = path(d, side) + r.x;
+    shift = (u) => (r.secret ? offset(u) : 0),
+    x = path(d, side) + r.x + shift(d);
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
   mist.density = density;
@@ -219,7 +225,9 @@ function render() {
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
   const ground = elevation(d),
     slope = grade(d),
-    heading = Math.atan((path(d + 1, side) - path(d - 1, side)) / 2);
+    heading = Math.atan(
+      (path(d + 1, side) + shift(d + 1) - path(d - 1, side) - shift(d - 1)) / 2,
+    );
   bike.position.set(x, ground + r.height, -d);
   bike.rotation.order = "YXZ";
   bike.rotation.x = Math.atan(slope * Math.cos(heading)) + r.vertical * 0.038;
@@ -258,7 +266,14 @@ function render() {
   camera.rotation.order = "YXZ";
   camera.rotation.y = home
     ? -0.18
-    : -Math.atan((center(d + 12) - center(d) + 5.6 * Math.tan(heading)) / 18) -
+    : -Math.atan(
+        (center(d + 12) +
+          shift(d + 12) -
+          center(d) -
+          shift(d) +
+          5.6 * Math.tan(heading)) /
+          18,
+      ) -
       lean * 0.038;
   if (shot) {
     camera.position.x += Math.tan(heading) * shot.push;

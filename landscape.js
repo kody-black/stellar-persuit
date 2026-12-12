@@ -1,4 +1,5 @@
-import { scenery } from "./scenery.js";
+import { entry, exit, offset } from "./moon.js";
+import { scenery, ribbon } from "./scenery.js";
 import { slots } from "./journey.js";
 import { roadEvents } from "./event-art.js";
 import { bends } from "./corners.js";
@@ -217,6 +218,20 @@ export function landscape(scene) {
     guide = basic({ color: 0x8cfaff });
   const stone = new T.DodecahedronGeometry(1, 0),
     rock = new T.MeshStandardMaterial({ color: 0x425069, flatShading: true });
+  const moonPath = new T.Group();
+  scene.add(moonPath);
+  for (const side of [0, 1, -1]) {
+    const rows = [];
+    for (let d = entry; d <= exit; d++) {
+      for (const edge of [-1, 1])
+        rows.push(
+          center(d) + offset(d) + side * 3.86 + edge * (side ? 0.07 : 4),
+          elevation(d) + (side ? 0.026 : 0.012),
+          -d,
+        );
+    }
+    ribbon(moonPath, side ? 0xffd570 : 0x333953, rows);
+  }
   const shore = [],
     drawScenery = scenery(scene, grove);
   for (let start = -40; start < 2000; start += 40) {
@@ -247,6 +262,7 @@ export function landscape(scene) {
       group.add(mesh);
       return mesh;
     }
+    const fork = start >= 1600 && start < 1760;
     const bridge = start >= 960 && start < 1120,
       cliff = start >= 1360 && start < 1560;
 
@@ -309,6 +325,7 @@ export function landscape(scene) {
         group.add(m);
         if (region >= 0 && s === 1) shore.push([region, m]);
       };
+      if (fork && s === 1) continue;
       if (!bridge && !cliff) {
         foliage(48, grove, false);
         foliage(55, grass, true);
@@ -544,6 +561,7 @@ export function landscape(scene) {
   });
   return (r, t) => {
     drawEvents(r);
+    moonPath.visible = r.d > entry - 145 && r.d < exit + 12;
     drawScenery(r, t);
     for (const [i, m] of shore) m.visible = r.course[i].kind !== 1;
     drawRewards(r, t);
