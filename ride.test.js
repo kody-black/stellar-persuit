@@ -26,3 +26,16 @@ for (let turn of [-1, 1])
     assert.equal(r.v, 0);
     assert.equal(split(500), 6);
   });
+test("branch obstacles affect only the selected road", () => {
+  const run = (side) => {
+    const r = reset();
+    for (let i = 0; i < 1000 && r.d < 493; i++) {
+      const turn = r.d > 370 && r.d < 395 ? side : r.d >= 395 ? -r.x : 0;
+      tick(r, { ...go, turn }, 0.05);
+    }
+    assert.ok(r.d >= 493);
+    return r.hit;
+  };
+  assert.equal(run(-1), 0);
+  assert.ok(run(1) > 0);
+});

@@ -273,3 +273,10 @@ aside {
     width: 32%;
   }
 }
+body:is([data-mode="ride"], [data-mode="pause"]) {
+  background-size: 100% 79%;
+  background-position: center top;
+}
+body:is([data-mode="ride"], [data-mode="pause"]) #sky {
+  height: 79%;
+}

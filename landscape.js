@@ -113,7 +113,10 @@ export function landscape(scene) {
         let x = rand() * w;
         g.beginPath();
         g.moveTo(x - 4, h);
-        g.lineTo(x + rand() * 35 - 18, rand() * h);
+        g.lineTo(
+          x + rand() * 35 - 18,
+          h - rand() * h * Math.sin((Math.PI * x) / w),
+        );
         g.lineTo(x + 6, h);
         g.fill();
       }
@@ -121,7 +124,44 @@ export function landscape(scene) {
     side: T.DoubleSide,
     alphaTest: 0.4,
   });
-  const chunks = [];
+  const chunks = [],
+    rotors = [];
+  const ground = texture(512, 512, (g, w, h) => {
+    g.fillStyle = "#203739";
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 32000; i++) {
+      g.fillStyle = i % 2 ? "#0c192955" : "#88977033";
+      g.fillRect(rand() * w, rand() * h, rand() * 10, rand() * 5);
+    }
+  });
+  ground.wrapS = ground.wrapT = T.RepeatWrapping;
+  ground.repeat.set(13, 1);
+  const earth = basic({ map: ground });
+  // Silhouettes along the open, wind-facing bank.
+  for (let d = 646; d < 990; d += 56) {
+    const mast = new T.Group(),
+      hub = new T.Group();
+    mast.position.set(center(d) + 19 + 7 * Math.sin(d), 0, -d);
+    mast.rotation.y = -0.4;
+    const paint = basic({ color: 0x627381 });
+    const pole = new T.Mesh(new T.CylinderGeometry(0.21, 0.51, 16, 8), paint);
+    pole.position.y = 8;
+    mast.add(pole);
+    hub.position.set(0, 16, 0.62);
+    mast.add(hub);
+    block(mast, 0x526577, 0, 16, 0, 0.7, 0.66, 1);
+    for (let i = 0; i < 3; i++) {
+      const blade = new T.Mesh(
+        new T.CylinderGeometry(0.035, 0.29, 7, 6),
+        paint,
+      );
+      blade.geometry.translate(0, 3.5, 0);
+      blade.rotation.z = (i * 2 * Math.PI) / 3;
+      hub.add(blade);
+    }
+    scene.add(mast);
+    rotors.push({ mast, hub, d });
+  }
   for (let start = -40; start < 2000; start += 40) {
     let group = new T.Group();
     scene.add(group);
@@ -145,16 +185,17 @@ export function landscape(scene) {
       geo.computeVertexNormals();
       group.add(new T.Mesh(geo, mat));
     }
-    strip(0, 160, -0.06, basic({ color: 0x172f32 }));
+    strip(0, 160, -0.06, earth);
     for (let s of [-1, 1]) {
-      strip(s, 8, s * 0.002, asphaltMat);
+      if (s === 1 || split(start) > 0 || split(start + 40) > 0)
+        strip(s, 8, s * 0.002, asphaltMat);
       const foliage = (count, mat, blade) => {
         let m = new T.InstancedMesh(new T.PlaneGeometry(), mat, count);
         for (let i = 0; i < count; i++) {
           const d = start + rand() * 40,
-            dist = blade ? 4.26 + rand() * 2 : 8 + rand() * 46;
+            dist = blade ? 4.9 + rand() * 3 : 8 + rand() * 46;
           let h = blade
-            ? 0.2 + rand() * 0.65
+            ? 0.18 + rand() * 0.4
             : (4 + rand() * 14) *
               (d < 150
                 ? 0.35
@@ -163,7 +204,7 @@ export function landscape(scene) {
                   : d > 610 && d < 970 && s > 0
                     ? 0.12
                     : 0.73);
-          let matrix = new T.Matrix4().makeScale(blade ? 2 : h * 0.46, h, 1);
+          let matrix = new T.Matrix4().makeScale(blade ? 1.1 : h * 0.46, h, 1);
           matrix.setPosition(path(d, s) + s * dist, h / 2 - 0.11, -d);
           m.setMatrixAt(i, matrix);
         }
@@ -235,6 +276,10 @@ export function landscape(scene) {
     return { at, x, group, odd, lane };
   });
   return (r, t) => {
+    for (const { mast, hub, d } of rotors) {
+      mast.visible = d > r.d - 10 && d < r.d + 155;
+      hub.rotation.z = t * 0.45 + d;
+    }
     for (const [g, d] of chunks) g.visible = d >= r.d - 50 && d < r.d + 160;
     for (const { at, x, group, odd, lane } of items) {
       group.visible = at > r.d - 2 && at < r.d + 140;
