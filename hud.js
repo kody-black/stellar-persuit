@@ -10,6 +10,7 @@ export function rideHud(r, touch, auto, ctx, reference) {
   const d = r.d;
   hud(r, touch, auto);
   const meter = $("#meteor");
+  meter.hidden = d >= 1710 && !r.meteor;
   meter.classList.toggle("active", !!r.meteor);
   meter.firstElementChild.textContent = r.meteor ? "流星 ×2" : "流星";
   meter.style.setProperty(

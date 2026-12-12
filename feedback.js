@@ -17,7 +17,8 @@ export function results(r, time) {
     r.stars +
     " 星尘  ·  " +
     r.best +
-    " 连击";
+    " 连击" +
+    (r.bursts ? " · " + r.bursts + " 次流星" : "");
 }
 export function hud(r, touch, auto) {
   $("score").textContent = "✦ " + r.score.toLocaleString();
@@ -29,26 +30,33 @@ export function hud(r, touch, auto) {
   $("scoreboard").classList.toggle("pulse", r.flash > 0.16);
   $("charge").firstElementChild.style.width =
     (r.boost ? r.boost / 3 : r.energy / 5) * 100 + "%";
-  $("boost").classList.toggle("charged", r.energy === 5 || !!r.boost);
+  $("boost").classList.toggle(
+    "charged",
+    r.energy === 5 || !!r.boost || !!r.meteor,
+  );
   if (touch) {
-    const label = r.boost
-      ? r.boost.toFixed(1) + " s"
-      : r.energy === 5
-        ? "冲刺"
-        : r.energy + " / 5";
+    const label = r.meteor
+      ? r.meteor.toFixed(1) + " s"
+      : r.boost
+        ? r.boost.toFixed(1) + " s"
+        : r.energy === 5
+          ? "冲刺"
+          : r.energy + " / 5";
     const text = $("boost").querySelector("span");
     if (text.textContent !== label) text.textContent = label;
     $("boost").style.setProperty("--fill", r.energy * 20 + "%");
   }
-  $("hint").textContent = r.boost
-    ? "疾风冲刺 " + r.boost.toFixed(1) + " s"
-    : r.energy === 5
-      ? auto
-        ? "自动冲刺就绪"
-        : touch
-          ? "轻触冲刺"
-          : "Shift 冲刺"
-      : "星尘 " + r.energy + " / 5";
+  $("hint").textContent = r.meteor
+    ? "流星 " + r.meteor.toFixed(1) + " s"
+    : r.boost
+      ? "疾风冲刺 " + r.boost.toFixed(1) + " s"
+      : r.energy === 5
+        ? auto
+          ? "自动冲刺就绪"
+          : touch
+            ? "轻触冲刺"
+            : "Shift 冲刺"
+        : "星尘 " + r.energy + " / 5";
 }
 export function chime(audio, pitch, delay = 0) {
   if (audio?.state !== "running") return;

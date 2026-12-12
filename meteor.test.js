@@ -69,3 +69,37 @@ test("music motif loops every eight bars and recedes before the summit", () => {
   r.d = 1710;
   assert.equal(intensity(r), 0);
 });
+import { rewards, obstacles } from "./course.js";
+import { flags } from "./slalom.js";
+test("last 90 metres are clear, with no late burst or score targets", () => {
+  const r = reset();
+  r.d = 1711;
+  r.meter = 100;
+  r.v = 25;
+  tick(r, { pedal: true, turn: 0 }, 1 / 60);
+  assert.equal(r.meteor, 0);
+  assert.ok(
+    [
+      ...rewards.map((p) => p.at),
+      ...obstacles.map((p) => p[0]),
+      ...flags,
+    ].every((d) => d < 1710),
+  );
+});
+test("jump, brace and pass activate meteor on every layout", () => {
+  for (const mirror of [-1, 1])
+    for (let seed = 0; seed < 6; seed++) {
+      const r = reset(mirror, seed);
+      function go(d, jump = false) {
+        while (r.d < d) {
+          tick(r, { pedal: true, turn: 0, jump }, 1 / 60);
+          jump = false;
+        }
+      }
+      go(141);
+      go(164.6, true);
+      go(310, true);
+      assert.ok(r.meteor > 0);
+      assert.equal(r.bursts, 1);
+    }
+});

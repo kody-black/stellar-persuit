@@ -231,7 +231,8 @@ aside {
   transform: translateX(-50%);
   top: 16%;
   background: #0009;
-  padding: 6px 13px; font-size:13px;
+  padding: 6px 13px;
+  font-size: 13px;
   border-radius: 30px;
   white-space: nowrap;
 }
@@ -852,19 +853,32 @@ body.rotated {
   }
 }
 #meteor {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  width:126px;
-  margin:3px 0;
-  font-size:11px;
-  color:#dfdcff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 126px;
+  margin: 3px 0;
+  font-size: 11px;
+  color: #dfdcff;
 }
 #meteor i {
-  flex:1;
-  height:4px;
-  border-radius:4px;
-  background:linear-gradient(90deg,#90dbff,#cba1ff var(--progress),#081325b0 var(--progress));
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #90dbff,
+    #cba1ff var(--progress),
+    #081325b0 var(--progress)
+  );
 }
-#meteor.active {color:#fff1ba;font-weight:bold}
-#meteor.active i {box-shadow:0 0 7px #94ddff;}
+#meteor.active {
+  color: #fff1ba;
+  font-weight: bold;
+}
+#meteor.active i {
+  box-shadow: 0 0 7px #94ddff;
+}
+#meteor[hidden] {
+  display: none;
+}
