@@ -8,7 +8,13 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body data-mode="home">
-    <div id="sky"></div>
+    <div id="sky" aria-hidden="true">
+      <img src="/dusk.png" alt="" fetchpriority="high" /><img
+        src="/night.png"
+        alt=""
+        fetchpriority="low"
+      />
+    </div>
     <canvas id="world"></canvas><canvas id="weather"></canvas>
     <div id="shade"></div>
     <svg style="display: none" xmlns="http://www.w3.org/2000/svg">

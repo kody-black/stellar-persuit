@@ -10,15 +10,15 @@ const page = read("index.html")
       "</script>",
   )
   .replace(/<link rel="stylesheet" [^>]*href="\/([^"]+)"[^>]*>/, (_, file) => {
-    const css = read(file).replace(
-      /url\(\/(\w+\.png)\)/g,
-      (_, image) =>
-        "url(data:image/png;base64," +
-        readFileSync("dist/" + image).toString("base64") +
-        ")",
-    );
-    return "<style>" + css + "</style>";
-  });
+    return "<style>" + read(file) + "</style>";
+  })
+  .replace(
+    /src="\/(\w+\.png)"/g,
+    (_, image) =>
+      'src="data:image/png;base64,' +
+      readFileSync("dist/" + image).toString("base64") +
+      '"',
+  );
 if (page.includes('src="/assets/') || !page.includes("data:image/png"))
   throw Error("Unexpected Vite output");
 writeFileSync(

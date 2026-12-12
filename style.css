@@ -3,7 +3,7 @@
 }
 body {
   margin: 0;
-  background: #102136 url(/dusk.png) center/100% 100% no-repeat;
+  background: #102136;
   color: #fffaf1;
   font:
     15px Arial,
@@ -26,7 +26,23 @@ canvas,
   pointer-events: none;
 }
 #sky {
-  background: url(/night.png) center/100% 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    #08192e,
+    #466684 33%,
+    #ffc489 49%,
+    #476282 56%,
+    #071323
+  );
+}
+#sky img {
+  position: absolute;
+  width: 100%;
+  height: 86%;
+  object-fit: cover;
+  object-position: 61% 59%;
+  mask-image: linear-gradient(black 78%, transparent);
+  transition: opacity 0.55s;
   opacity: 0;
 }
 #shade {
@@ -273,10 +289,19 @@ aside {
     width: 32%;
   }
 }
-body:is([data-mode="ride"], [data-mode="pause"]) {
-  background-size: 100% 79%;
-  background-position: center top;
+
+#sky img.ready {
+  opacity: var(--mix, 1);
 }
-body:is([data-mode="ride"], [data-mode="pause"]) #sky {
-  height: 79%;
+#world {
+  transition: opacity 1.8s;
+}
+[data-mode="end"] #world {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #world,
+  #sky img {
+    transition: none;
+  }
 }

@@ -1,3 +1,5 @@
+import { createSky } from "./sky.js";
+const drawSky = createSky();
 import * as T from "three";
 import { reset, tick, finish, forks, clamp, route } from "./ride.js";
 import { cyclist } from "./rider.js";
@@ -44,7 +46,6 @@ addEventListener("resize", resize);
 let r = reset(),
   time = 0,
   mode = "home",
-  endTime = 0,
   drag = null,
   turn = 0;
 const keys = new Set();
@@ -65,7 +66,6 @@ function setMode(next) {
 function play() {
   if (mode === "end") {
     r = reset();
-    endTime = 0;
   }
   setMode("ride");
 }
@@ -134,7 +134,7 @@ for (const type of ["pointerup", "pointercancel"])
 const down = (...codes) => codes.some((code) => keys.has(code));
 function simulate(dt) {
   if (mode !== "pause") time += dt;
-  if (mode === "end") endTime += dt;
+
   if (mode !== "ride") return;
   tick(
     r,
@@ -201,9 +201,8 @@ function render() {
     side = r.choices[route(d)] || 1,
     x = path(d, side) + r.x;
   const night = clamp((d - 760) / 610),
-    rain = clamp(1 - d / 470),
-    lift = clamp(endTime / 4);
-  $("#sky").style.opacity = night;
+    rain = clamp(1 - d / 470);
+  drawSky(night);
   document.body.style.backgroundColor = "#102136";
   mist.color
     .copy(haze)
@@ -217,17 +216,17 @@ function render() {
   shadow.position.set(x, 0.012, -d);
   pedal(d * 0.8);
   drawTerrain(r, time);
-  const angle = home ? 0.112 : -0.032;
+  const angle = 0.035;
   camera.position.set(
     x - (home ? 1.33 : 0) - 1.66 * (center(d + 2) - center(d)),
-    home ? 1.68 : 2.21 + lift * 1.5,
+    home ? 2.03 : 2.06,
     -d + (home ? 6.36 : 6.1),
   );
   camera.rotation.order = "YXZ";
   camera.rotation.y = home
     ? -0.076
     : -Math.atan((center(d + 16) - center(d)) / 22) - r.lean * 0.038;
-  camera.rotation.x = angle + 0.45 * lift;
+  camera.rotation.x = angle;
   renderer.render(scene, camera);
   weather(rain, night);
   if (mode === "ride") {
