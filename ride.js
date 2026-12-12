@@ -1,4 +1,4 @@
-import { lineLoss } from "./corners.js";
+import { carve, lineLoss } from "./corners.js";
 import { grade } from "./mountain.js";
 import { checkpoints, recordSplit } from "./pace.js";
 import { award } from "./badges.js";
@@ -110,6 +110,9 @@ export function reset(mirror = 1) {
     vertical: 0,
     land: 0,
     jumps: 0,
+    carves: 0,
+    carving: false,
+    carveFlash: 0,
     launch: 0,
     paired: false,
     doubleLand: false,
@@ -124,6 +127,7 @@ export function tick(r, input, dt) {
   if (r.elapsed || input.pedal || r.v) r.elapsed += dt;
   for (const key of [
     "magnet",
+    "carveFlash",
     "flagFlash",
     "hit",
     "flash",
@@ -223,6 +227,7 @@ export function tick(r, input, dt) {
       r.energy = Math.min(5, r.energy + 1);
     }
   }
+  carve(r, before, input.brake);
   award(r, dt);
   if (r.d === finish) {
     r.v = 0;

@@ -22,3 +22,31 @@ export function lineLoss(r) {
   const weight = Math.cos(((r.d - bend.at) * Math.PI) / 52) ** 2;
   return 5 * outside * weight * Math.min(1, Math.abs(curvature(r.d)) * 100);
 }
+
+// Hold a controlled inside line across a 16 m window, away from the rail.
+export function carve(r, before, braking) {
+  const bend = bendAt(r.d);
+  if (!bend) return;
+  const entry = bend.at - 8,
+    exit = bend.at + 8;
+  if (before < entry && r.d >= entry) r.carving = true;
+  if (!r.carving) return;
+  const offset = r.x * bend.side;
+  if (
+    offset < 1 ||
+    offset > 2.85 ||
+    r.height ||
+    r.vertical ||
+    r.hit ||
+    braking ||
+    r.v < 18
+  )
+    r.carving = false;
+  if (before < exit && r.d >= exit && r.carving) {
+    r.carving = false;
+    r.carves++;
+    r.score += 350;
+    r.boost = Math.max(1.6, r.boost);
+    r.carveFlash = 1;
+  }
+}

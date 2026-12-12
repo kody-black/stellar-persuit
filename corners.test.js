@@ -40,3 +40,20 @@ test("hands-off steering still finishes", () => {
   assert.equal(r.d, finish);
   assert.equal(r.x, 0);
 });
+test("clean carve pays once, rail, brake and missed entry do not", () => {
+  for (const [x, brake, expected] of [
+    [-2, false, 1],
+    [-3.5, false, 0],
+    [-2, true, 0],
+    [0, false, 0],
+  ]) {
+    const r = reset();
+    r.d = 320;
+    r.v = 25;
+    r.x = x;
+    while (r.d < 361)
+      tick(r, { ...go, brake: brake && r.d >= 336 && r.d < 338 }, 1 / 60);
+    assert.equal(r.carves, expected);
+    assert.equal(!!r.boost, !!expected);
+  }
+});
