@@ -230,8 +230,8 @@ aside {
   left: 50%;
   transform: translateX(-50%);
   top: 16%;
-  background: #071b30ba;
-  padding: 12px 24px;
+  background: #0009;
+  padding: 6px 13px; font-size:13px;
   border-radius: 30px;
   white-space: nowrap;
 }
@@ -832,11 +832,6 @@ body.rotated {
   color: #98ffed;
   font-weight: 600;
 }
-#pad #jump.ready {
-  background: #a0ffed;
-  color: #0d2238;
-  box-shadow: 0 0 20px #60ffea66;
-}
 @container (max-width: 540px) {
   #pad :is(#jump, #boost) {
     bottom: calc(var(--base) + var(--thumb) + 8px);
@@ -855,19 +850,4 @@ body.rotated {
   .touch[data-mode="ride"] #pad {
     height: 65%;
   }
-}
-aside[data-kind="danger"] {
-  color: #ffe0b1;
-  background: #451e19eb;
-  box-shadow: inset 0 0 0 1px #ff994b91;
-}
-aside[data-kind="land"] {
-  background: #a0ffed;
-  color: #0d2238;
-  font-weight: 700;
-}
-aside[data-kind="fork"] {
-  font-variant-numeric: tabular-nums;
-  border-left: 3px solid #ffbf54;
-  border-right: 3px solid #49eede;
 }

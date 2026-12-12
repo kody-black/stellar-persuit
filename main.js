@@ -217,7 +217,7 @@ function render() {
     .lerp(nightFog, night);
   skyLight.intensity = 1.8 - night * 0.83;
   sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
-  const slope = positionView({
+  positionView({
     r,
     shot,
     time,
@@ -236,7 +236,7 @@ function render() {
   weather(rain, night, shot, drift);
   if (mode === "ride") {
     music.ride(r, rain);
-    rideHud(r, touch, preferences.auto, ctx, reference, slope);
+    rideHud(r, touch, preferences.auto, ctx, reference);
   }
 }
 let last = performance.now();

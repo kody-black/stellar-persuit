@@ -78,7 +78,6 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     }
     camera.rotation.x = angle + (shot?.pitch ?? 0);
     camera.rotation.z = reduced.matches ? 0 : -bank * 0.14;
-    return slope;
   };
 }
 // Exponential response keeps the same time constant at all render rates.

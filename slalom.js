@@ -20,17 +20,6 @@ export function slalom(r, before) {
     r.score += 750;
   }
 }
-export function direction(r) {
-  if (r.magnet > 3) return "全中 +750 · 磁吸";
-  if (r.flagFlash && !r.flagHit) return "错过星门";
-  const i = r.flag;
-  if (flags[i] - r.d < 64) {
-    const dx = flagX(i, r.mirror) - r.x;
-    const label = "紫门 " + (i % 3 ? r.chain : 0) + "/3 · 全中磁吸";
-    return dx < -1.08 ? "← " + label : dx > 1.08 ? label + " →" : "✦ " + label;
-  }
-  return r.flagFlash ? "穿门 +120" : "";
-}
 export function starX(r, { x, at }) {
   if (!r.magnet) return x;
   const pull = Math.max(0, Math.min(1, 1 - (at - r.d) / 16, r.magnet * 8));

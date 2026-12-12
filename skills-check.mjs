@@ -56,7 +56,8 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.ok(air.height > 1);
   await shot("jump");
   await go(164.6);
-  assert.ok(await page.locator("#jump.ready").count());
+  assert.equal(await page.innerText("#jump"), "↑ 跳跃");
+  assert.equal(await page.innerText("aside"), "");
   await page.tap("#jump");
   const landed = await go(170);
   assert.equal(landed.precise, 1);
@@ -76,7 +77,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   console.log("draw calls", rock.calls);
   assert.ok(rock.calls < 330);
   await shot("rock");
-  assert.match(await page.innerText("aside"), /滚石/);
+  assert.equal(await page.innerText("aside"), "");
   assert.ok((await go(649)).hit);
   await go(773);
   await shot("barrier");

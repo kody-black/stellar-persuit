@@ -69,12 +69,11 @@ test("weather and acceleration are independent", () => {
   assert.ok(mix({ v: 25 }).road > 0);
 });
 import { guidance } from "./guidance.js";
-test("warnings respect lane, outrank rewards and yield to landing input", () => {
-  const r = { ...reset(), d: 540, choices: [-1], close: 0.1 };
-  assert.match(guidance(r, true, false), /移动路障/);
-  assert.match(guidance(r, true, true), /落地/);
-  r.choices = [1];
-  assert.doesNotMatch(guidance(r, true, false), /移动路障/);
+test("only short route cues on touch screens", () => {
+  const r = reset();
+  for (const d of [150, 164, 540, 626, 773, 1600, 1700])
+    assert.equal(guidance({ ...r, d }, true), "");
+  assert.match(guidance({ ...r, d: 360 }, true), /双跳/);
 });
 import { resolution } from "./resolution.js";
 test("quality resists spikes, steps down and recovers with headroom", () => {

@@ -1,16 +1,13 @@
 import { guidance } from "./guidance.js";
-import { landingWindow } from "./tricks.js";
+
 import { names, segment } from "./journey.js";
 import { clock, compare } from "./pace.js";
 import { hud, trails } from "./feedback.js";
 import { finish } from "./ride.js";
 const $ = (s) => document.querySelector(s);
-export function rideHud(r, touch, auto, ctx, reference, slope) {
+export function rideHud(r, touch, auto, ctx, reference) {
   const d = r.d;
   hud(r, touch, auto);
-  const ready = landingWindow(r);
-  $("#jump").textContent = ready ? "↓ 落地" : r.precision ? "已锁定" : "↑ 跳跃";
-  $("#jump").classList.toggle("ready", ready);
   $("#streak").textContent =
     !r.notice && r.chainTime && r.streak > 1
       ? r.move +
@@ -37,16 +34,6 @@ export function rideHud(r, touch, auto, ctx, reference, slope) {
   $("#distance").textContent =
     Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
   const prompt = $("aside"),
-    message = guidance(r, touch, ready, slope);
-  if (prompt.textContent !== message) {
-    prompt.textContent = message;
-    prompt.dataset.kind =
-      message.startsWith("⚠") || message.includes("滚石")
-        ? "danger"
-        : ready
-          ? "land"
-          : message.includes("✓")
-            ? "fork"
-            : "normal";
-  }
+    message = guidance(r, touch);
+  if (prompt.textContent !== message) prompt.textContent = message;
 }
