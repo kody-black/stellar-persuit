@@ -38,3 +38,13 @@ test("world coordinates and magnet respect the selected road", () => {
   assert.ok(pickupX(r, star) > 2);
   assert.ok(Math.abs(path(426, 1) - path(426, -1) - 2 * split(426)) < 1e-8);
 });
+import { chase } from "./view.js";
+test("sprint pullback converges independently of render frequency", () => {
+  for (const hz of [15, 60, 120]) {
+    let p = 0;
+    for (let i = 0; i < hz; i++) p = chase(p, { v: 36, boost: 1 }, 1 / hz);
+    assert.ok(Math.abs(p - 1 + Math.exp(-7)) < 1e-9);
+    const release = chase(p, { v: 0, boost: 0 }, 1 / hz);
+    assert.ok(release > 0 && release < p);
+  }
+});

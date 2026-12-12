@@ -12,6 +12,7 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     phase,
     tuck,
     follow,
+    pace,
   }) {
     const velocity = shot?.speed ?? r.v;
     const lean = r.lean * (shot ? Math.exp(-(time - arrival) * 4) : 1);
@@ -38,11 +39,14 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     pedal(phase, tuck, lean);
     const angle =
       0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
-    const speed = reduced.matches ? 0 : clamp((velocity - 25) / 11);
+    const speed = reduced.matches
+      ? 0
+      : pace * (shot ? Math.exp(-2 * (time - arrival)) : 1);
+    const pull = 0.52 * speed;
     const kick = reduced.matches
       ? 0
       : Math.sin((r.land * Math.PI) / 0.32) * 0.085;
-    const fov = (camera.aspect < 0.85 ? 66 : 52) + speed * 6;
+    const fov = (camera.aspect < 0.85 ? 66 : 52) + speed * 7;
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -51,12 +55,12 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
       x +
         (follow - r.x) * 0.65 -
         (home ? 1.33 : 0) -
-        (home ? 1.5 : 5.6) * Math.tan(heading),
-      elevation(d - 6) +
+        (home ? 1.5 : 5.6 + pull) * Math.tan(heading),
+      elevation(d - 6 - pull) +
         (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) +
         r.height * 0.36 -
         kick,
-      -d + (home ? 6.36 : 6.1),
+      -d + (home ? 6.36 : 6.1 + pull),
     );
     camera.rotation.order = "YXZ";
     camera.rotation.y = home
@@ -64,7 +68,7 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
       : -Math.atan(
           (path(d + 12, lookSide) -
             path(d, lookSide) +
-            5.6 * Math.tan(heading)) /
+            (5.6 + pull) * Math.tan(heading)) /
             18,
         ) -
         lean * 0.038;
@@ -77,4 +81,12 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     camera.rotation.z = reduced.matches ? 0 : -bank * 0.14;
     return slope;
   };
+}
+// Exponential response keeps the same time constant at all render rates.
+export function chase(previous, r, dt) {
+  const target = 0.75 * clamp((r.v - 19) / 17) + 0.25 * (r.boost ? 1 : 0);
+  return (
+    previous +
+    (target - previous) * -Math.expm1(-dt * (target > previous ? 7 : 3.5))
+  );
 }

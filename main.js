@@ -1,5 +1,5 @@
 import { rideHud } from "./hud.js";
-import { rideView } from "./view.js";
+import { rideView, chase } from "./view.js";
 import { advance } from "./timing.js";
 import { diagnostics } from "./diagnostics.js";
 const sample = diagnostics();
@@ -72,7 +72,8 @@ function resize() {
 resize();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const positionView = rideView({ bike, shadow, pedal, camera, reduced });
-let follow = 0,
+let pace = 0,
+  follow = 0,
   arrival = 0,
   finishSpeed = 0,
   phase = 0,
@@ -122,7 +123,7 @@ function setMode(next) {
 function freshRide(layout) {
   r = reset(layout, layout === r.mirror ? r.seed : nextSeed(r.seed));
   reference = bestRun(layout, r.seed);
-  follow = phase = tuck = arrival = 0;
+  pace = follow = phase = tuck = arrival = 0;
   $("#watch").textContent = "静静观星";
   setMode("ride");
 }
@@ -153,6 +154,7 @@ function simulate(dt) {
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
+  pace = chase(pace, r, dt);
   if (!r.vertical && !action.brake && (r.boost || action.pedal))
     phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
   tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
@@ -223,6 +225,7 @@ function render() {
     phase,
     tuck,
     follow,
+    pace,
   });
   if (!shot || shot.opacity > 0) drawTerrain(shot ? { ...r, d } : r, time);
   if (dirty || mode === "ride" || shot?.opacity > 0) {
