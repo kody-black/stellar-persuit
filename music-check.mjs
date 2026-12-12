@@ -44,7 +44,10 @@ try {
     );
   const silent = () =>
     page.waitForFunction(() => window.context?.state === "suspended");
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#sky img.ready").length === 2,
+  );
   await page.tap("#start");
   await audible();
   await page.tap("#pause");
