@@ -1,3 +1,4 @@
+import { axis } from "./display.js";
 import { clamp } from "./ride.js";
 export const touch =
   matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
@@ -54,7 +55,7 @@ export function controls(getRide, active, pause, play) {
       if (drag) return;
       drag = {
         id: e.pointerId,
-        origin: e.clientX,
+        origin: axis(e),
         x: getRide().x,
         delta: 0,
         touch: e.pointerType === "touch",
@@ -63,7 +64,7 @@ export function controls(getRide, active, pause, play) {
     e.target.setPointerCapture(e.pointerId);
   });
   addEventListener("pointermove", (e) => {
-    if (drag?.id === e.pointerId) drag.delta = e.clientX - drag.origin;
+    if (drag?.id === e.pointerId) drag.delta = axis(e) - drag.origin;
   });
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
     addEventListener(name, (e) => {
@@ -86,7 +87,7 @@ export function controls(getRide, active, pause, play) {
       if (drag)
         turn = drag.touch
           ? (drag.x +
-              drag.delta / Math.min(38, innerWidth / 11) -
+              drag.delta / Math.min(38, document.body.clientWidth / 11) -
               getRide().x) *
             1.7
           : drag.delta / 85;

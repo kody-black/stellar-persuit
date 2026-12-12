@@ -70,7 +70,14 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("#world")).opacity === "0",
   );
+  await page.waitForSelector("#watch");
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelector("#watch")).opacity === "1",
+  );
   await shot("end");
+  await page.click("#watch");
+  assert.ok(await page.locator("main").isHidden());
+  await page.click("#watch");
   await page.keyboard.up("w");
   await page.click("#start");
   const restarted = await advance(0);

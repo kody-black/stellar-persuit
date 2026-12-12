@@ -14,7 +14,7 @@ body {
   user-select: none;
   touch-action: none;
   --gold: #ffdb9e;
-  --edge: 4.5vw;
+  --edge: 4.5cqw;
 }
 canvas,
 #sky,
@@ -72,11 +72,11 @@ section {
   justify-content: space-between;
 }
 header {
-  top: 5vh;
+  top: 5cqh;
 }
 footer,
 section {
-  bottom: 5.5vh;
+  bottom: 5.5cqh;
 }
 .brand {
   font-size: 14px;
@@ -148,7 +148,7 @@ i:after {
 }
 h1 {
   font:
-    700 clamp(54px, 7.3vw, 140px)/1.25 "Songti SC",
+    700 clamp(54px, 7.3cqw, 140px)/1.25 "Songti SC",
     "Noto Serif CJK SC",
     serif;
   letter-spacing: 0.06em;
@@ -156,13 +156,13 @@ h1 {
   text-shadow: 0 5px 30px #09223d55;
 }
 p {
-  font-size: clamp(15px, 1.28vw, 23px);
+  font-size: clamp(15px, 1.28cqw, 23px);
   letter-spacing: 0.12em;
   margin: 0;
   text-shadow: 0 2px 6px #00132c;
 }
 #start {
-  margin-top: 5.5vh;
+  margin-top: 5.5cqh;
   gap: 14px;
   padding: 0 38px;
   height: 58px;
@@ -242,9 +242,9 @@ aside {
   bottom: 10%;
 }
 [data-mode="end"] h1 {
-  font-size: 4.3vw;
+  font-size: 4.3cqw;
 }
-@media (max-width: 760px), (max-height: 550px) {
+@container (max-width: 760px), (max-height: 550px) {
   .brand {
     font-size: 10px;
     gap: 5px;
@@ -268,7 +268,7 @@ aside {
     left: 5%;
   }
   h1 {
-    font-size: 9vw;
+    font-size: 9cqw;
   }
   p {
     font-size: 13px;
@@ -329,12 +329,12 @@ button {
 }
 .touch footer {
   justify-content: center;
-  bottom: max(4vh, env(safe-area-inset-bottom));
+  bottom: max(4cqh, env(safe-area-inset-bottom));
 }
 .touch header {
   top: max(12px, env(safe-area-inset-top));
-  left: max(4vw, env(safe-area-inset-left));
-  right: max(4vw, env(safe-area-inset-right));
+  left: max(4cqw, env(safe-area-inset-left));
+  right: max(4cqw, env(safe-area-inset-right));
 }
 .touch nav button {
   width: 44px;
@@ -352,14 +352,14 @@ button {
   gap: 10px;
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
-  left: max(5vw, env(safe-area-inset-left));
-  right: max(5vw, env(safe-area-inset-right));
+  left: max(5cqw, env(safe-area-inset-left));
+  right: max(5cqw, env(safe-area-inset-right));
   pointer-events: none;
 }
 #pad button {
   pointer-events: auto;
-  width: clamp(56px, 15vw, 70px);
-  height: clamp(56px, 15vw, 70px);
+  width: clamp(56px, 15cqw, 70px);
+  height: clamp(56px, 15cqw, 70px);
   border-radius: 50%;
   border: 1px solid #fff7;
   background: #0c223777;
@@ -379,10 +379,10 @@ button {
   top: max(17px, calc(env(safe-area-inset-top) + 5px));
   right: auto;
   flex-wrap: wrap;
-  width: min(48vw, 300px);
+  width: min(48cqw, 300px);
   font-size: 12px;
   gap: 6px;
-  left: max(4vw, env(safe-area-inset-left));
+  left: max(4cqw, env(safe-area-inset-left));
   text-shadow: 0 1px 3px black;
 }
 .touch progress {
@@ -394,13 +394,13 @@ button {
   top: max(74px, calc(env(safe-area-inset-top) + 60px));
   padding: 7px 13px;
 }
-@media (orientation: portrait) {
+@container (orientation: portrait) {
   main,
   [data-mode="end"] main {
     left: 5%;
     width: 90%;
     text-align: center;
-    top: max(16dvh, 90px);
+    top: max(16cqh, 90px);
     bottom: auto;
   }
   [data-mode="end"] main {
@@ -409,7 +409,7 @@ button {
   }
   h1,
   [data-mode="end"] h1 {
-    font-size: 14vw;
+    font-size: 14cqw;
   }
   .label {
     justify-content: center;
@@ -419,7 +419,7 @@ button {
     display: none;
   }
   #start {
-    margin: 3vh auto 0;
+    margin: 3cqh auto 0;
     height: 50px;
     padding: 0 30px;
   }
@@ -432,22 +432,22 @@ button {
   }
   p {
     letter-spacing: 0.05em;
-    font-size: clamp(12px, 3.4vw, 17px);
+    font-size: clamp(12px, 3.4cqw, 17px);
   }
   #shade {
     background: linear-gradient(#05142799, transparent 60%, #001126ba);
   }
 }
-@media (max-height: 550px) and (orientation: landscape) {
+@container (max-height: 550px) and (orientation: landscape) {
   main {
     top: 24%;
-    left: max(6vw, env(safe-area-inset-left));
+    left: max(6cqw, env(safe-area-inset-left));
   }
   h1 {
-    font-size: 13vh;
+    font-size: 13cqh;
   }
   #start {
-    margin-top: 3vh;
+    margin-top: 3cqh;
   }
   .touch aside {
     top: 19%;
@@ -455,7 +455,7 @@ button {
 }
 #stats:not(:empty) {
   white-space: pre-line;
-  font-size: clamp(14px, 1.25vw, 20px);
+  font-size: clamp(14px, 1.25cqw, 20px);
   line-height: 1.8;
   letter-spacing: 0.05em;
   margin-top: 16px;
@@ -516,7 +516,7 @@ button {
 .touch #scoreboard {
   top: max(60px, calc(env(safe-area-inset-top) + 50px));
   min-width: 105px;
-  left: max(4vw, env(safe-area-inset-left));
+  left: max(4cqw, env(safe-area-inset-left));
 }
 .touch #score {
   font-size: 16px;
@@ -528,7 +528,7 @@ button {
 .touch aside {
   top: max(124px, calc(env(safe-area-inset-top) + 112px));
 }
-@media (max-height: 550px) {
+@container (max-height: 550px) {
   .touch aside {
     top: 18%;
   }
@@ -537,14 +537,14 @@ button {
     font-size: 13px;
   }
 }
-@media (max-width: 355px) {
+@container (max-width: 355px) {
   #pad button {
     width: 50px;
     height: 50px;
   }
   .touch section {
     font-size: 10px;
-    width: 45vw;
+    width: 45cqw;
   }
 }
 
@@ -554,8 +554,106 @@ button {
 .touch #pad button {
   touch-action: none;
 }
-@media (max-height: 550px) and (orientation: landscape) {
+@container (max-height: 550px) and (orientation: landscape) {
   .touch #scoreboard {
     top: max(61px, calc(env(safe-area-inset-top) + 56px));
   }
+}
+body {
+  container-type: size;
+  width: 100vw;
+  position: fixed;
+  inset: 0;
+}
+body.rotated {
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: top left;
+  transform: translateX(100vw) rotate(90deg);
+}
+.rotated :is(header, #pad) {
+  padding-left: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-bottom);
+}
+#full[aria-pressed="true"] svg {
+  transform: scale(0.78);
+}
+#watch {
+  display: none;
+}
+[data-mode="end"] #watch {
+  display: flex;
+  position: absolute;
+  right: 5%;
+  bottom: max(5%, env(safe-area-inset-bottom));
+  background: #05152566;
+  border: 1px solid #ffffff55;
+  border-radius: 24px;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+  z-index: 3;
+}
+[data-mode="end"] :is(main, #watch) {
+  animation: arrive 1s 2.1s both;
+}
+[data-mode="end"] #shade {
+  background: linear-gradient(20deg, #040f22bf, transparent 52%);
+}
+[data-mode="end"].watching :is(main, header, #shade) {
+  visibility: hidden;
+}
+[data-mode="end"].watching #watch {
+  background: transparent;
+  border: none;
+  color: #fff9;
+  animation: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+  }
+}
+@container (orientation:landscape) and (max-height:550px) {
+  [data-mode="end"] main {
+    bottom: 6%;
+    left: max(6%, env(safe-area-inset-left));
+    top: auto;
+  }
+  [data-mode="end"] h1 {
+    font-size: 10cqh;
+    margin: 0.1em 0;
+  }
+  [data-mode="end"] .label {
+    font-size: 10px;
+  }
+  [data-mode="end"] #start {
+    margin-top: 10px;
+  }
+  [data-mode="end"] #tag {
+    font-size: 12px;
+  }
+}
+@container (orientation:portrait) {
+  [data-mode="end"] main {
+    bottom: 15%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-mode="end"] :is(main, #watch) {
+    animation: none;
+  }
+}
+[data-mode="end"].watching main {
+  visibility: hidden !important;
+}
+[data-mode="end"].watching #watch {
+  animation: arrive 1s 2.1s both;
 }

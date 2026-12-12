@@ -1,3 +1,5 @@
+import { display } from "./display.js";
+import { shower } from "./finale.js";
 import { hud, trails, chime, results } from "./feedback.js";
 import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
@@ -43,15 +45,19 @@ function resize() {
   renderer.setPixelRatio(
     quality * Math.min(devicePixelRatio, touch ? 1.2 : 1.5),
   );
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
+  renderer.setSize(
+    document.body.clientWidth,
+    document.body.clientHeight,
+    false,
+  );
+  camera.aspect = document.body.clientWidth / document.body.clientHeight;
   camera.fov = camera.aspect < 0.85 ? 66 : 52;
   camera.updateProjectionMatrix();
-  ctx.canvas.width = innerWidth;
-  ctx.canvas.height = innerHeight;
+  ctx.canvas.width = document.body.clientWidth;
+  ctx.canvas.height = document.body.clientHeight;
 }
 resize();
-addEventListener("resize", resize);
+let arrival = 0;
 let r = reset(),
   time = 0,
   mode = "home";
@@ -67,8 +73,12 @@ function setMode(next) {
   mode = document.body.dataset.mode = next;
   dirty = true;
   input.clear();
-  if (mode === "end") results(r);
-  else $("#stats").textContent = "";
+  document.body.classList.remove("watching");
+  if (mode === "end") {
+    arrival = time;
+    results(r);
+    chime(audio, 659);
+  } else $("#stats").textContent = "";
   if (mode === "ride") return;
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
@@ -88,10 +98,15 @@ function play() {
 }
 $("#start").onclick = play;
 $("#pause").onclick = () => setMode("pause");
-$("#full").onclick = () =>
-  document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.documentElement.requestFullscreen();
+display(touch, input.clear, resize);
+$("#watch").onclick = () => {
+  const watching = document.body.classList.toggle("watching");
+  $("#watch").textContent = watching ? "显示成绩" : "静静观星";
+};
+$("#start").addEventListener(
+  "click",
+  () => ($("#watch").textContent = "静静观星"),
+);
 let audio;
 $("#sound").onclick = async () => {
   if (!audio) {
@@ -118,7 +133,7 @@ $("#sound").onclick = async () => {
   else await audio.resume();
   $("#sound").setAttribute("aria-pressed", audio.state === "running");
 };
-if (!document.fullscreenEnabled) $("#full").hidden = true;
+
 function simulate(dt) {
   if (mode !== "pause") time += dt;
 
@@ -132,8 +147,8 @@ function simulate(dt) {
   if (r.d === finish) setMode("end");
 }
 function weather(rain, night) {
-  const w = innerWidth,
-    h = innerHeight;
+  const w = document.body.clientWidth,
+    h = document.body.clientHeight;
   ctx.clearRect(0, 0, w, h);
   if (rain) {
     ctx.strokeStyle = "rgba(197,233,255," + 0.23 * rain + ")";
@@ -147,32 +162,7 @@ function weather(rain, night) {
     }
     ctx.stroke();
   }
-  if (night > 0.7) {
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < (mode === "end" ? 20 : 3); i++) {
-      const a = (time * 0.35 + i * 0.618) % 1;
-      if (a > 0.32) continue;
-      const x = w * (0.55 + Math.sin(i * 1.81) * (0.14 + a * 1.27)),
-        y = h * (0.04 + ((i * 0.357) % 1) * 0.19 + a * 0.88);
-      const tailX = (x - w * 0.55) * 0.34,
-        tailY = (y - h * 0.035) * 0.37;
-      const color = ctx.createLinearGradient(x, y, x - tailX, y - tailY);
-      color.addColorStop(0, "#fff");
-      color.addColorStop(0.22, "#92daff");
-      color.addColorStop(1, "transparent");
-      ctx.globalAlpha = Math.sin((Math.PI * a) / 0.32);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.7;
-      ctx.shadowBlur = 7;
-      ctx.shadowColor = "#76e8ff";
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - tailX, y - tailY);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
+  if (night > 0.7) shower(ctx, time, mode === "end" ? time - arrival : -1);
 }
 const haze = new T.Color(0x829cb2),
   dusk = new T.Color(0xf5ac79),
