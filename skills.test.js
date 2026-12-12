@@ -88,3 +88,43 @@ for (const mirror of [-1, 1])
     assert.equal(wind.boost, 2);
     assert.equal(reset().wind, 0);
   });
+import { trick } from "./tricks.js";
+test("chain cap, timeout and clean restart", () => {
+  const r = reset();
+  for (let i = 0; i < 9; i++) trick(r, i % 2 ? "压弯" : "擦身");
+  assert.equal(r.topStreak, 5);
+  run(r, 245, { pedal: false, turn: 0 });
+  trick(r, "越障");
+  assert.equal(r.streak, 1);
+  assert.equal(reset().topStreak, 0);
+});
+test("no last-second jump disrupts arrival", () => {
+  const r = { ...reset(), d: 1770, v: 36 };
+  run(r, 1, { ...go, jump: true });
+  assert.equal(r.height, 0);
+});
+test("both layouts finish at all steering levels and simulation rates", () => {
+  for (const mirror of [-1, 1])
+    for (const level of [1, 2, 3, 4, 5])
+      for (const hz of [30, 60, 120]) {
+        const r = reset(mirror);
+        for (let i = 0; i < 120 * hz && r.d < 1800; i++) {
+          tick(
+            r,
+            {
+              ...go,
+              auto: true,
+              level,
+              turn: Math.sin(r.elapsed * 2.3) * 0.7,
+              jump: i % (2 * hz) === 0,
+            },
+            1 / hz,
+          );
+          assert.ok(
+            Math.abs(r.x) <= 3.5 && r.v <= 36 && r.height >= 0 && r.streak <= 5,
+          );
+        }
+        assert.equal(r.d, 1800);
+        assert.equal(r.height, 0);
+      }
+});

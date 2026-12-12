@@ -452,6 +452,20 @@ export function landscape(scene) {
       halo(pad, side * 1.21, 0.1, -2.9, 1.3, 1.3);
     }
   }
+  // All unlit roadside boxes share a geometry. Batch per chunk to retain culling.
+  const neutral = basic({ color: 0xffffff });
+  for (const [group] of chunks) {
+    const blocks = group.children.filter((m) => m.geometry === box);
+    const batch = new T.InstancedMesh(box, neutral, blocks.length);
+    blocks.forEach((m, i) => {
+      m.updateMatrix();
+      batch.setMatrixAt(i, m.matrix);
+      batch.setColorAt(i, m.material.color);
+      group.remove(m);
+      m.material.dispose();
+    });
+    group.add(batch);
+  }
   const drawEvents = roadEvents(scene, halo);
   const drawRewards = collectibles(scene, path, halo);
   const items = obstacles.map(([at, x, odd, lane]) => {

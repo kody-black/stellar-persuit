@@ -1,13 +1,13 @@
-import { forecast } from "./events.js";
+import { guidance } from "./guidance.js";
 import { landingWindow } from "./tricks.js";
-import { curvature, bendAt } from "./corners.js";
+import { curvature } from "./corners.js";
 import { arrivalShot } from "./arrival.js";
 import { elevation, grade, center } from "./mountain.js";
 import { bestRun, clock, compare, finishTime } from "./pace.js";
 import { objectives } from "./badges.js";
-import { direction } from "./slalom.js";
+
 import { soundtrack } from "./music.js";
-import { jumps } from "./jumps.js";
+
 import { display } from "./display.js";
 import { shower } from "./finale.js";
 import { hud, trails, chime, results, flourish } from "./feedback.js";
@@ -15,7 +15,7 @@ import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
 import * as T from "three";
-import { reset, tick, finish, forks, clamp, route } from "./ride.js";
+import { reset, tick, finish, clamp, route } from "./ride.js";
 import { cyclist } from "./rider.js";
 import { landscape, path, halo } from "./landscape.js";
 const $ = (s) => document.querySelector(s);
@@ -271,7 +271,7 @@ function render() {
   weather(rain, night, shot);
   if (mode === "ride") {
     hud(r, touch, preferences.auto);
-    const ready = landingWindow(r) && (!r.manual || r.vault);
+    const ready = landingWindow(r);
     $("#jump").textContent = ready
       ? "↓ 落地"
       : r.precision
@@ -302,65 +302,7 @@ function render() {
     $("progress").value = d;
     $("#distance").textContent =
       Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
-    const bend = bendAt(d);
-    const fork = forks.find((f) => f > d && f - d < 95);
-    const ramp = jumps.find(
-      (p) =>
-        p.at > d &&
-        p.at - d < 56 &&
-        (!p.lane || r.choices[route(p.at)] === p.lane),
-    );
-    $("aside").textContent = r.hit
-      ? "碰撞减速"
-      : r.land && r.perfect
-        ? "精准落地 +250 · 提速"
-        : ready
-          ? touch
-            ? "点按落地"
-            : "按 J 落地"
-          : r.clearFlash
-            ? "飞跃障碍 +220"
-            : r.close
-              ? "擦身而过  +180"
-              : r.vertical || r.height
-                ? "腾空"
-                : r.land
-                  ? r.freeLand
-                    ? "平稳落地"
-                    : r.doubleLand
-                      ? "双跳落地 +800 · 加速"
-                      : "落地  +300"
-                  : r.carveFlash
-                    ? "完美压弯 +350 · 提速"
-                    : r.carving
-                      ? "保持内线"
-                      : bend && d < bend.at + 10 && r.v > 12
-                        ? bend.side < 0
-                          ? "← 左弯 · 靠左保速"
-                          : "右弯 · 靠右保速 →"
-                        : forecast(r) ||
-                          direction(r) ||
-                          (ramp
-                            ? Math.abs(ramp.x - r.x) < 1.24
-                              ? "金色跳台"
-                              : ramp.x < r.x
-                                ? "← 跳台"
-                                : "跳台 →"
-                            : fork
-                              ? r.x < 0
-                                ? "← 山道双跳 · 风门 →"
-                                : "← 双跳 · 谷道风门 →"
-                              : route(d) >= 0
-                                ? side < 0
-                                  ? "左线 · 连续跳台"
-                                  : "右线 · 交替风门"
-                                : r.v === 0
-                                  ? touch
-                                    ? "松开刹车继续"
-                                    : "按住 W 或鼠标前进"
-                                  : slope < -0.11
-                                    ? "下坡 · 顺势加速"
-                                    : "");
+    $("aside").textContent = guidance(r, touch, ready, slope);
   }
 }
 let last = performance.now();

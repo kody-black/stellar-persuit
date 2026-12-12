@@ -21,7 +21,7 @@ try {
       body:
         (await response.text()).replace("requestAnimationFrame(frame);", "") +
         `
-window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);render();return {...r,mode}}`,
+window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);render();return {...r,mode,calls:renderer.info.render.calls,geometries:renderer.info.memory.geometries}}`,
     });
   });
   await page.addInitScript(() => {
@@ -73,12 +73,19 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.ok((await go(24)).height > 0);
   assert.equal(await page.evaluate(() => window.notes.length), count);
   const rock = await go(626);
+  console.log("draw calls", rock.calls);
+  assert.ok(rock.calls < 330);
   await shot("rock");
   assert.match(await page.innerText("aside"), /滚石/);
   assert.ok((await go(649)).hit);
   await go(987);
   await shot("gust");
   assert.match(await page.innerText("aside"), /风带/);
+  const previous = await go(1060);
+  await page.keyboard.press("r");
+  const repeated = await go(1060);
+  assert.equal(previous.geometries, repeated.geometries);
+  console.log("replayed geometries", repeated.geometries);
   assert.deepEqual(errors, []);
   console.log("skills passed");
 } finally {

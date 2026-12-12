@@ -12,7 +12,13 @@ export function breakChain(r) {
   r.precision = false;
 }
 export function landingWindow(r) {
-  return r.vertical < 0 && r.height <= 0.92 && !r.hit && !r.attempted;
+  return (
+    (!r.manual || r.vault) &&
+    r.vertical < 0 &&
+    r.height <= 1.18 &&
+    !r.hit &&
+    !r.attempted
+  );
 }
 export function brace(r) {
   if (!r.height || r.attempted) return;

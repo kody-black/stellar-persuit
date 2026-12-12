@@ -18,7 +18,8 @@ export function catchWind(r, before, brake) {
   }
 }
 export function forecast(r) {
-  if (r.d > rockAt - 64 && r.d < rockAt) return "滚石 · 绕行或跳跃";
+  if (r.d > rockAt - 64 && r.d < rockAt)
+    return r.mirror === 1 ? "滚石 · 跳跃或靠右 →" : "← 滚石 · 靠左或跳跃";
   if (r.d > 978 && r.d < 1052) return "跟随青色风带 " + r.wind + "/3";
   if (r.d >= 1052 && r.d < 1072 && r.wind === 3) return "顺风疾驰 +270";
   return "";
