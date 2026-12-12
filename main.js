@@ -1,3 +1,4 @@
+import { climate } from "./weather.js";
 import { nextSeed, names, segment } from "./journey.js";
 import { guidance } from "./guidance.js";
 import { landingWindow } from "./tricks.js";
@@ -166,7 +167,7 @@ function simulate(dt) {
     setMode("end");
   }
 }
-function weather(rain, night, shot) {
+function weather(rain, night, shot, drift) {
   const w = document.body.clientWidth,
     h = document.body.clientHeight;
   ctx.clearRect(0, 0, w, h);
@@ -176,9 +177,9 @@ function weather(rain, night, shot) {
     ctx.beginPath();
     for (let i = 0; i < 390; i++) {
       const y = (i * 313 + time * (550 + i)) % h,
-        x = (i * 927.78 - y * 0.16 + w) % w;
+        x = (i * 927.78 - y * drift + w) % w;
       ctx.moveTo(x, y);
-      ctx.lineTo(x - 2, y + 12);
+      ctx.lineTo(x - 12 * drift, y + 12);
     }
     ctx.stroke();
   }
@@ -205,7 +206,8 @@ function render() {
     side = r.choices[route(d)] || 1,
     x = path(d, side) + r.x;
   const night = clamp((d - 760) / 610),
-    rain = clamp(1 - d / 470);
+    { rain, density, drift } = climate(r.course, d);
+  mist.density = density;
   drawSky(night);
   document.body.style.backgroundColor = "#102136";
   mist.color
@@ -269,7 +271,7 @@ function render() {
     renderer.render(scene, camera);
     dirty = false;
   }
-  weather(rain, night, shot);
+  weather(rain, night, shot, drift);
   if (mode === "ride") {
     hud(r, touch, preferences.auto);
     const ready = landingWindow(r);

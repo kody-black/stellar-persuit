@@ -38,6 +38,8 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     await shot(kind);
     console.log(kind, start, await page.innerText("#area"));
   }
+  await go(1200);
+  await shot("gust");
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
   await go(1800);
