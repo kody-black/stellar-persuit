@@ -1,6 +1,6 @@
 import { discover, onMain } from "./moon.js";
 import { journey, line } from "./journey.js";
-import { rockAt, rockX, catchWind } from "./events.js";
+import { rockAt, rockX, comet, catchComet, catchWind } from "./events.js";
 import { brace, trick, breakChain } from "./tricks.js";
 import { carve, lineLoss } from "./corners.js";
 import { grade } from "./mountain.js";
@@ -90,6 +90,8 @@ export function reset(mirror = 1, seed = 0) {
     seed,
     course,
     secret: false,
+    comet: comet(seed, mirror),
+    caught: false,
     moon: false,
     pickups: rewards.map((item) => line(course, item)),
     badges: [],
@@ -254,6 +256,7 @@ export function tick(r, input, dt) {
       r.flash = 0.32;
     }
   }
+  catchComet(r, before);
   catchWind(r, before, input.brake);
   for (const item of hazards) {
     const [at, , odd, lane] = item;

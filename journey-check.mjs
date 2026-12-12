@@ -34,6 +34,10 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     page.screenshot({ path: "/tmp/journey-" + name + ".jpg" });
   const first = await go(0);
   for (const { kind, start } of first.course) {
+    if (start === 680) {
+      await go(294);
+      await shot("comet");
+    }
     await go(start + 14);
     await shot(kind);
     console.log(kind, start, await page.innerText("#area"));

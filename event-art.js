@@ -55,7 +55,33 @@ export function roadEvents(scene, halo) {
     scene.add(g);
     return g;
   });
+  const star = new T.Group();
+  scene.add(star);
+  const core = new T.MeshBasicMaterial({ color: 0xfffada });
+  star.add(new T.Mesh(new T.SphereGeometry(0.34, 20, 12), core));
+  const dust = new T.SphereGeometry(1, 8, 6);
+  for (let i = 1; i <= 16; i++) {
+    const m = new T.Mesh(dust, core);
+    m.scale.setScalar(0.15 * (1 - i / 17));
+    m.position.set(Math.sin(i * 2) * 0.14, i * 0.14, -i * 0.25);
+    star.add(m);
+  }
+  halo(star, 0, 0, 0, 3, 3, 0x65ffff);
+  star.add(
+    new T.Mesh(
+      new T.TorusGeometry(0.72, 0.035, 6, 32),
+      new T.MeshBasicMaterial({ color: 0x79ffff }),
+    ),
+  );
   return (r) => {
+    const comet = r.comet;
+    star.visible = r.d > comet.at - 70 && r.d < comet.at;
+    star.position.set(
+      center(comet.at) + comet.x,
+      elevation(comet.at) + 1.3,
+      -comet.at,
+    );
+    star.rotation.z = reduced.matches ? 0 : 0.14 * Math.sin(r.elapsed * 3);
     rock.visible = r.d > rockAt - 84 && r.d < rockAt + 5;
     if (rock.visible) {
       const offset = rockX(r.d, r.mirror);

@@ -33,6 +33,7 @@ export function guidance(r, touch, ready, slope) {
   if (r.carving) return "保持内线";
   if (d > 125 && d < 155 && Math.abs(r.x) < 1.55)
     return touch ? "跳跃越障或绕行" : "按 J 跳跃或绕行";
+  if (d > 278 && d < 340 && forecast(r)) return forecast(r);
   const bend = bendAt(d);
   if (bend && d < bend.at + 10 && r.v > 12)
     return bend.side < 0 ? "← 左弯 · 靠左保速" : "右弯 · 靠右保速 →";

@@ -49,3 +49,19 @@ test("moon trail isolates main gates and rejoins", () => {
   assert.equal(offset(entry) + offset(exit), 0);
   assert.equal(reset().secret, false);
 });
+import { catchComet } from "./events.js";
+test("comets repeat with course and grant optional reward once", () => {
+  for (let seed = 0; seed < 6; seed++) {
+    const r = reset(1, seed),
+      { at, x, magnetic } = r.comet;
+    assert.deepEqual(reset(1, seed).comet, r.comet);
+    r.d = at;
+    catchComet(r, at - 1);
+    assert.equal(r.caught, false);
+    r.x = x;
+    catchComet(r, at - 1);
+    catchComet(r, at);
+    assert.equal(r.score, 500);
+    assert.ok(magnetic ? r.magnet === 3 : r.energy >= 3);
+  }
+});
