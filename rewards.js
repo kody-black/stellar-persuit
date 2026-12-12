@@ -24,6 +24,15 @@ export function reward(r, type) {
   }
   if (type === "comet" && !r.comet.magnetic) energy = 3;
   r.energy = Math.min(5, r.energy + energy);
-  r.score += points;
+  r.score += points * (r.meteor && type !== "badge" ? 2 : 1);
+  if (r.meteor) return;
   r.meter = Math.min(100, r.meter + charge);
+}
+// Resolve after all crossings in a step, so the activating move is paid once.
+export const duration = 6;
+export function ignite(r, brake) {
+  if (r.hit || brake || r.meteor || r.meter < 100 || r.d >= 1710) return;
+  r.meter = 0;
+  r.meteor = duration;
+  r.bursts++;
 }

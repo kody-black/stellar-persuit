@@ -22,7 +22,8 @@ export function slalom(r, before) {
   }
 }
 export function starX(r, { x, at }) {
-  if (!r.magnet) return x;
-  const pull = Math.max(0, Math.min(1, 1 - (at - r.d) / 16, r.magnet * 8));
+  const attraction = Math.max(r.magnet, r.meteor || 0);
+  if (!attraction) return x;
+  const pull = Math.max(0, Math.min(1, 1 - (at - r.d) / 16, attraction * 8));
   return x + (r.x - x) * pull * pull;
 }

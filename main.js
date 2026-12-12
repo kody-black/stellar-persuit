@@ -156,9 +156,9 @@ function simulate(dt) {
   tick(r, Object.assign(action, preferences), dt);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   pace = chase(pace, r, dt);
-  if (!r.vertical && !action.brake && (r.boost || action.pedal))
-    phase += dt * Math.min(r.boost ? 13 : 10.4, r.v * 0.68);
-  tuck += ((r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
+  if (!r.vertical && !action.brake && (r.meteor || r.boost || action.pedal))
+    phase += dt * Math.min(r.meteor || r.boost ? 13 : 10.4, r.v * 0.68);
+  tuck += ((r.meteor || r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
   if (r.hit > hit) chime(music.audio, 85);
   else if (r.spark > spark) flourish(music.audio, r.streak);
   else if (r.courses > courses) chime(music.audio, 1568);

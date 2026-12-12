@@ -1,4 +1,4 @@
-import { reward } from "./rewards.js";
+import { reward, ignite } from "./rewards.js";
 import {
   forks,
   hazards,
@@ -52,6 +52,8 @@ export function reset(mirror = 1, seed = 0) {
     best: 0,
     score: 0,
     meter: 0,
+    meteor: 0,
+    bursts: 0,
     energy: 0,
     boost: 0,
     flash: 0,
@@ -92,6 +94,7 @@ export function tick(r, input, dt) {
   if (r.elapsed || input.pedal || r.v) r.elapsed += dt;
   for (const key of [
     "magnet",
+    "meteor",
     "carveFlash",
     "clearFlash",
     "chainTime",
@@ -108,21 +111,22 @@ export function tick(r, input, dt) {
   if (input.boost) r.buffer = 0.36;
   if (input.brake) r.buffer = 0;
   const auto = input.auto && input.pedal && !input.brake && !r.hit;
-  if ((r.buffer || auto) && r.energy >= 5 && !r.boost) {
+  if ((r.buffer || auto) && r.energy >= 5 && !r.boost && !r.meteor) {
     r.buffer = 0;
     r.energy = 0;
     r.boost = 3;
   }
   if (input.brake) r.boost = 0;
   const descent = Math.max(0, -grade(r.d));
-  const target = (r.boost ? sprint : cruise + descent * 40) - lineLoss(r);
+  const rushing = r.boost || r.meteor;
+  const target = (rushing ? sprint : cruise + descent * 40) - lineLoss(r);
   if (input.brake) r.v = Math.max(0, r.v - 28 * dt);
-  else if (input.pedal || r.boost) {
+  else if (input.pedal || rushing) {
     // Ease towards the line speed; never snap to it on a sudden steer.
     r.v =
       r.v > target
         ? Math.max(target, r.v - 10 * dt)
-        : Math.min(target, r.v + (r.boost ? 22 : 12) * dt);
+        : Math.min(target, r.v + (rushing ? 22 : 12) * dt);
   } else r.v = Math.max(0, r.v + (-4 + descent * 14) * dt);
   const response = !input.turn ? 27 : input.turn * r.lean < 0 ? 21 : 13;
   r.lean += (input.turn - r.lean) * (1 - Math.exp(-response * dt));
@@ -209,6 +213,8 @@ export function tick(r, input, dt) {
     } else if (gap < 0) {
       r.v *= 0.36;
       breakChain(r);
+      r.meteor = 0;
+      r.meter = Math.max(0, r.meter - 15);
       r.hit = 0.85;
       r.paired = false;
       r.combo = 0;
@@ -223,7 +229,9 @@ export function tick(r, input, dt) {
   }
   carve(r, before, input.brake);
   award(r, dt);
+  ignite(r, input.brake);
   if (r.d === finish) {
+    r.meteor = 0;
     r.v = 0;
     r.boost = 0;
   }

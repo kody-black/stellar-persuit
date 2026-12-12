@@ -82,7 +82,8 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
 }
 // Exponential response keeps the same time constant at all render rates.
 export function chase(previous, r, dt) {
-  const target = 0.75 * clamp((r.v - 19) / 17) + 0.25 * (r.boost ? 1 : 0);
+  const target =
+    0.75 * clamp((r.v - 19) / 17) + 0.25 * (r.meteor || r.boost ? 1 : 0);
   return (
     previous +
     (target - previous) * -Math.expm1(-dt * (target > previous ? 7 : 3.5))
