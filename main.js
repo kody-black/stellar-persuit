@@ -1,3 +1,4 @@
+import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
 import * as T from "three";
@@ -34,9 +35,10 @@ shadow.scale.set(0.31, 1.25, 1);
 scene.add(shadow);
 const ctx = $("#weather").getContext("2d");
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.2 : 1.5));
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 0.85 ? 66 : 52;
   camera.updateProjectionMatrix();
   ctx.canvas.width = innerWidth;
   ctx.canvas.height = innerHeight;
@@ -45,22 +47,27 @@ resize();
 addEventListener("resize", resize);
 let r = reset(),
   time = 0,
-  mode = "home",
-  drag = null,
-  turn = 0;
-const keys = new Set();
+  mode = "home";
+const input = controls(
+  () => r,
+  () => mode === "ride",
+  () => {
+    if (mode === "ride") setMode("pause");
+  },
+  play,
+);
 function setMode(next) {
   mode = document.body.dataset.mode = next;
-  keys.clear();
-  drag = null;
-  turn = 0;
+  input.clear();
   if (mode === "ride") return;
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
   $("#tag").textContent = end
     ? "双子座流星雨 · 观星峰  1,800 m"
-    : "按 Esc 或点击下方按钮继续";
+    : touch
+      ? "轻触下方按钮继续"
+      : "按 Esc 或点击下方按钮继续";
   $("#start span").textContent = end ? "再次骑行" : "继续骑行";
 }
 function play() {
@@ -101,52 +108,12 @@ $("#sound").onclick = async () => {
   else await audio.resume();
   $("#sound").setAttribute("aria-pressed", audio.state === "running");
 };
-addEventListener("keydown", (e) => {
-  if (e.repeat) return;
-  if (e.code === "Escape") {
-    if (mode === "ride") setMode("pause");
-    else if (mode === "pause") play();
-    return;
-  }
-  if (e.code === "KeyW" || e.code === "ArrowUp") {
-    if (mode === "home") play();
-  }
-  if (mode === "ride") {
-    keys.add(e.code);
-    if (e.code === "Space") e.preventDefault();
-  }
-});
-addEventListener("keyup", (e) => keys.delete(e.code));
-addEventListener("blur", () => {
-  if (mode === "ride") setMode("pause");
-});
-addEventListener("pointerdown", (e) => {
-  if (mode === "ride" && !e.target.closest("button")) drag = e.clientX;
-});
-addEventListener("pointermove", (e) => {
-  if (drag !== null) turn = clamp((e.clientX - drag) / 85, -1, 1);
-});
-for (const type of ["pointerup", "pointercancel"])
-  addEventListener(type, () => {
-    drag = null;
-    turn = 0;
-  });
-const down = (...codes) => codes.some((code) => keys.has(code));
+if (!document.fullscreenEnabled) $("#full").hidden = true;
 function simulate(dt) {
   if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
-  tick(
-    r,
-    {
-      pedal: down("KeyW", "ArrowUp") || drag !== null,
-      brake: down("KeyS", "ArrowDown", "Space"),
-      turn:
-        Number(down("KeyD", "ArrowRight")) -
-          Number(down("KeyA", "ArrowLeft")) || turn,
-    },
-    dt,
-  );
+  tick(r, input.read(), dt);
   if (r.d === finish) setMode("end");
 }
 function weather(rain, night) {
@@ -196,7 +163,7 @@ const haze = new T.Color(0x829cb2),
   dusk = new T.Color(0xf5ac79),
   nightFog = new T.Color(0x28365f);
 function render() {
-  const home = mode === "home",
+  const home = mode === "home" && camera.aspect > 0.85,
     d = r.d,
     side = r.choices[route(d)] || 1,
     x = path(d, side) + r.x;
@@ -219,7 +186,7 @@ function render() {
   const angle = 0.035;
   camera.position.set(
     x - (home ? 1.33 : 0) - 1.66 * (center(d + 2) - center(d)),
-    home ? 2.03 : 2.06,
+    home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06,
     -d + (home ? 6.36 : 6.1),
   );
   camera.rotation.order = "YXZ";
@@ -253,7 +220,9 @@ function render() {
             ? "左线 · 山侧"
             : "右线 · 谷侧"
           : r.v === 0
-            ? "按住 W 或鼠标前进"
+            ? touch
+              ? "松开刹车继续"
+              : "按住 W 或鼠标前进"
             : "";
   }
 }

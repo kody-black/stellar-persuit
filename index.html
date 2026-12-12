@@ -2,7 +2,10 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <link rel="icon" href="data:," />
     <title>追星之旅 · Stellar Pursuit</title>
     <link rel="stylesheet" href="/style.css" />
@@ -67,7 +70,13 @@
         ><span>开始骑行</span>
       </button>
     </main>
+    <div id="pad">
+      <button data-action="left" aria-label="左转">‹</button>
+      <button data-action="right" aria-label="右转">›</button>
+      <button data-action="brake">刹车</button>
+    </div>
     <footer>
+      <span class="gesture">自动骑行 · 左右滑动转向</span>
       <div class="keys">
         <kbd>W</kbd> 加速 <kbd>S</kbd> 刹车 <kbd>A</kbd><kbd>D</kbd> 转向
         <svg

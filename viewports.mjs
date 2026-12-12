@@ -30,15 +30,56 @@ async function inspect(width, height, touch) {
   const shot = async (name) =>
     page.screenshot({ path: "/tmp/" + name + width + ".jpg" });
   await shot("menu");
-  await page.click("#start");
+  if (touch) await page.tap("#start");
+  else await page.click("#start");
   assert.deepEqual(await sky.boundingBox(), bounds);
+  if (touch) {
+    await page.waitForFunction(
+      () => document.querySelector("progress").value > 0,
+    );
+    const client = await page.context().newCDPSession(page);
+    const point = async (action, id) => {
+      const box = await page
+        .locator("[data-action=" + action + "]")
+        .boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44);
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
+    };
+    const fingers = [await point("left", 1), await point("brake", 2)];
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: fingers,
+    });
+    await page.waitForFunction(
+      () => document.querySelectorAll(".held").length === 2,
+    );
+    await page.waitForFunction(() =>
+      document.querySelector("#distance").textContent.startsWith("0 km"),
+    );
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await page.waitForFunction(() => !document.querySelector(".held"));
+  }
   await shot("road");
   await page.click("#pause");
   assert.deepEqual(await sky.boundingBox(), bounds);
+  if (touch) {
+    await page.setViewportSize({ width: height, height: width });
+    await page.tap("#start");
+    await page.waitForFunction(
+      () =>
+        document.body.dataset.mode === "ride" &&
+        !document.querySelector("#distance").textContent.startsWith("0 km"),
+    );
+  }
   await page.close();
   console.log(width, "passed");
 }
 try {
+  await inspect(390, 844, true);
+  await inspect(844, 390, true);
   await inspect(1280, 720, false);
   assert.deepEqual(errors, []);
 } finally {
