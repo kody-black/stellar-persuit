@@ -12,8 +12,14 @@
   </head>
   <body data-mode="home">
     <div id="sky" aria-hidden="true">
-      <img src="/dusk.png" alt="" fetchpriority="high" /><img
-        src="/night.png"
+      <img
+        src="./dusk.webp"
+        data-fallback="./dusk.png"
+        alt=""
+        fetchpriority="high"
+      /><img
+        src="./night.webp"
+        data-fallback="./night.png"
         alt=""
         fetchpriority="low"
       />

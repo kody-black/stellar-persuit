@@ -38,9 +38,10 @@ canvas,
 #sky img {
   position: absolute;
   width: 100%;
-  height: 86%;
+  inset: 0;
+  height: 94%;
   object-fit: cover;
-  object-position: 61% 59%;
+  object-position: 60% calc(59% - 10cqh);
   mask-image: linear-gradient(black 78%, transparent);
   transition: opacity 0.55s;
   opacity: 0;
@@ -656,4 +657,23 @@ body.rotated {
 }
 [data-mode="end"].watching #watch {
   animation: arrive 1s 2.1s both;
+}
+
+.touch #sky img {
+  object-position: 60% calc(59% - 12cqh);
+}
+.rotated.touch header,
+.rotated.touch section,
+.rotated.touch #scoreboard {
+  top: 12px;
+}
+.rotated.touch #scoreboard {
+  top: 61px;
+}
+.rotated.touch #pad {
+  bottom: 18px;
+}
+.rotated.touch section,
+.rotated.touch #scoreboard {
+  left: max(4cqw, env(safe-area-inset-top));
 }

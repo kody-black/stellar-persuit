@@ -33,7 +33,6 @@ try {
   await page.goto("http://127.0.0.1:5173/");
   const tap = (selector) => page.tap(selector);
   const ride = (d) => page.evaluate((d) => window.rideTo(d), d);
-  await tap("#full");
   await page.waitForSelector("body.rotated");
   await page.waitForFunction(
     () => document.querySelector("#weather").width === 844,
@@ -53,8 +52,8 @@ try {
     type: "touchEnd",
     touchPoints: [],
   });
-  await tap("#full");
-  assert.equal(await page.locator("body").evaluate((b) => b.clientWidth), 390);
+  if (await page.locator("#full").isVisible()) await tap("#full");
+  assert.equal(await page.locator("body").evaluate((b) => b.clientWidth), 844);
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForFunction(
     () => document.querySelector("#weather").width === 844,

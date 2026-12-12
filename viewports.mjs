@@ -17,15 +17,29 @@ async function inspect(width, height, touch) {
   });
   let release;
   const gate = new Promise((resolve) => (release = resolve));
-  await page.route("**/dusk.png", async (route) => {
+  await page.route("**/dusk.webp", async (route) => {
     await gate;
-    await route.continue();
+    if (width === 390)
+      await route.fulfill({ contentType: "image/webp", body: "corrupt" });
+    else await route.continue();
   });
   await page.goto("http://127.0.0.1:5173/", { waitUntil: "domcontentloaded" });
   const sky = page.locator("#sky img").first();
   assert.equal(await sky.evaluate((el) => getComputedStyle(el).opacity), "0");
   release();
-  await page.waitForSelector("#sky img.ready");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#sky img.ready").length === 2,
+  );
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelector("#sky img")).opacity === "1",
+  );
+  if (width === 390)
+    assert.ok((await sky.getAttribute("src")).endsWith("dusk.png"));
+  assert.ok(
+    await page.evaluate(
+      () => document.body.clientWidth > document.body.clientHeight,
+    ),
+  );
   const bounds = await sky.boundingBox();
   const shot = async (name) =>
     page.screenshot({ path: "/tmp/" + name + width + ".jpg" });

@@ -12,14 +12,15 @@ const page = read("index.html")
   .replace(/<link rel="stylesheet" [^>]*href="\/([^"]+)"[^>]*>/, (_, file) => {
     return "<style>" + read(file) + "</style>";
   })
+  .replace(/ data-fallback="[^"]+"/g, "")
   .replace(
-    /src="\/(\w+\.png)"/g,
+    /src="(?:\.)?\/(\w+\.webp)"/g,
     (_, image) =>
-      'src="data:image/png;base64,' +
+      'src="data:image/webp;base64,' +
       readFileSync("dist/" + image).toString("base64") +
       '"',
   );
-if (page.includes('src="/assets/') || !page.includes("data:image/png"))
+if (page.includes('src="/assets/') || !page.includes("data:image/webp"))
   throw Error("Unexpected Vite output");
 writeFileSync(
   "dist/Stellar-Pursuit.html",
