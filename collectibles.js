@@ -99,7 +99,7 @@ export function collectibles(scene, path, halo) {
       g.visible =
         at > r.d && at - r.d < 98 && (!lane || !selected || lane === selected);
       if (g.visible && !gate) {
-        g.position.x = path(at, lane || 1) + starX(r, rewards[i]);
+        g.position.x = path(at, lane || 1) + starX(r, r.pickups[i]);
         g.position.y = elevation(at) + 1.08 + 0.13 * Math.sin(t * 3 + i);
         g.rotation.y = 0.48 * Math.sin(t * 2 + i);
       }

@@ -1,3 +1,4 @@
+import { journey, line } from "./journey.js";
 import { rockAt, rockX, catchWind } from "./events.js";
 import { brace, trick, breakChain } from "./tricks.js";
 import { carve, lineLoss } from "./corners.js";
@@ -81,9 +82,13 @@ rewards.sort((a, b) => a.at - b.at);
 
 export const obstacleX = ([at, x, odd], t) =>
   odd ? clamp(x + Math.sin(t * 1.65 + at) * 1.65, -2.9, 2.9) : x;
-export function reset(mirror = 1) {
+export function reset(mirror = 1, seed = 0) {
+  const course = journey(seed);
   return {
     mirror,
+    seed,
+    course,
+    pickups: rewards.map((item) => line(course, item)),
     badges: [],
     notice: 0,
     medal: "",
@@ -224,7 +229,7 @@ export function tick(r, input, dt) {
     }
   }
 
-  for (const { at, x, lane, gate } of rewards) {
+  for (const { at, x, lane, gate } of r.pickups) {
     if (!crossed(at) || !active(lane, at)) continue;
     if (
       Math.abs((gate ? x : starX(r, { at, x })) - r.x) > (gate ? 1.65 : 1.1)

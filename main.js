@@ -1,3 +1,4 @@
+import { nextSeed, names, segment } from "./journey.js";
 import { guidance } from "./guidance.js";
 import { landingWindow } from "./tricks.js";
 import { curvature } from "./corners.js";
@@ -73,8 +74,8 @@ let follow = 0,
   finishSpeed = 0,
   phase = 0,
   tuck = 0;
-let r = reset(),
-  reference = bestRun(r.mirror),
+let r = reset(1, nextSeed()),
+  reference = bestRun(r.mirror, r.seed),
   time = 0,
   mode = "home";
 const input = controls(
@@ -116,8 +117,8 @@ function setMode(next) {
   $("#retry").textContent = end ? "同线重试" : "重新开始";
 }
 function freshRide(layout) {
-  r = reset(layout);
-  reference = bestRun(layout);
+  r = reset(layout, layout === r.mirror ? r.seed : nextSeed(r.seed));
+  reference = bestRun(layout, r.seed);
   follow = phase = tuck = arrival = 0;
   $("#watch").textContent = "静静观星";
   setMode("ride");
@@ -288,9 +289,9 @@ function render() {
     $("#medal").textContent = r.notice ? r.medal : "";
     trails(ctx, r);
     const count = r.splits.length;
-    $("#area").textContent = ["雾松山谷", "暮光风场", "蓝调高地", "观星峰"][
-      count
-    ];
+    $("#area").textContent =
+      names[segment(r.course, d)?.kind] ??
+      ["雾松山谷", "暮光风场", "蓝调高地", "观星峰"][count];
     const lastSplit = r.splits.at(-1);
     const splitVisible = count && r.elapsed - lastSplit < 3.5;
     $("#timer").textContent = splitVisible

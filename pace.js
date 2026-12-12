@@ -13,10 +13,10 @@ export function recordSplit(r, before) {
   const at = checkpoints[r.splits.length];
   if (before < at && r.d >= at) r.splits.push(r.elapsed - (r.d - at) / r.v);
 }
-const key = (mirror) => "stellar-time-v4-" + mirror;
-export function bestRun(mirror) {
+const key = (mirror, seed = 0) => "stellar-time-v5-" + mirror + "-" + seed;
+export function bestRun(mirror, seed = 0) {
   try {
-    const a = JSON.parse(localStorage.getItem(key(mirror)));
+    const a = JSON.parse(localStorage.getItem(key(mirror, seed)));
     if (
       Array.isArray(a) &&
       a.length === checkpoints.length &&
@@ -38,7 +38,7 @@ export function finishTime(r, best) {
   const time = r.splits.at(-1);
   if (!best || time < best.at(-1)) {
     try {
-      localStorage.setItem(key(r.mirror), JSON.stringify(r.splits));
+      localStorage.setItem(key(r.mirror, r.seed), JSON.stringify(r.splits));
     } catch {
       return clock(time);
     }
