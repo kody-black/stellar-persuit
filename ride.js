@@ -182,7 +182,7 @@ export function tick(r, input, dt) {
     ) {
       r.jumpQueue = 0;
       r.launch = pad.pair || 0;
-      r.vertical = 4.65;
+      r.vertical = 4.65 + (pad.pair ? descent * 4 : 0);
     }
   }
 

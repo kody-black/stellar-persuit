@@ -32,3 +32,23 @@ test("new forest and bridge lines leave a safe exit at full speed", () => {
     assert.equal(r.hit, 0);
   }
 });
+test("night descent links both ramps at minimum sensitivity and sprint speed", () => {
+  const r = { ...reset(), d: 1470, v: 36, x: 2, boost: 5 };
+  let peak = 0;
+  while (r.d < 1598) {
+    const target = r.d < 1510 ? 2 : -2;
+    tick(
+      r,
+      {
+        pedal: true,
+        turn: Math.max(-1, Math.min(1, 3 * (target - r.x))),
+        level: 1,
+      },
+      1 / 60,
+    );
+    peak = Math.max(r.height, peak);
+    assert.equal(r.hit, 0);
+  }
+  assert.ok(peak > 1.24);
+  assert.equal(r.doubleLand, true);
+});

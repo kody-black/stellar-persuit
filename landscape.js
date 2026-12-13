@@ -563,7 +563,7 @@ export function landscape(scene) {
       halo(group, center(d), elevation(d) + 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
     }
   }
-  for (const { at, x, lane = 1 } of jumps) {
+  for (const { at, x, lane = 1, pair } of jumps) {
     const [parent] = chunks.find(([, start]) => at >= start && at < start + 40);
     const yaw = -Math.atan((path(at, lane) - path(at - 6, lane)) / 6);
     const pad = new T.Group();
@@ -591,7 +591,16 @@ export function landscape(scene) {
     parent.add(pad);
     block(pad, 0x392a50, 0, 0, 0, 2.48, 0.04, 6);
     for (const side of [-1, 1]) {
-      block(pad, 0xffb445, side * 1.21, 0.035, 0, 0.08, 0.02, 6);
+      block(
+        pad,
+        pair === 2 ? 0x70fff5 : 0xffb445,
+        side * 1.21,
+        0.035,
+        0,
+        0.08,
+        0.02,
+        6,
+      );
       for (let i = -2; i <= 2; i += 2) {
         block(
           pad,

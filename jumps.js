@@ -1,6 +1,6 @@
 import { reward } from "./rewards.js";
 import { touchdown } from "./tricks.js";
-// The launch strip ends at "at". Only mountain branches have paired launches.
+// The launch strip ends at "at". Pairs share a landing bonus.
 export const jumps = [
   { at: 242, x: -1.4 },
   { at: 448, x: -1.7, lane: -1, pair: 1 },
@@ -9,7 +9,8 @@ export const jumps = [
   { at: 1105, x: 0 },
   { at: 1186, x: -1.4, lane: -1, pair: 1 },
   { at: 1262, x: 1.55, lane: -1, pair: 2 },
-  { at: 1557, x: -1.9 },
+  { at: 1510, x: 1.95, pair: 1 },
+  { at: 1557, x: -1.9, pair: 2 },
 ];
 export function airtime(r, dt) {
   if (!r.height && !r.vertical) return;
