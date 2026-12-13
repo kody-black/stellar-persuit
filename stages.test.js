@@ -45,3 +45,14 @@ test("a rock settles eight metres before impact on the same line", () => {
   assert.ok(lateral(p, p.at - 70) > 4);
   assert.equal(lateral(p, p.at - 8), lateral(p, p.at));
 });
+import { edge } from "./edges.js";
+test("eroded cliff rail guides the tyre continuously and leaves the right open", () => {
+  const r = { ...reset(), d: 2235, x: -3.5, v: 36, boost: 4 };
+  while (r.d < 2311) {
+    const x = r.x;
+    tick(r, { turn: -1, pedal: true }, 1 / 60);
+    assert.ok(r.x >= edge(r.d, -1) - 0.01 && Math.abs(r.x - x) < 0.14);
+    assert.equal(edge(r.d, 1), 3.5);
+  }
+  assert.equal(r.hit, 0);
+});

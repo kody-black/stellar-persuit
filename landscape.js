@@ -1,3 +1,4 @@
+import { inset } from "./edges.js";
 import { terrainEvents } from "./terrain-events.js";
 import { barrierScale } from "./ridge.js";
 import { roadside, crag } from "./verge.js";
@@ -359,7 +360,16 @@ export function landscape(scene) {
         const d = start + j,
           x = path(d, side) + offset;
         const base = elevation(d) + y;
-        v.push(x - width / 2, base, -d, x + width / 2, base + height, -d);
+        const left = inset(d, -1);
+        const outer = offset < 0 ? left : 0;
+        v.push(
+          x - width / 2 + (offset ? outer : left),
+          base,
+          -d,
+          x + width / 2 + outer,
+          base + height,
+          -d,
+        );
         uv.push(0, d / 9, 1, d / 9);
         const i = j * 2;
         if (j) indices.push(i - 2, i - 1, i, i, i - 1, i + 1);
@@ -471,11 +481,11 @@ export function landscape(scene) {
       );
       for (let j = 0; j < 40; j += 5) {
         let d = start + j,
-          x = path(d, s) + 4.3 * s;
+          x = path(d, s) + (4.3 - inset(d, s)) * s;
         block(group, 0x25303a, x, elevation(d) + 0.31, -d, 0.13, 0.77, 0.14);
         block(
           group,
-          0xffcf80,
+          inset(d, s) > 0 ? 0xff5223 : 0xffcf80,
           x,
           elevation(d) + 0.655,
           -d + 0.08,
