@@ -1150,7 +1150,17 @@ body:not([data-mode="end"]) nav #sound,
 body:not([data-mode="end"]) #invite, body.revealing #invite {
   display: none;
 }
-#invite strong { display:block; margin-bottom:10px; color:var(--gold) }
+.sheet[hidden], .rank-line[hidden] { display:none }
+#guide { line-height:1.55; touch-action:pan-y; font-size:14px }
+#guide small { color:var(--gold) }
+#help, #back { flex:0 0 58px; color:var(--gold) }
+#auto { justify-content:space-between }
+#pages:not([hidden]) { display:flex; align-items:center; margin-left:auto }
+#pages button { width:44px; height:44px; background:none; font-size:24px }
+#pages button:disabled { opacity:.3 }
+#pageNumber { font-variant-numeric:tabular-nums; color:var(--gold) }
+.rank-card:has(.rank-line) { height:91cqh }
+.rank-heading { flex-shrink:0 }
 #skipRank { background:none; min-height:44px; width:100%; color:#d0deee }
 #entrySlot .join-row button { padding:0 10px }
 #entrySlot #rankRetry { width:100% }
@@ -1219,7 +1229,8 @@ body:not([data-mode="home"], [data-mode="end"]) #trophy,
   height: 44px;
 }
 #rankList {
-  overflow: auto;
+  flex:1;
+  overflow: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
   min-height: 0;
@@ -1230,7 +1241,7 @@ body:not([data-mode="home"], [data-mode="end"]) #trophy,
 }
 .rank-line {
   font-variant-numeric: tabular-nums;
-  min-height: 42px;
+  height: 42px;
   border-top: 1px solid #ffffff14;
   padding: 0 8px;
 }

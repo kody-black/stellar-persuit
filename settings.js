@@ -40,10 +40,18 @@ export function settings(mode, setMode) {
     if (resume && !document.hidden) setMode("ride");
   }
   $("done").onclick = close;
+  function guide(open) {
+    panel.firstElementChild.hidden = open;
+    $("guide").hidden = !open;
+    $(open ? "back" : "help").focus();
+  }
+  $("help").onclick = () => guide(true);
+  $("back").onclick = () => guide(false);
   panel.onkeydown = (e) => {
     if (e.key === "Escape") {
       e.stopPropagation();
-      close();
+      if ($("guide").hidden) close();
+      else guide(false);
     }
   };
   update(prefs.level, prefs.auto);

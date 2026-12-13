@@ -18,6 +18,31 @@ export function leaderboard() {
   const background = [...document.body.children].filter((el) => el !== panel);
   if (document.body.dataset.offline || location.protocol === "file:") return;
   button.hidden = false;
+  let anchor = 0;
+  function paginate(direction = 0) {
+    if (panel.hidden) return;
+    const size = Math.max(1, Math.floor(list.clientHeight / 42));
+    const count = Math.ceil(rows.length / size);
+    if (direction) anchor = Math.floor(anchor / size) * size + direction * size;
+    anchor = Math.max(0, Math.min(rows.length - 1, anchor));
+    const page = Math.floor(anchor / size);
+    const mine = rows.findIndex(row => row.mine);
+    if (Math.floor(mine / size) === page) anchor = mine;
+    $("pages").hidden = count < 2;
+    $("pageNumber").textContent = `${page + 1} / ${count}`;
+    $("prevPage").disabled = page === 0;
+    $("nextPage").disabled = page >= count - 1;
+    Array.from(list.children).forEach((line, i) => {
+      line.hidden = Math.floor(i / size) !== page;
+    });
+  }
+  const locate = () => {
+    anchor = Math.max(0, rows.findIndex(row => row.mine));
+    paginate();
+  };
+  new ResizeObserver(() => paginate()).observe(list);
+  $("prevPage").onclick = () => paginate(-1);
+  $("nextPage").onclick = () => paginate(1);
   function show(rows) {
     list.replaceChildren();
     rows.forEach((row, i) => {
@@ -35,6 +60,7 @@ export function leaderboard() {
       }
       list.append(line);
     });
+    locate();
   }
   const log = recorder(),
     form = $("joinBoard"),
@@ -188,8 +214,8 @@ export function leaderboard() {
     panel.hidden = false;
     background.forEach((el) => (el.inert = true));
     $("rankClose").focus();
-    list.scrollTop = 0;
     render();
+    locate();
     if (!submitted && !failure) load();
   };
   $("rankClose").onclick = close;

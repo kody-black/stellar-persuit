@@ -18,6 +18,7 @@ try {
     name: ["晚风", "青岚", "山月"][i] || "骑手" + i,
     score: 31000 - 100 * i,
     cs: 10800 + i,
+    mine: i === 79,
   }));
   let savedToken;
   let calls = 0,
@@ -62,9 +63,29 @@ try {
   await page.goto("http://127.0.0.1:5173/");
   await page.waitForSelector("#trophy");
   assert.equal(calls, 0);
+  await page.tap("#settings");
+  await page.tap("#help");
+  await page.waitForSelector("#guide");
+  await page.screenshot({ path: "/tmp/guide.jpg" });
+  await page.keyboard.press("Escape");
+  await page.tap("#done");
   await page.tap("#trophy");
-  await page.waitForSelector(".rank-line");
+  await page.waitForSelector(".rank-line:visible");
   assert.equal(await page.locator(".rank-line").count(), 100);
+  await page.waitForSelector(".mine");
+  const visible = page.locator(".rank-line:visible");
+  const size = await visible.count();
+  assert.ok(size > 1 && size < 80);
+  assert.equal(await page.innerText(".mine span:first-child"), "80");
+  await page.tap("#prevPage");
+  assert.ok(await page.isHidden(".mine"));
+  await page.tap("#nextPage");
+  await page.waitForSelector(".mine");
+  await page.setViewportSize({width: 1080, height: 640});
+  await page.waitForFunction(n => document.querySelectorAll(".rank-line:not([hidden])").length > n, size);
+  await page.waitForSelector(".mine");
+  await page.setViewportSize({width: 844, height: 390});
+  await page.waitForFunction(n => document.querySelectorAll(".rank-line:not([hidden])").length === n, size);
   await page.screenshot({ path: "/tmp/board18.jpg" });
   await page.keyboard.press("w");
   assert.equal(await page.getAttribute("body", "data-mode"), "home");
