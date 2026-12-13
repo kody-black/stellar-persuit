@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Stellar Pursuit assets</title>
+<script>
+  // Only transfer the public, fixed asset set to the game. No player data.
+  const game = "https://kody-black.github.io";
+  const files = ["dusk.webp", "twin-lights.mp3", "after-rain.mp3", "night.webp"];
+  addEventListener("message", async ({origin, source, data}) => {
+    if (origin !== game || source !== parent || !files.includes(data)) return;
+    try {
+      const response = await fetch(data, {
+        credentials: "omit",
+        priority: files.indexOf(data) < 2 ? "high" : "auto",
+      });
+      if (!response.ok) throw Error();
+      const bytes = await response.arrayBuffer();
+      parent.postMessage({file: data, bytes}, game, [bytes]);
+    } catch {
+      parent.postMessage({file: data}, game);
+    }
+  });
+  parent.postMessage("ready", game);
+</script>
