@@ -7,6 +7,7 @@ export function soundtrack(button) {
     environment,
     motif,
     current,
+    ready = false,
     enabled = true,
     mode = "home",
     pending = 0;
@@ -39,24 +40,24 @@ export function soundtrack(button) {
     }
     return buffers.get(key);
   }
-  async function sync() {
-    const id = ++pending;
-    if (!enabled || mode === "pause" || mode === "home" || document.hidden) {
+  async function sync(id) {
+    if (!ready || !enabled || mode === "pause" || document.hidden) {
       if (ctx?.state === "running") await ctx.suspend();
       return;
     }
-    if (!ctx) {
-      ctx = new AudioContext();
-      environment = ambience(ctx);
-    }
-    const key = mode === "end" ? "finale" : "ride";
-    await ctx.resume();
-    if (id !== pending || current?.key === key) return;
-    const buffer = await load(key);
+    ctx ??= new AudioContext();
+    const home = mode === "home";
+    const key = home ? "home" : mode === "end" ? "finale" : "ride";
+    if (ctx.state !== "running") await ctx.resume();
+    if (id !== pending) return;
+    environment ??= ambience(ctx);
+    if (home) environment(null);
+    if (current?.key === key) return;
+    const buffer = await load(home ? "finale" : key);
     if (id !== pending) return;
     if (key === "ride") motif ??= accents(ctx);
     const now = ctx.currentTime,
-      fade = current ? 1.65 : 0.55;
+      fade = current || home ? 1.65 : 0.55;
     if (current) {
       const volume = current.gain.gain;
       volume.cancelScheduledValues(now);
@@ -70,7 +71,7 @@ export function soundtrack(button) {
     source.buffer = buffer;
     source.loop = true;
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.33, now + fade);
+    gain.gain.linearRampToValueAtTime(home ? 0.099 : 0.33, now + fade);
     source.connect(gain).connect(ctx.destination);
     const start = ctx.currentTime;
     source.start(start);
@@ -89,12 +90,30 @@ export function soundtrack(button) {
     button.dataset.playing = key;
   }
   function update() {
-    sync().catch(() => {
+    const id = ++pending;
+    sync(id).catch((error) => {
+      if (id !== pending || error.name === "NotAllowedError" || mode === "home")
+        return;
       enabled = false;
       refresh();
       ctx?.suspend();
     });
   }
+  window.addEventListener(
+    "stellar-ready",
+    () => {
+      ready = true;
+      update();
+    },
+    { once: true },
+  );
+  // Some browsers leave resume() pending until a trusted gesture.
+  function unlock() {
+    if (ready && enabled && mode !== "pause" && ctx?.state !== "running")
+      update();
+  }
+  for (const event of ["pointerdown", "click", "keydown"])
+    window.addEventListener(event, unlock, true);
   button.onclick = () => {
     enabled = !enabled;
     try {
@@ -104,12 +123,12 @@ export function soundtrack(button) {
     update();
   };
   document.addEventListener("visibilitychange", () => {
-    if (ctx) update();
+    if (ready) update();
   });
   refresh();
   return {
     change(next) {
-      if (next === "end" || next === "home") environment?.({ v: 0 });
+      if (next === "end") environment?.({ v: 0 });
       if (next !== "pause" && current?.level)
         current.level.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
       mode = next;

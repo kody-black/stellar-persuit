@@ -48,8 +48,9 @@ export function ambience(ctx) {
     roadBus = layer(tread, 145, "lowpass");
   return (r, rain) => {
     const now = ctx.currentTime,
-      levels = mix(r, rain);
-    rainBus.setTargetAtTime(levels.rain, now, 0.09);
-    roadBus.setTargetAtTime(levels.road, now, 0.14);
+      // At rest the low filtered noise becomes a quiet breeze.
+      levels = r ? mix(r, rain) : { rain: 0.024, road: 0.005 };
+    rainBus.setTargetAtTime(levels.rain, now, r ? 0.09 : 0.55);
+    roadBus.setTargetAtTime(levels.road, now, r ? 0.14 : 0.55);
   };
 }

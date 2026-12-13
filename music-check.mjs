@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
-  args: ["--enable-unsafe-swiftshader"],
+  args: [
+    "--enable-unsafe-swiftshader",
+    process.argv[3] === "blocked"
+      ? "--autoplay-policy=document-user-activation-required"
+      : "--autoplay-policy=no-user-gesture-required",
+  ],
 });
 try {
   const page = await browser.newPage({
@@ -17,12 +22,30 @@ try {
     if (m.type() === "error") errors.push(m.text());
   });
   // Probe the actual audio bus without modifying the sound heard by the player.
-  await page.addInitScript(() => {
+  await page.addInitScript((blocked) => {
+    let locked = blocked && location.protocol !== "about:";
+    window.addEventListener(
+      "click",
+      () => {
+        locked = false;
+      },
+      { capture: true, once: true },
+    );
     const Native = window.AudioContext;
     window.AudioContext = class extends Native {
       constructor(...args) {
         super(...args);
         window.context = this;
+        // Headless Chromium can grant autoplay even under restrictive flags.
+        if (locked) {
+          this.suspend();
+          this.resume = () =>
+            locked
+              ? Promise.reject(
+                  new DOMException("Gesture required", "NotAllowedError"),
+                )
+              : super.resume();
+        }
         window.bands = [];
         const createBand = this.createBiquadFilter.bind(this);
         this.createBiquadFilter = () => {
@@ -44,18 +67,34 @@ try {
         };
       }
     };
-  });
+  }, process.argv[3] === "blocked");
   const audible = () =>
     page.waitForFunction(
       () => window.context?.state === "running" && window.level() > 0.006,
     );
+  const playing = (key) =>
+    page.waitForSelector(`[data-playing="${key}"]`, { state: "attached" });
   const silent = () =>
     page.waitForFunction(() => window.context?.state === "suspended");
   await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
-  await page.waitForFunction(
-    () => document.querySelectorAll("#sky img.ready").length === 2,
-  );
+  // Evaluating JS through CDP can itself activate the page.
+  await page.waitForSelector("#start:enabled");
+  if (process.argv[3] === "blocked") {
+    await silent();
+    assert.equal(await page.getAttribute("#sound", "data-playing"), null);
+    await page.tap("#settings");
+    await page.tap("#done");
+  }
+  await playing("home");
+  await audible();
   await page.tap("#start");
+  await playing("ride");
+  await page.tap("#pause");
+  await page.tap("#home");
+  await playing("home");
+  await audible();
+  await page.tap("#start");
+  await playing("ride");
   await audible();
   await page.waitForFunction(() => window.bands?.[0]?.frequency.value === 3400);
   await page.tap("#pause");
@@ -63,15 +102,11 @@ try {
   await page.tap("#start");
   await audible();
   await page.tap("#pause");
-  await page.tap("#settings");
   await page.tap("#sound");
-  await page.tap("#done");
   await page.tap("#start");
   await silent();
   await page.tap("#pause");
-  await page.tap("#settings");
   await page.tap("#sound");
-  await page.tap("#done");
   await page.tap("#start");
   await audible();
   assert.equal(await page.evaluate(() => window.bands.length), 2);
