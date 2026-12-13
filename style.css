@@ -26,6 +26,7 @@ canvas,
   pointer-events: none;
 }
 #sky {
+  isolation: isolate;
   overflow: hidden;
   background: linear-gradient(
     #08192e,

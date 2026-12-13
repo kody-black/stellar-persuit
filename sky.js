@@ -1,3 +1,4 @@
+import { center } from "./mountain.js";
 // Only reveal a complete frame. A rejected decode can still be a valid loaded image.
 async function prepare(image) {
   const loaded = new Promise((resolve) => {
@@ -76,13 +77,55 @@ function starField() {
 export function createSky() {
   const layers = [...document.querySelectorAll("#sky img")];
   const backup = starField();
+  const hills = foothills();
   layers.forEach(prepare);
   let previous = -1;
-  return (night) => {
+  return (night, d, rain, reduced) => {
+    hills(d, night, rain, reduced);
     if (previous === night) return;
     previous = night;
     layers[0].style.setProperty("--mix", 1 - night);
     backup.style.opacity = night;
     layers[1].style.setProperty("--mix", night);
+  };
+}
+
+// One static strip between the sky photographs and the 3D terrain.
+function foothills() {
+  const strip = document.createElement("canvas");
+  strip.width = 1536;
+  strip.height = 240;
+  strip.style.cssText = "top:43%;height:57%;left:-5%;width:110%;z-index:1";
+  const ctx = strip.getContext("2d");
+  for (const row of [0, 1]) {
+    const wash = ctx.createLinearGradient(0, 0, 0, 210);
+    wash.addColorStop(0, row ? "#38526a" : "#7084a0");
+    wash.addColorStop(0.52, row ? "#213b59" : "#526987");
+    wash.addColorStop(1, "#08162b");
+    ctx.fillStyle = wash;
+    ctx.beginPath();
+    ctx.moveTo(0, 240);
+    for (let x = 0; x <= 1536; x++) {
+      const t = x + row * 410;
+      const y =
+        54 +
+        row * 33 +
+        19 * Math.sin(t * 0.011) +
+        7 * Math.cos(t * 0.03) +
+        2 * Math.sin(t * 0.15) +
+        3 * Math.cos(t * 2.1);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(1536, 240);
+    ctx.fill();
+  }
+  document.querySelector("#sky").prepend(strip);
+  return (d, night, rain, reduced) => {
+    strip.style.opacity =
+      (0.64 - 0.25 * night - 0.16 * rain) *
+      Math.min(1, Math.max(0, (1740 - d) / 160));
+    strip.style.transform = reduced
+      ? "none"
+      : "translateX(" + -center(d) * 0.084 + "%)";
   };
 }

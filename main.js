@@ -229,7 +229,7 @@ function render() {
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
   illuminate(r, d, night, rain, density);
-  drawSky(night);
+  drawSky(night, d, rain, reduced.matches);
   document.body.style.backgroundColor = "#102136";
   positionView({
     r,
