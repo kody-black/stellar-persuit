@@ -40,7 +40,7 @@ window.stepShot=(seconds)=>{
 }`,
       });
     });
-    await page.goto("http://127.0.0.1:5173/");
+    await page.goto(process.env.GAME_URL || "http://127.0.0.1:5173/");
     await page.waitForSelector("#sky img:last-child.ready");
     await page.click("#start");
     await page.keyboard.down("w");

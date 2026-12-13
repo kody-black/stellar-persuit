@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",
-    "smoke": "node tests/e2e/smoke.mjs"
+    "smoke": "node tests/e2e/smoke.mjs",
+    "test:browser": "node scripts/browser-ci.mjs"
   },
   "dependencies": {
     "sensitive-word-tool": "^1.1.10",

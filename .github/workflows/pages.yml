@@ -27,6 +27,11 @@ jobs:
       - run: npm test
       - run: npm run build -- --base=./
       - run: node scripts/check-size.mjs
+      - name: Verify game controls and finish camera
+        timeout-minutes: 6
+        run: npm run test:browser
+        env:
+          CHROMIUM: /usr/bin/google-chrome
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

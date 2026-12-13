@@ -35,3 +35,17 @@ tests/fixtures/v1.jsonl 来自基准提交的 recorder，每行对应一种种�
 - 运行 node --test tests/unit/ranking/compatibility.test.js 对照旧版本操作。12 条样本只覆盖固定操作，改赛道、物理、计分和其他输入时还须补专项用例。
 - 兼容性变化时保留旧样本，新增版本和对应样本。先让云端按版本分别校验新旧输入，再发布新客户端。无兼容验证器时暂停发布，不得把旧记录按新规则解读。回退先恢复旧前端，保留服务器对已加载页面的支持。
 - 推送 main 仅自动部署 Pages。云函数打包和 SQL 更新见云端说明。当前仍为 v1 单版本，云函数拒绝未知版本。
+
+## 发布检查
+
+在 Node.js 24 下执行以下命令。浏览器测试默认使用 /usr/bin/chromium，可用 CHROMIUM 环境变量指定 Chrome 路径。
+
+```sh
+npm ci
+npm test
+npm run build -- --base=./
+node scripts/check-size.mjs
+npm run test:browser
+```
+
+浏览器检查自行启动并关闭 Vite 服务。生产包检查 1280×720、844×390 和 390×844 下的加载、天空、控制、暂停和回首页，桌面模拟排行榜不可用。开发模块检查桌面和横屏的完整骑行、终点镜头、重开和减弱动效。只加速模拟时间和注入按键，不直接修改完赛状态。Pages 工作流在上传产物前执行这些检查。
