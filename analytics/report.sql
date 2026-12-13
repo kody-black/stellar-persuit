@@ -22,9 +22,6 @@ language sql stable set search_path='' as $$
     count(*) filter(where shares) as shares,
     count(*) filter(where ranked) as ranked,
     count(*) filter(where stage<2 and mobile) as mobile,
-    count(*) filter(where stage<2 and source='xhs') as xhs,
-    count(*) filter(where stage<2 and source='github') as github,
-    count(*) filter(where stage<2 and source='bilibili') as bilibili,
     coalesce(sum(load_ms),0) as loading,
     coalesce(sum(hits),0) as hits,coalesce(sum(jumps),0) as jumps,coalesce(sum(stars),0) as stars
   from stellar_stats.visits where day=d

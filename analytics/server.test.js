@@ -17,7 +17,6 @@ test("bounded snapshots and read credentials", () => {
   const body = {
     visitor: crypto.randomUUID(),
     mobile: true,
-    source: "xhs",
     events: [e],
   };
   assert.ok(valid(body));

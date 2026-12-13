@@ -33,9 +33,6 @@ try {
     loading: 40000,
     shares: 2,
     ranked: 5,
-    xhs: 4,
-    github: 1,
-    bilibili: 3,
   }));
   await page.route(endpoint, async (route) => {
     const headers = {

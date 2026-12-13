@@ -41,7 +41,7 @@ try {
     hash: "a".repeat(64),
   };
   const post = (...events) =>
-    call({ visitor, network, mobile: true, source: "xhs", events });
+    call({ visitor, network, mobile: true, events });
   const run = e(6, 110),
     page = e(1);
   await post(page, run);

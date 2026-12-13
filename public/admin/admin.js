@@ -53,7 +53,6 @@ function show() {
     "独立公网 IP（估算）": d.ips ?? "—",
     平均加载: d.ready ? avg(d.loading / 1000, d.ready) + " 秒" : "—",
     触屏访问: d.mobile,
-    "小红书 / GitHub / B站": [d.xhs, d.github, d.bilibili].join(" / "),
     打开分享的页面: d.shares,
     提交成功的局数: d.ranked,
     "局均碰撞 / 跳跃 / 星尘": [d.hits, d.jumps, d.stars]

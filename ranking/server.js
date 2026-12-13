@@ -68,7 +68,8 @@ createServer(async (req, res) => {
     if (JSON.stringify(body).length > 4096 || !valid(data))
       return send(400, { error: "format" });
     try {
-      const answer = await rank({ ...data, network }, true);
+      const { visitor, mobile, events, code } = data;
+      const answer = await rank({ visitor, mobile, events, code, network }, true);
       return send(answer.error ? 403 : 200, answer);
     } catch {
       return send(503, { error: "offline" });

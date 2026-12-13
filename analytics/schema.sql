@@ -2,10 +2,17 @@ create schema if not exists stellar_stats;
 revoke all on schema stellar_stats from public,anon,authenticated;
 create table if not exists stellar_stats.visits(
  id uuid primary key, visitor text not null, day date not null,
- stage int not null, seconds int not null, source text not null,
+ stage int not null, seconds int not null,
  mobile boolean not null, load_ms int not null, shares boolean not null,
  ranked boolean not null, hits int not null, jumps int not null, stars int not null
 );
+-- Keep old rows until normal expiry. New installations have no channel column.
+do $$ begin
+ if exists(select from information_schema.columns where table_schema='stellar_stats'
+           and table_name='visits' and column_name='source' and is_nullable='NO') then
+  alter table stellar_stats.visits alter column source drop not null;
+ end if;
+end $$;
 create index if not exists stats_day on stellar_stats.visits(day,visitor);
 create table if not exists stellar_stats.players(visitor text primary key, first_day date not null);
 create table if not exists stellar_stats.daily(day date primary key, metrics jsonb not null);
@@ -39,8 +46,8 @@ begin
  end if;
  v:=encode(sha256(convert_to(result->>'visitor','UTF8')),'hex');
  for e in select value from jsonb_array_elements(result->'events') loop
-  insert into stellar_stats.visits as old values(
-   (e->>'id')::uuid,v,d,(e->>'stage')::int,(e->>'seconds')::int,result->>'source',
+  insert into stellar_stats.visits as old (id,visitor,day,stage,seconds,mobile,load_ms,shares,ranked,hits,jumps,stars) values(
+   (e->>'id')::uuid,v,d,(e->>'stage')::int,(e->>'seconds')::int,
    (result->>'mobile')::boolean,(e->>'load')::int,(e->>'shares')::boolean,
    (e->>'ranked')::boolean,(e->>'hits')::int,(e->>'jumps')::int,(e->>'stars')::int)
   on conflict(id) do update set

@@ -15,12 +15,6 @@
     current,
     queue = new Map(),
     timer;
-  const from = new URLSearchParams(location.search).get("from");
-  const source = ["github", "xhs", "bilibili"].includes(from)
-    ? from
-    : from
-      ? "other"
-      : "direct";
   const mobile = document.body.classList.contains("touch");
   const uuid = () => crypto.randomUUID();
   const snapshot = (stage) => ({
@@ -48,7 +42,7 @@
         {
           method: "POST",
           body: JSON.stringify({
-            metrics: { visitor, source, mobile, events },
+            metrics: { visitor, mobile, events },
           }),
           keepalive: true,
           credentials: "omit",

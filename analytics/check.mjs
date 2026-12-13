@@ -24,7 +24,7 @@ try {
       const req = route.request();
       if (req.url() === endpoint) {
         const data = req.postDataJSON().metrics;
-        assert.equal(data.source, "xhs");
+        assert.ok(!("source" in data));
         events.push(...data.events);
         return route.abort();
       }

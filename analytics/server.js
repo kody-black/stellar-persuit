@@ -7,7 +7,6 @@ export function valid(data) {
     return typeof data.code === "string" && /^[a-f0-9]{32}$/.test(data.code);
   return (
     uuid(data.visitor) &&
-    ["direct", "xhs", "github", "bilibili", "other"].includes(data.source) &&
     typeof data.mobile === "boolean" &&
     Array.isArray(data.events) &&
     data.events.length > 0 &&

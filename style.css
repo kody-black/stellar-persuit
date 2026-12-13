@@ -1375,3 +1375,7 @@ body:not([data-mode="home"], [data-mode="end"]) #trophy,
   right: 0;
   top: 11px;
 }
+
+#credits [hidden] + small span {
+  display: none;
+}
