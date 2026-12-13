@@ -1,3 +1,4 @@
+import { patterns } from "./stages.js";
 import { pass } from "./route-length.js";
 import { limit } from "./ridge.js";
 import { barrierScale } from "./ridge.js";
@@ -30,6 +31,7 @@ export function reset(mirror = 1, seed = 0) {
     mirror,
     seed,
     course,
+    patterns: patterns(seed, mirror),
     comet: comet(seed, mirror),
     caught: false,
     pickups: rewards.map((item) => line(course, item)),

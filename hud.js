@@ -1,3 +1,4 @@
+import { stage } from "./stages.js";
 import { pass } from "./route-length.js";
 import { limit } from "./ridge.js";
 import { quiet } from "./route-length.js";
@@ -28,22 +29,7 @@ export function rideHud(r, touch, auto, ctx, reference) {
   $("#medal").textContent = r.notice ? r.medal : "";
   trails(ctx, r);
   const count = r.splits.length;
-  $("#area").textContent =
-    names[segment(r.course, d)?.kind] ??
-    [
-      "雾松山谷",
-      "暮光风场",
-      "蓝调高地",
-      d < 1720
-        ? "星光山口"
-        : d < 1920
-          ? "银杉速降"
-          : d < 2160
-            ? "星河长桥"
-            : d < 2500
-              ? "月影山脊"
-              : "观星峰",
-    ][count];
+  $("#area").textContent = names[segment(r.course, d)?.kind] ?? stage(d);
   if (d >= pass && d < 2450)
     $("#area").textContent +=
       "  " + "◆".repeat(limit - r.strikes) + "◇".repeat(r.strikes);
