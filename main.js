@@ -1,3 +1,4 @@
+import { trace, rival } from "./ghost.js";
 import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
@@ -108,6 +109,8 @@ let r = reset(1, nextSeed()),
   reference = bestRun(r.mirror, r.seed),
   time = 0,
   mode = "home";
+let replay = trace(r, reference);
+const drawRival = rival(scene);
 const input = controls(
   () => r,
   () => mode === "ride",
@@ -130,6 +133,7 @@ function setMode(next) {
   if (mode === "end") {
     arrival = time;
     document.body.classList.add("revealing");
+    replay.save();
     results(r, finishTime(r, reference));
     $("#stats").textContent += "\n" + objectives(r);
     chime(music.audio, 659);
@@ -149,6 +153,7 @@ function setMode(next) {
 function freshRide(layout) {
   r = reset(layout, layout === r.mirror ? r.seed : nextSeed(r.seed));
   reference = bestRun(layout, r.seed);
+  replay = trace(r, reference);
   pace = follow = phase = tuck = arrival = 0;
   $("#watch").textContent = "静静观星";
   setMode("ride");
@@ -179,6 +184,7 @@ function simulate(dt) {
   const { v, stars, boost, hit, spark, courses, flag, vertical } = r;
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
+  replay.record();
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   pace = chase(pace, r, dt);
   if (!r.vertical && !action.brake && (r.meteor || r.boost || action.pedal))
@@ -238,6 +244,10 @@ function render() {
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
   illuminate(r, d, night, rain, density);
+  drawRival(
+    r,
+    mode === "ride" && !reduced.matches ? replay.at(r.elapsed) : null,
+  );
   sceneryEvents(r, reduced.matches);
   drawSky(night, d, rain, reduced.matches);
   document.body.style.backgroundColor = "#102136";

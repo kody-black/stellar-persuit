@@ -69,3 +69,31 @@ test("meteor music tapers with distance and with remaining duration", () => {
   assert.ok(level(1600, 0.2) < level(1600));
   assert.equal(level(1710), 0);
 });
+import { trace } from "./ghost.js";
+test("only complete personal bests replay and different layouts stay isolated", () => {
+  const data = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => data.get(k),
+    setItem: (k, v) => data.set(k, v),
+  };
+  try {
+    const r = reset(),
+      g = trace(r, null);
+    g.save();
+    assert.equal(data.size, 0);
+    while (r.d < 1800) {
+      tick(r, { pedal: true, turn: 0 }, 1 / 60);
+      g.record();
+    }
+    g.save();
+    const next = trace(reset(), r.splits);
+    assert.ok(next.at(10).d > 200);
+    assert.ok(next.at(10.06).d > next.at(10).d);
+    assert.equal(next.at(18).lane, 1);
+    assert.equal(trace(reset(-1), r.splits).at(10), undefined);
+    assert.equal(trace(reset(1, 1), r.splits).at(10), undefined);
+    assert.ok([...data.values()][0].length < 20000);
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
