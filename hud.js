@@ -1,14 +1,14 @@
 import { stage } from "./stages.js";
-import { pass } from "./route-length.js";
+import { pass, quiet, kmh, remaining } from "./route-length.js";
 import { limit } from "./ridge.js";
-import { quiet } from "./route-length.js";
+
 import { duration } from "./rewards.js";
 import { guidance } from "./guidance.js";
 
 import { names, segment } from "./journey.js";
 import { clock, compare } from "./pace.js";
 import { hud, trails } from "./feedback.js";
-import { finish } from "./ride.js";
+
 const $ = (s) => document.querySelector(s);
 export function rideHud(r, touch, auto, ctx, reference) {
   const d = r.d;
@@ -42,8 +42,8 @@ export function rideHud(r, touch, auto, ctx, reference) {
     ? compare(lastSplit, reference?.[count - 1])
     : "";
   $("progress").value = d;
-  $("#distance").textContent =
-    Math.round(r.v * 3.6) + " km/h · " + Math.ceil(finish - d) + " m";
+  $("#speed").textContent = kmh(r.v);
+  $("#remaining").textContent = remaining(d);
   const prompt = $("aside"),
     message = guidance(r, touch);
   if (prompt.textContent !== message) prompt.textContent = message;

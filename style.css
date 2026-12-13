@@ -819,7 +819,7 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
 }
 @container (max-width: 540px) {
   .touch section {
-    width: calc(92cqw - 250px);
+    width: min(260px, calc(92cqw - 108px));
   }
   .touch nav {
     gap: 4px;
@@ -1095,4 +1095,23 @@ body:not([data-mode="end"]) nav #sound,
 }
 .settings-title #sound[aria-pressed="false"] {
   color: #c6d6e9;
+}
+#distance {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#distance svg {
+  width: 1.1em;
+  height: 1.1em;
+  margin-left: 0.55em;
+  vertical-align: -0.16em;
+  color: var(--gold);
+}
+#speed {
+  font-size: 1.14em;
+}
+#remaining {
+  display: inline-block;
+  min-width: 4ch;
+  text-align: right;
 }

@@ -2,7 +2,7 @@ import { sharing } from "./share.js";
 import { retryPass } from "./ridge.js";
 import { stops, stage } from "./stages.js";
 let entry = null;
-import { quiet } from "./route-length.js";
+import { quiet, metres } from "./route-length.js";
 import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
@@ -142,7 +142,7 @@ function setMode(next) {
   if (mode === "ride") return;
   if (mode === "failed") {
     $("h1").textContent = "未能登顶";
-    $("#eyebrow").textContent = "GEMINIDS · " + Math.floor(r.d) + " m";
+    $("#eyebrow").textContent = "GEMINIDS · " + Math.floor(metres(r.d)) + " m";
     $("#tag").textContent = "跟随星尘绕行，或起跳越障。";
     $("#stats").textContent =
       stage(entry.d) + " · " + Math.floor(entry.d) + " m · 用时累计";

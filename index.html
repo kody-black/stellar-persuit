@@ -174,7 +174,20 @@
     </footer>
     <section>
       <span id="area"></span><progress max="3500" value="0"></progress
-      ><span id="distance"></span>
+      ><span id="distance"
+        ><strong id="speed">0</strong> km/h
+        <svg aria-label="距终点" viewBox="0 0 16 16">
+          <path
+            d="M3 14V2m0 1c4-3 6 2 10-1v7c-4 3-6-2-10 1"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span id="remaining"></span> m</span
+      >
     </section>
     <div id="scoreboard">
       <strong id="score"></strong><span id="combo"></span>

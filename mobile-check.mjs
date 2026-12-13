@@ -65,6 +65,19 @@ try {
     await page.evaluate(() =>
       document.querySelector("#pad").style.setProperty("--gap", "52px"),
     );
+    assert.ok(
+      await page.evaluate(() => {
+        const meter = document.querySelector("#distance"),
+          area = document.querySelector("#area");
+        return (
+          Math.abs(meter.offsetTop - area.offsetTop) < 5 &&
+          meter.offsetWidth + area.offsetWidth <=
+            meter.parentElement.offsetWidth &&
+          Number(document.querySelector("#speed").textContent) <= 52
+        );
+      }),
+      "bike computer stays on one row at " + width,
+    );
     const boxes = await page
       .locator("#pad button")
       .evaluateAll((els) =>
