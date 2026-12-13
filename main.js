@@ -126,6 +126,7 @@ const input = controls(
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
+  window.usageStats?.mode(next, r);
   music.change(mode);
   dirty = true;
   input.clear();
@@ -216,6 +217,7 @@ function simulate(dt) {
   Object.assign(action, preferences);
   ranks?.step(action, dt);
   tick(r, action, dt);
+  window.usageStats?.step(r, finish, r.hit > hit);
   tail.sample(r, reduced.matches);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   pace = chase(pace, r, dt);

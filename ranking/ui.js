@@ -153,6 +153,7 @@ export function leaderboard() {
       show(rows);
       if (write) {
         submitted = true;
+        window.dispatchEvent(new Event("stellar-ranked"));
         const i = rows.findIndex((row) => row.mine);
         profile = {
           token: profile.token,
