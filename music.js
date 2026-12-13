@@ -1,3 +1,4 @@
+import { beatPosition } from "./pulse.js";
 import { accents, intensity } from "./accents.js";
 import { ambience } from "./ambience.js";
 // On-demand audio. The ride and stargazing arrangements share a motif.
@@ -79,7 +80,7 @@ export function soundtrack(button) {
       layer.connect(level).connect(gain);
       layer.start(start);
     }
-    current = { source, gain, key, layer, level };
+    current = { source, gain, key, layer, level, start };
     button.dataset.playing = key;
   }
   function update() {
@@ -118,6 +119,14 @@ export function soundtrack(button) {
           0.13,
         );
       }
+    },
+    beat(elapsed) {
+      return enabled && current?.key === "ride"
+        ? beatPosition(
+            ctx.currentTime - current.start,
+            current.source.buffer.duration,
+          )
+        : elapsed / 0.6;
     },
     get audio() {
       return enabled ? ctx : null;

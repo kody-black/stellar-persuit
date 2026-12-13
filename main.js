@@ -274,7 +274,15 @@ function render() {
     pace,
   });
   if (!shot || shot.opacity > 0)
-    drawTerrain(shot ? { ...r, d } : r, time, rain, bike, night);
+    drawTerrain(
+      shot ? { ...r, d } : r,
+      time,
+      rain,
+      bike,
+      night,
+      music.beat(r.elapsed),
+      reduced.matches,
+    );
   if (dirty || mode === "ride" || shot?.opacity > 0) {
     renderer.render(scene, camera);
     dirty = false;

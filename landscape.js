@@ -1,3 +1,4 @@
+import { portal } from "./pulse.js";
 import { cloudbank } from "./cloudbank.js";
 import { inset, breach, overGap } from "./edges.js";
 import { terrainEvents } from "./terrain-events.js";
@@ -384,7 +385,14 @@ export function landscape(scene) {
         const values = [];
         for (let j = 0; j <= 40; j++) {
           const pools = [1, -1].map((s) => {
-            if (bridge || cliff || region >= 0 || start >= 2520) return 0;
+            if (
+              bridge ||
+              cliff ||
+              region >= 0 ||
+              (start >= portal && start < portal + sceneLength) ||
+              start >= 2520
+            )
+              return 0;
             const dx = path(start + j, side) - path(start + j, s);
             return Math.exp(
               -(((j - (s === 1 ? 12 : 32)) / 6) ** 2) - (dx * dx) / 24,
@@ -522,7 +530,14 @@ export function landscape(scene) {
         );
         if (j % 10 === 0) lights.push(x, elevation(d) + 0.66, -d + 0.11);
       }
-      if (bridge || cliff || region >= 0 || start >= 2520) continue;
+      if (
+        bridge ||
+        cliff ||
+        region >= 0 ||
+        (start >= portal && start < portal + sceneLength) ||
+        start >= 2520
+      )
+        continue;
       let d = start + (s === 1 ? 12 : 32),
         x = path(d, s) + s * 4.8;
       block(group, 0x1b2731, x, elevation(d) + 2.9, -d, 0.094, 5.85, 0.094);
@@ -742,14 +757,14 @@ export function landscape(scene) {
     }
     return { at, x, group, odd, lane };
   });
-  return (r, t, rain, bike, night) => {
+  return (r, t, rain, bike, night, beat, reduced) => {
     wetRoad(rain, bike, night);
     drawEvents(r);
     hazardsView(r);
     clouds(r.d);
     for (const [group, f] of junctions)
       group.visible = r.d > f - 210 && r.d < f + branchLength + 12;
-    drawScenery(r, t);
+    drawScenery(r, t, beat, reduced);
     for (const [i, m] of shore) m.visible = r.course[i].kind !== 1;
     drawRewards(r, t);
     for (const { mast, hub, d } of rotors) {

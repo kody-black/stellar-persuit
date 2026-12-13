@@ -1,3 +1,4 @@
+import { portal, ringLight } from "./pulse.js";
 import * as T from "three";
 import { slots, sceneLength } from "./journey.js";
 import { center, elevation } from "./mountain.js";
@@ -14,7 +15,8 @@ export function ribbon(group, color, rows) {
     new T.Mesh(geo, new T.MeshBasicMaterial({ color, side: T.DoubleSide })),
   );
 }
-function tunnel(group, start) {
+function tunnel(group, start, night = false) {
+  const rings = [];
   for (let j = 0; j < 16; j++) {
     const rows = [];
     for (let d = start; d <= start + sceneLength; d += 2)
@@ -28,13 +30,19 @@ function tunnel(group, start) {
       }
     ribbon(
       group,
-      [1, 14].includes(j)
-        ? 0xffac57
-        : [5, 10].includes(j)
-          ? 0x71edff
+      night
+        ? [1, 14].includes(j)
+          ? 0x60469d
           : j % 2
-            ? 0x16233a
-            : 0x233552,
+            ? 0x09132b
+            : 0x0d1939
+        : [1, 14].includes(j)
+          ? 0xffac57
+          : [5, 10].includes(j)
+            ? 0x71edff
+            : j % 2
+              ? 0x16233a
+              : 0x233552,
       rows,
     );
   }
@@ -50,7 +58,9 @@ function tunnel(group, start) {
         );
       }
     ribbon(group, d % 16 ? 0x448ab8 : 0xb3ffff, rows);
+    rings.push(group.children.at(-1).material);
   }
+  return rings;
 }
 function lake(group, start) {
   const water =
@@ -148,7 +158,35 @@ export function scenery(scene, grove) {
     const lights = forest(groups[2], start, grove);
     return { groups, lights, start };
   });
-  return (r, t) =>
+  const vault = new T.Group();
+  const rings = tunnel(vault, portal, true);
+  const dots = [];
+  for (let i = 0; i < 1400; i++) {
+    const d = portal + ((i * 0.618034) % 1) * sceneLength;
+    const angle = 0.22 + 2.7 * ((i * 0.41421) % 1);
+    dots.push(
+      center(d) + 5.45 * Math.cos(angle),
+      elevation(d) + 5.45 * Math.sin(angle),
+      -d,
+    );
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(dots, 3));
+  vault.add(
+    new T.Points(
+      geo,
+      new T.PointsMaterial({ color: 0xd6eeff, size: 0.078, toneMapped: false }),
+    ),
+  );
+  scene.add(vault);
+  const violet = new T.Color(0x493394),
+    ice = new T.Color(0x92fbff);
+  return (r, t, beat, reduced) => {
+    vault.visible = r.d > portal - 155 && r.d < portal + sceneLength + 12;
+    if (vault.visible)
+      rings.forEach((m, i) =>
+        m.color.copy(violet).lerp(ice, ringLight(beat, i, reduced)),
+      );
     sets.forEach(({ groups, lights, start }, i) => {
       groups.forEach(
         (g, k) =>
@@ -159,4 +197,5 @@ export function scenery(scene, grove) {
       );
       lights.position.y = 0.22 * Math.sin(t * 1.7);
     });
+  };
 }

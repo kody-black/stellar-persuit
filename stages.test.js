@@ -78,3 +78,9 @@ test("crosswind is spatial and bounded", () => {
     assert.ok(r.x < -0.95 && r.x >= -1);
   }
 });
+import { beatPosition, ringLight } from "./pulse.js";
+test("vault wave follows the track loop, with constant low motion lighting", () => {
+  assert.equal(beatPosition(76.8, 76.8), 128);
+  assert.ok(ringLight(0, 0, false) > ringLight(0, 3, false));
+  assert.equal(ringLight(0, 1, true), ringLight(1.5, 2, true));
+});

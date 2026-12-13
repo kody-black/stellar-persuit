@@ -9,7 +9,8 @@ export const stages = [
   [1720, "云海速降"],
   [1920, "星河长桥"],
   [2160, "月影山脊"],
-  [2470, "观星峰"],
+  [2480, "星空隧道"],
+  [2600, "观星峰"],
 ];
 export function stage(d) {
   return stages.findLast(([start]) => d >= start)[1];

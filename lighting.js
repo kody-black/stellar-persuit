@@ -1,3 +1,4 @@
+import { portal } from "./pulse.js";
 import { sceneLength } from "./journey.js";
 import { Color, MathUtils } from "three";
 const { smoothstep } = MathUtils;
@@ -8,7 +9,8 @@ export function lighting({ mist, sun, skyLight, renderer }) {
       0x467ba2, 0x5986cb, 0xfbb28e,
     ].map((c) => new Color(c));
   return (r, d, night, rain, density) => {
-    const start = r.course.find((s) => s.kind === 0).start;
+    const start =
+      d >= portal - 16 ? portal : r.course.find((s) => s.kind === 0).start;
     const shade =
       smoothstep(d, start - 8, start + 8) *
       (1 - smoothstep(d, start + sceneLength - 11, start + sceneLength + 6));
