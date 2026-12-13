@@ -9,7 +9,7 @@ for (let seed = 0; seed < 6; seed++)
   for (const mirror of [-1, 1]) {
     const log = recorder(),
       r = reset(mirror, seed);
-    for (let i = 0; i < 15000 && !r.failed && r.d < finish; i++) {
+    for (let i = 0; i < 15000 && r.d < finish; i++) {
       const a = {
         pedal: true,
         turn: 0,

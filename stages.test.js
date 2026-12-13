@@ -12,22 +12,16 @@ test("stage transitions and immutable ordered patterns", () => {
   assert.equal(events[0][0], 400);
   assert.deepEqual(structuredClone(result), result);
 });
-import { damage, recover } from "./stages.js";
-test("intro protection, invulnerability and recovery every 300 clean metres", () => {
-  const r = { d: 345, strikes: 0 };
-  damage(r);
-  assert.equal(r.strikes, 0);
-  r.d = 368;
-  damage(r);
-  r.hit = 0.5;
+import { damage } from "./stages.js";
+import { impactCost } from "./rewards.js";
+test("one collision deducts points until the rider recovers", () => {
+  const piece = reset().patterns.find((p) => p.kind === "log");
+  const r = { ...reset(), d: piece.at - 0.2, x: piece.x, v: 25, score: 1000 };
+  tick(r, { pedal: true, turn: 0 }, 1 / 60);
+  assert.equal(r.score, 1000 - impactCost);
   assert.equal(damage(r), false);
-  assert.equal(r.strikes, 1);
-  r.d = 667;
-  recover(r);
-  assert.equal(r.strikes, 1);
-  r.d = 668;
-  recover(r);
-  assert.equal(r.strikes, 0);
+  tick(r, { pedal: true, turn: 0 }, 1 / 60);
+  assert.equal(r.score, 1000 - impactCost);
 });
 import { reset, tick } from "./ride.js";
 test("rough surfaces reduce speed once, airborne riders avoid them and logs can be vaulted", () => {
@@ -63,9 +57,16 @@ test("broken span supports a launch or right detour, missed landing costs once",
       [1, 1970],
       [-2, 1983],
     ]) {
-      const r = { ...reset(), v, d: start, x, boost: v === 36 ? 2 : 0 };
+      const r = {
+        ...reset(),
+        v,
+        d: start,
+        x,
+        boost: v === 36 ? 2 : 0,
+        score: 1000,
+      };
       while (r.d < 2000) tick(r, { pedal: true, turn: 0 }, 1 / 60);
-      assert.equal(r.strikes, start === 1983 ? 1 : 0);
+      assert.equal(r.score, start === 1983 ? 1000 - impactCost : 1000);
       if (x < 0 && start === 1970) assert.ok(r.height > 0);
     }
 });

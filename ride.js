@@ -1,8 +1,8 @@
 import { climate, windOffset } from "./weather.js";
 import { edge, breach, overGap } from "./edges.js";
-import { patterns, recover, damage, lateral, safeLine } from "./stages.js";
+import { patterns, damage, lateral, safeLine } from "./stages.js";
 import { barrierScale } from "./ridge.js";
-import { reward, ignite } from "./rewards.js";
+import { reward, ignite, impactCost } from "./rewards.js";
 import {
   forks,
   hazards,
@@ -54,10 +54,7 @@ export function reset(mirror = 1, seed = 0) {
     v: 0,
     lean: 0,
     hit: 0,
-    strikes: 0,
     skid: 0,
-    safeFrom: 0,
-    failed: false,
     choices: [],
     elapsed: 0,
     splits: [],
@@ -105,7 +102,7 @@ export function reset(mirror = 1, seed = 0) {
   };
 }
 export function tick(r, input, dt) {
-  if (r.d >= finish || r.failed) return;
+  if (r.d >= finish) return;
   dt = clamp(dt, 0, 0.1);
   if (r.elapsed || input.pedal || r.v) r.elapsed += dt;
   for (const key of [
@@ -197,7 +194,6 @@ export function tick(r, input, dt) {
     }
     r.x = breach.lip + 0.15;
   }
-  recover(r);
   slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
@@ -296,14 +292,12 @@ export function tick(r, input, dt) {
 
 function crash(r) {
   if (!damage(r)) return;
+  r.score = Math.max(0, r.score - impactCost);
   r.v *= 0.36;
   breakChain(r);
   r.meteor = 0;
   r.meter = Math.max(0, r.meter - 15);
   r.hit = 0.85;
-  if (r.failed) {
-    r.v = 0;
-  }
   r.paired = false;
   r.combo = 0;
   r.boost = 0;

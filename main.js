@@ -1,9 +1,6 @@
 import { leaderboard } from "./ranking/ui.js";
 import { sharing } from "./share.js";
-import { retryPass } from "./ridge.js";
-import { stops, stage } from "./stages.js";
-let entry = null;
-import { quiet, metres } from "./route-length.js";
+import { quiet } from "./route-length.js";
 import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
@@ -126,7 +123,7 @@ const input = controls(
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
-  music.change(mode === "failed" ? "pause" : mode);
+  music.change(mode);
   dirty = true;
   input.clear();
   document.body.classList.remove("revealing");
@@ -143,15 +140,6 @@ function setMode(next) {
     chime(music.audio, 659);
   } else $("#stats").textContent = next === "pause" ? objectives(r) : "";
   if (mode === "ride") return;
-  if (mode === "failed") {
-    $("h1").textContent = "未能登顶";
-    $("#eyebrow").textContent = "GEMINIDS · " + Math.floor(metres(r.d)) + " m";
-    $("#tag").textContent = "跟随星尘绕行，或起跳越障。";
-    $("#stats").textContent =
-      stage(entry.d) + " · " + Math.floor(entry.d) + " m · 用时累计";
-    $("#start span").textContent = "从检查点重试";
-    return;
-  }
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
@@ -159,7 +147,6 @@ function setMode(next) {
   $("#start span").textContent = end ? "再骑一次" : "继续骑行";
 }
 function freshRide(layout) {
-  entry = null;
   ranks?.reset();
   const seed = layout === r.mirror ? r.seed : nextSeed(r.seed);
   r = reset(layout, seed);
@@ -174,13 +161,6 @@ function retry() {
 $("#retry").onclick = retry;
 function play() {
   if ($("#start").disabled) return;
-  if (mode === "failed") {
-    r = retryPass(entry, r);
-    follow = r.x;
-    pace = phase = tuck = 0;
-    setMode("ride");
-    return;
-  }
   if (mode === "end") {
     freshRide(-r.mirror);
   } else setMode("ride");
@@ -210,7 +190,7 @@ sharing(
 const preferences = settings(() => mode, setMode);
 
 function simulate(dt) {
-  if (mode !== "pause" && mode !== "failed") time += dt;
+  if (mode !== "pause") time += dt;
 
   if (mode !== "ride") return;
   const { v, stars, boost, hit, spark, courses, flag, vertical } = r;
@@ -218,12 +198,6 @@ function simulate(dt) {
   Object.assign(action, preferences);
   ranks?.step(action, dt);
   tick(r, action, dt);
-  if (stops.some((at) => r.d >= at && (!entry || entry.d < at)))
-    entry = structuredClone(r);
-  if (r.failed) {
-    setMode("failed");
-    return;
-  }
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   pace = chase(pace, r, dt);
   if (!r.vertical && !action.brake && (r.meteor || r.boost || action.pedal))

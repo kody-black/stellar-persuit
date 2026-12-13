@@ -1,6 +1,5 @@
 import { barriers } from "./ridge.js";
 import { jumping } from "./ridge-input.mjs";
-import { stops } from "./stages.js";
 import { names, sceneLength } from "./journey.js";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -51,25 +50,22 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     await shot(kind);
     await go(start + sceneLength - 10);
     const state = await go(0);
-    const lives =
-      state.d < 350
-        ? ""
-        : " " + "◆".repeat(3 - state.strikes) + "◇".repeat(state.strikes);
-    assert.equal(await page.innerText("#area"), names[kind] + lives);
+    assert.equal(await page.innerText("#area"), names[kind]);
     console.log(kind, start, await page.innerText("#area"));
   }
   await go(1200);
   await shot("gust");
   await go(1656);
   await shot("summit");
-  assert.equal((await go(1740)).flag, 9);
+  const earned = await go(1740);
+  assert.equal(earned.flag, 9);
+  await page.evaluate(() => (window.jumpRidges = false));
+  const crashed = await go(earned.d + 220, 5000);
+  assert.equal(crashed.mode, "ride");
+  assert.ok(crashed.score < earned.score);
+  await page.evaluate(() => (window.jumpRidges = true));
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
-  await page.evaluate(() => (window.jumpRidges = false));
-  const failure = await go(3500);
-  assert.equal(failure.mode, "failed");
-  assert.equal(failure.strikes, 3);
-  await shot("failed");
   assert.equal(
     await page.evaluate(() =>
       Object.keys(localStorage).some(
@@ -78,11 +74,6 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     ),
     false,
   );
-  await page.tap("#start");
-  const retry = await go(0);
-  assert.equal(retry.mode, "ride");
-  assert.ok(stops.some((d) => retry.d >= d && retry.d < d + 1));
-  assert.equal(retry.elapsed, failure.elapsed);
   for (const at of [
     492,
     648,
@@ -94,13 +85,11 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     1480,
     ...barriers.map(([at]) => at),
   ]) {
-    if (at < retry.d) continue;
     await go(at - 14);
     await page.tap("#jump");
   }
   const result = await go(3500);
   assert.equal(result.mode, "end");
-  assert.ok(result.strikes < 3);
   await go(3600, 320);
   await page.waitForSelector("#start");
   assert.deepEqual(

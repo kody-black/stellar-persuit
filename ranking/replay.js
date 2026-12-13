@@ -1,6 +1,4 @@
 import { tick, finish, reset } from "../ride.js";
-import { retryPass } from "../ridge.js";
-import { stops } from "../stages.js";
 import { maxSteps, version } from "./rules.js";
 export function replay(run) {
   if (
@@ -13,7 +11,6 @@ export function replay(run) {
   )
     return null;
   let r = reset(run.mirror, run.seed),
-    entry,
     steps = 0;
   for (const frame of run.frames) {
     if (!Array.isArray(frame) || frame.length !== 5) return null;
@@ -46,15 +43,9 @@ export function replay(run) {
     };
     for (let i = 0; i < count; i++) {
       if (r.d >= finish) return null;
-      if (r.failed) {
-        if (!entry) return null;
-        r = retryPass(entry, r);
-      }
       tick(r, action, dt);
-      if (stops.some((at) => r.d >= at && (!entry || entry.d < at)))
-        entry = structuredClone(r);
     }
   }
-  if (r.d !== finish || r.failed) return null;
+  if (r.d !== finish) return null;
   return { score: r.score, cs: Math.round(r.elapsed * 100) };
 }

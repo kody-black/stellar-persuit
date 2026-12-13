@@ -27,7 +27,7 @@ test("only a faster complete run replaces all splits for this layout", () => {
   assert.equal(r.splits.length, 1);
   assert.equal(finishTime(r, null), "");
   assert.equal(data.size, 0);
-  while (r.d < finish && !r.failed) step();
+  while (r.d < finish) step();
   assert.equal(r.splits.length, 4);
   assert.equal(r.splits.at(-1), r.elapsed);
   finishTime(r, null);

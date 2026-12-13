@@ -9,7 +9,7 @@ test("bounded simulation at four frame rates covers all courses and mirrors", ()
         const r = reset(mirror, seed);
         let state = seed + 1;
         const control = { pedal: true, auto: true };
-        for (let i = 0; i < 190 * hz && !r.failed && r.d < finish; i++) {
+        for (let i = 0; i < 190 * hz && r.d < finish; i++) {
           if (i % Math.ceil(hz / 2) === 0) {
             state = (state * 16807) % 2147483647;
             control.turn = (state % 3) - 1;
@@ -20,8 +20,7 @@ test("bounded simulation at four frame rates covers all courses and mirrors", ()
             control.jump = false;
           });
         }
-        if (r.failed) assert.ok(r.strikes === 3 && r.d < finish && r.v === 0);
-        else assert.equal(r.d, finish);
+        assert.equal(r.d, finish);
         assert.equal(
           r.choices.length,
           [395, 1130].filter((d) => r.d >= d).length,

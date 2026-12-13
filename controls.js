@@ -32,7 +32,7 @@ export function controls(getRide, active, pause, play, retry) {
       !e.ctrlKey &&
       !e.metaKey &&
       !e.altKey &&
-      ["ride", "pause", "failed"].includes(document.body.dataset.mode)
+      ["ride", "pause"].includes(document.body.dataset.mode)
     ) {
       retry();
       return;
@@ -44,7 +44,7 @@ export function controls(getRide, active, pause, play, retry) {
     }
     if (
       ["KeyW", "ArrowUp"].includes(e.code) &&
-      ["home", "failed"].includes(document.body.dataset.mode)
+      document.body.dataset.mode === "home"
     )
       play();
     if (!active()) return;

@@ -36,7 +36,7 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
               [finish, 0],
             ];
             let i = 0;
-            while (r.d < finish && !r.failed && r.elapsed < 170) {
+            while (r.d < finish && r.elapsed < 170) {
               if (r.d >= targets[i][0]) i++;
               const turn = Math.max(-1, Math.min(1, (targets[i][1] - r.x) * 3));
               tick(r, { turn, pedal: true, level: 1, auto: true }, 1 / 60);
@@ -84,26 +84,18 @@ test("full sprint weaves through every gap at lowest sensitivity", () => {
     }
   }
 });
-import { retryPass } from "./ridge.js";
 import { jumpAt } from "./ridge-input.mjs";
-test("three crashes freeze progress; retry restores entry rewards without erasing elapsed time", () => {
-  let r = reset();
-  const step = () => tick(r, { turn: 0, pedal: true }, 1 / 60);
-  while (r.d < 350) step();
-  const entry = structuredClone(r);
-  for (let attempt = 0; attempt < 2; attempt++) {
-    for (let i = 0; i < 7000 && !r.failed; i++) step();
-    assert.equal(r.strikes, 3);
-    const elapsed = r.elapsed;
-    step();
-    assert.equal(r.elapsed, elapsed);
-    assert.ok(r.splits.length < 4);
-    r = retryPass(entry, r);
-    assert.deepEqual(r, { ...entry, elapsed, safeFrom: entry.d });
-  }
-  for (let i = 0; i < 10000 && r.d < finish; i++)
+import { impactCost } from "./rewards.js";
+test("repeated crashes lower the score and the ride still reaches the finish", () => {
+  const r = reset();
+  r.score = 5000;
+  const piece = r.patterns.find((p) => p.kind === "log");
+  r.d = piece.at - 0.2;
+  r.x = piece.x;
+  r.v = 25;
+  tick(r, { pedal: true, turn: 0 }, 1 / 60);
+  assert.equal(r.score, 5000 - impactCost);
+  for (let i = 0; i < 14000 && r.d < finish; i++)
     tick(r, { turn: 0, pedal: true, jump: jumpAt(r) }, 1 / 60);
   assert.equal(r.d, finish);
-  assert.ok(r.strikes < 3);
-  assert.equal(r.splits.at(-1), r.elapsed);
 });

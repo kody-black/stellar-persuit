@@ -66,7 +66,7 @@ try {
   await p.waitForFunction(() => document.body.dataset.mode === "ride");
   if (process.argv.includes("--photo")) {
     await p.waitForSelector(
-      '[data-mode="end"] #share, [data-mode="failed"] #retry',
+      '[data-mode="end"] #share',
       { timeout: 300000 },
     );
     assert.equal(await p.getAttribute("body", "data-mode"), "end");

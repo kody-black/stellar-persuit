@@ -32,6 +32,7 @@ export function reward(r, type) {
 }
 // Resolve after all crossings in a step, so the activating move is paid once.
 export const duration = 6;
+export const impactCost = 200;
 export function ignite(r, brake) {
   if (r.hit || brake || r.meteor || r.meter < 100 || r.d >= quiet) return;
   r.meter = 0;

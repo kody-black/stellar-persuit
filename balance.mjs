@@ -8,15 +8,14 @@ for (const play of ["coast", "jump", "auto"]) {
       const r = reset(mirror, seed);
       let taps = 0,
         hits = 0;
-      for (let i = 0; i < 10800 && !r.failed && r.d < finish; i++) {
+      for (let i = 0; i < 14000 && r.d < finish; i++) {
         const jump = play !== "coast" && jumpAt(r);
         const old = r.hit;
         tick(r, { turn: 0, pedal: true, auto: play === "auto", jump }, 1 / 60);
         if (r.hit > old) hits++;
         if (jump) taps++;
       }
-      assert.equal(r.failed, play === "coast", play + " " + seed + " " + r.d);
-      if (!r.failed) assert.equal(r.d, finish);
+      assert.equal(r.d, finish, play + " " + seed + " " + r.d);
       runs.push([r.d, r.elapsed, taps, hits]);
     }
   console.log(
