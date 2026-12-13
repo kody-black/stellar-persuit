@@ -99,6 +99,10 @@ try {
   );
   await page.screenshot({ path: "/tmp/land-end.jpg" });
   await checkDownload(page, "landscape-check");
+  await tap("#share");
+  await tap("#pictures");
+  await checkDownload(page, "final-scored", "#scored");
+  await tap("#dismiss");
   assert.ok(await page.locator("main").isVisible());
   await tap("#start");
   assert.equal((await ride(0)).mode, "ride");

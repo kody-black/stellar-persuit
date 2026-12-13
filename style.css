@@ -369,7 +369,8 @@ button {
   inset: auto 0 0;
   height: 44%;
   pointer-events: none;
-  --thumb: clamp(61px, 17cqh, 84px);
+  --thumb: clamp(68px, 19.5cqh, 94px);
+  --action: clamp(52px, 14.5cqh, 68px);
   --gap: max(4cqw, env(safe-area-inset-right), env(safe-area-inset-left));
   --base: max(6cqh, env(safe-area-inset-bottom));
 }
@@ -411,19 +412,26 @@ button {
   stroke: #162941;
   box-shadow: 0 0 28px #ffbf6b77;
 }
-#pad #boost {
+#pad :is(#jump, #boost) {
   position: absolute;
+  bottom: calc(var(--base) + var(--thumb) * 0.35);
+  width: var(--action);
+  height: var(--action);
+  border-radius: 50%;
+  padding: 0;
+  flex-direction: column;
+  gap: 1px;
+  font: 600 clamp(11px, 3cqh, 13px) sans-serif;
+  box-shadow: inset 0 0 0 3px #ffffff0c;
+}
+#pad #boost {
   right: calc(var(--gap) + var(--thumb) + 14px);
-  bottom: var(--base);
-  gap: 4px;
-  min-height: 48px;
-  min-width: 90px;
-  padding: 0 13px;
-  border-radius: 30px;
-  background: linear-gradient(90deg, #256c79cc var(--fill, 0%), #081b30cc 0);
-  color: #c2fff8;
-  border: 1px solid #a1efe680;
-  font: 600 13px sans-serif;
+  background: linear-gradient(to top, #246979e6 var(--fill, 0%), #091e36cf 0);
+  color: #b5fff4;
+  border: 1px solid #a1efe690;
+}
+#pad :is(#jump, #boost).held {
+  transform: scale(0.94);
 }
 #boost svg {
   fill: currentColor;
@@ -786,16 +794,19 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
   }
 }
 #pad #jump {
-  position: absolute;
   left: calc(var(--gap) + var(--thumb) + 14px);
-  bottom: var(--base);
-  min-width: 84px;
-  min-height: 48px;
-  border-radius: 30px;
-  background: #122338dc;
+  background: #122338cf;
   border: 1px solid #ffda90a0;
   color: #ffe7b3;
-  font: 600 14px sans-serif;
+}
+#jump svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 #pad #jump.held {
   color: #102338;
@@ -806,10 +817,14 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
   font-weight: 600;
 }
 @container (max-width: 540px) {
+  .touch section {
+    width: calc(92cqw - 250px);
+  }
+  .touch nav {
+    gap: 4px;
+  }
   #pad :is(#jump, #boost) {
-    bottom: calc(var(--base) + var(--thumb) + 8px);
-    min-width: 72px;
-    padding: 0 8px;
+    bottom: calc(var(--base) + var(--thumb) + 10px);
   }
   #pad #jump {
     left: var(--gap);

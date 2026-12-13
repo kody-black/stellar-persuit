@@ -62,7 +62,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.ok(air.height > 1);
   await shot("jump");
   await go(164.6);
-  assert.equal(await page.innerText("#jump"), "↑ 跳跃");
+  assert.equal(await page.innerText("#jump span"), "跳跃");
   assert.equal(await page.innerText("aside"), "");
   await page.tap("#jump");
   const landed = await go(170);

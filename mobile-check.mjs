@@ -54,6 +54,8 @@ try {
     [390, 844],
     [844, 390],
     [480, 320],
+    [568, 320],
+    [667, 320],
     [932, 430],
   ]) {
     await page.setViewportSize({ width, height });
@@ -85,7 +87,33 @@ try {
             a.bottom <= b.top,
         );
     }
-    if (width === 844) await page.screenshot({ path: "/tmp/full10.jpg" });
+    if (width === 844) {
+      await page.screenshot({ path: "/tmp/full10.jpg" });
+      const client = await page.context().newCDPSession(page);
+      for (const pair of [
+        ["left", "boost"],
+        ["right", "jump"],
+      ]) {
+        const touchPoints = await Promise.all(
+          pair.map(async (action, id) => {
+            const b = await page
+              .locator('[data-action="' + action + '"]')
+              .boundingBox();
+            return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: id + 1 };
+          }),
+        );
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints,
+        });
+        assert.equal(await page.locator("#pad .held").count(), 2);
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        assert.equal(await page.locator("#pad .held").count(), 0);
+      }
+    }
   }
   await page.tap("#full");
   assert.equal(await page.getAttribute("#full", "aria-pressed"), "false");
