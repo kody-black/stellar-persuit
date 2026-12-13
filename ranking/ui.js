@@ -102,6 +102,7 @@ export function leaderboard() {
     retry.hidden =
       !failure ||
       failure === "昵称已占用" ||
+      failure === "这个昵称无法使用" ||
       failure.startsWith("请用") ||
       failure.includes("核验") ||
       failure.includes("过长");
@@ -165,6 +166,7 @@ export function leaderboard() {
       failure =
         {
           taken: "昵称已占用",
+          sensitive: "这个昵称无法使用",
           slow: "请稍后重试",
           long: "本局过长，无法核验",
           invalid: "成绩未通过核验",

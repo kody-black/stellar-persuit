@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { rank } from "./db.js";
 import { nickname, maxBytes } from "./rules.js";
+import { sensitive } from "./sensitive.js";
 import { replay } from "./replay.js";
 const origin = "https://kody-black.github.io";
 const recent = new Map();
@@ -53,6 +54,7 @@ createServer(async (req, res) => {
   if (run !== undefined) {
     const name = nickname(body.name);
     if (!player || !name) return send(400, { error: "alias" });
+    if (sensitive(name)) return send(400, { error: "sensitive" });
     if (limited(player)) return send(429, { error: "slow" });
     const verified = replay(run);
     if (!verified || verified.score !== run.score || verified.cs !== run.cs)
