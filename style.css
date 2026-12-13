@@ -1038,24 +1038,6 @@ body:has(#loading:not([hidden])) footer,
   margin-left: auto;
   color: var(--gold);
 }
-#milestones span::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid #ffffff85;
-  margin-right: 6px;
-  vertical-align: 2px;
-}
-#milestones .loaded {
-  color: var(--gold);
-}
-#milestones .loaded::before {
-  background: currentColor;
-  border-color: currentColor;
-  box-shadow: 0 0 9px #ffd89f99;
-}
 #loading [role="progressbar"] {
   background: #ffffff38;
   border-radius: 6px;
@@ -1068,7 +1050,7 @@ body:has(#loading:not([hidden])) footer,
   background: linear-gradient(90deg, #ffbd75, #ffe6bd);
   border-radius: inherit;
   box-shadow: 0 0 12px #ffc88b99;
-  transition: width 0.2s;
+  transition: width 60ms linear;
 }
 #reload {
   position: absolute;

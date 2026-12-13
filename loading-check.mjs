@@ -26,9 +26,20 @@ try {
   });
   await page.goto(url, { waitUntil: "commit" });
   const step = (n) =>
-    page.waitForSelector('[role="progressbar"][aria-valuenow="' + n + '"]', {
-      state: "attached",
-    });
+    page.waitForFunction(
+      (n) =>
+        Number(
+          document
+            .querySelector('[role="progressbar"]')
+            ?.getAttribute("aria-valuenow"),
+        ) >= n,
+      n,
+    );
+  const progress = () =>
+    page
+      .locator('[role="progressbar"]')
+      .getAttribute("aria-valuenow")
+      .then(Number);
   await step(25);
   assert.ok(await page.isDisabled("#start"));
   await page.screenshot({ path: "/tmp/loader-25.jpg" });
@@ -38,7 +49,17 @@ try {
   await page.evaluate(() => document.querySelector("#start").click());
   assert.equal(await page.getAttribute("body", "data-mode"), "home");
   assert.ok(await page.isDisabled("#start"));
-  await page.waitForTimeout(260);
+  const before = await progress();
+  await page.waitForFunction(
+    (n) =>
+      Number(
+        document
+          .querySelector('[role="progressbar"]')
+          .getAttribute("aria-valuenow"),
+      ) > n,
+    before,
+  );
+  assert.ok((await progress()) < 100);
   await page.screenshot({ path: "/tmp/loader-75.jpg" });
   audioGate.resolve();
   await step(100);
@@ -60,8 +81,7 @@ try {
   assert.ok(await fallback.isDisabled("#start"));
   await fallback.click("#reload");
   await fallback.waitForSelector("#start:enabled");
-  assert.equal(await fallback.innerText("#skies"), "备用天空");
-  assert.equal(await fallback.innerText("#tracks"), "音乐暂缺");
+  assert.doesNotMatch(await fallback.textContent("#loading"), /备用|暂缺|静音/);
   await fallback.keyboard.press("w");
   assert.equal(await fallback.getAttribute("body", "data-mode"), "ride");
   console.log("Progress, input gate, audio reuse, retry and fallback passed");

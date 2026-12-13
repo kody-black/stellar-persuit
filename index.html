@@ -219,11 +219,7 @@
       </div>
     </div>
     <div id="loading">
-      <div id="milestones" aria-live="polite">
-        <span id="skies">天空</span><span id="tracks">音乐</span>
-        <span id="course">赛道</span><span id="firstFrame">画面</span>
-        <b>0%</b>
-      </div>
+      <div id="milestones">加载中<b>0%</b></div>
       <div role="progressbar" aria-label="游戏加载" aria-valuenow="0">
         <i></i>
       </div>
@@ -235,22 +231,38 @@
         const get = (id) => document.getElementById(id);
         const bar = get("loading").querySelector('[role="progressbar"]');
         const pending = new Set(["skies", "tracks", "course", "firstFrame"]);
-        function done(id, fallback) {
-          if (!pending.delete(id)) return;
-          const label = get(id);
-          if (fallback) label.textContent = fallback;
-          label.classList.add("loaded");
-          const value = (4 - pending.size) * 25;
+        // Interpolate inside the current readiness band. Only real completion unlocks play.
+        let value = 0;
+        function advanceProgress() {
+          const floor = (4 - pending.size) * 25;
+          const remaining = floor + 24 - value;
+          if (pending.size && remaining <= 0) return;
+          value++;
           bar.setAttribute("aria-valuenow", value);
           bar.firstElementChild.style.width = value + "%";
           get("loading").querySelector("b").textContent = value + "%";
-          if (!pending.size) {
+          if (value < 100) {
+            timer = setTimeout(
+              advanceProgress,
+              !pending.size
+                ? 6
+                : value < floor
+                  ? 12
+                  : Math.round(1800 / remaining),
+            );
+          } else {
             clearTimeout(watchdog);
             get("reload").hidden = true;
             get("start").disabled = false;
             document.body.classList.remove("loading");
             setTimeout(() => (get("loading").hidden = true), 500);
           }
+        }
+        let timer = setTimeout(advanceProgress, 0);
+        function done(id) {
+          if (!pending.delete(id)) return;
+          clearTimeout(timer);
+          advanceProgress();
         }
         const retry = () => {
           if (pending.size) get("reload").hidden = false;
@@ -285,13 +297,10 @@
         }
 
         const images = [...document.querySelectorAll("#sky img")];
-        const timeout = setTimeout(() => done("skies", "备用天空"), 12000);
+        const timeout = setTimeout(() => done("skies"), 6000);
         Promise.all(images.map(prepare)).then(() => {
           clearTimeout(timeout);
-          done(
-            "skies",
-            images.some((img) => !img.naturalWidth) ? "备用天空" : null,
-          );
+          done("skies");
         });
         const audio = new Map();
         let muted = false;
@@ -300,7 +309,7 @@
         } catch {}
         async function download(key) {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 12000);
+          const timer = setTimeout(() => controller.abort(), 6000);
           try {
             const response = await fetch(get("sound").dataset[key], {
               signal: controller.signal,
@@ -311,10 +320,10 @@
             clearTimeout(timer);
           }
         }
-        if (muted) done("tracks", "静音");
+        if (muted) done("tracks");
         else
           Promise.allSettled(["ride", "finale"].map(download)).then(() =>
-            done("tracks", audio.size === 2 ? null : "音乐暂缺"),
+            done("tracks"),
           );
         return { done, audio };
       })();
