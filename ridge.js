@@ -18,5 +18,11 @@ export const limit = 3;
 // Freeze the entry state, including splits and per-run awards. Retry time still counts.
 export function retryPass(entry, failed) {
   if (!entry || !failed.failed) throw new Error("No failed summit attempt");
-  return { ...structuredClone(entry), elapsed: failed.elapsed };
+  return {
+    ...structuredClone(entry),
+    elapsed: failed.elapsed,
+    strikes: 0,
+    safeFrom: entry.d,
+    hit: 0,
+  };
 }

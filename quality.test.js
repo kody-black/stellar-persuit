@@ -22,7 +22,10 @@ test("bounded simulation at four frame rates covers all courses and mirrors", ()
         }
         if (r.failed) assert.ok(r.strikes === 3 && r.d < finish && r.v === 0);
         else assert.equal(r.d, finish);
-        assert.equal(r.choices.length, 2);
+        assert.equal(
+          r.choices.length,
+          [395, 1130].filter((d) => r.d >= d).length,
+        );
         assert.ok(Number.isFinite(r.score));
       }
 });

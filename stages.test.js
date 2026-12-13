@@ -12,3 +12,20 @@ test("stage transitions and immutable ordered patterns", () => {
   assert.equal(events[0][0], 400);
   assert.deepEqual(structuredClone(result), result);
 });
+import { damage, recover } from "./stages.js";
+test("intro protection, invulnerability and recovery every 300 clean metres", () => {
+  const r = { d: 345, strikes: 0 };
+  damage(r);
+  assert.equal(r.strikes, 0);
+  r.d = 368;
+  damage(r);
+  r.hit = 0.5;
+  assert.equal(damage(r), false);
+  assert.equal(r.strikes, 1);
+  r.d = 667;
+  recover(r);
+  assert.equal(r.strikes, 1);
+  r.d = 668;
+  recover(r);
+  assert.equal(r.strikes, 0);
+});

@@ -1,6 +1,4 @@
-import { patterns } from "./stages.js";
-import { pass } from "./route-length.js";
-import { limit } from "./ridge.js";
+import { patterns, recover, damage } from "./stages.js";
 import { barrierScale } from "./ridge.js";
 import { reward, ignite } from "./rewards.js";
 import {
@@ -50,6 +48,7 @@ export function reset(mirror = 1, seed = 0) {
     lean: 0,
     hit: 0,
     strikes: 0,
+    safeFrom: 0,
     failed: false,
     choices: [],
     elapsed: 0,
@@ -174,6 +173,7 @@ export function tick(r, input, dt) {
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
   recordSplit(r, before);
+  recover(r);
   slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
@@ -235,13 +235,13 @@ export function tick(r, input, dt) {
       r.clearFlash = 0.75;
       reward(r, "vault");
     } else if (gap < 0) {
+      if (!damage(r)) continue;
       r.v *= 0.36;
       breakChain(r);
       r.meteor = 0;
       r.meter = Math.max(0, r.meter - 15);
       r.hit = 0.85;
-      if (at >= pass && ++r.strikes >= limit) {
-        r.failed = true;
+      if (r.failed) {
         r.v = 0;
       }
       r.paired = false;

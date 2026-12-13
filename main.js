@@ -1,5 +1,5 @@
 import { retryPass } from "./ridge.js";
-import { pass } from "./route-length.js";
+import { stops, stage } from "./stages.js";
 let entry = null;
 import { quiet } from "./route-length.js";
 import { wildlife } from "./wildlife.js";
@@ -143,8 +143,9 @@ function setMode(next) {
     $("h1").textContent = "未能登顶";
     $("#eyebrow").textContent = "GEMINIDS · " + Math.floor(r.d) + " m";
     $("#tag").textContent = "跟随星尘绕行，或起跳越障。";
-    $("#stats").textContent = "山口前得分保留 · 用时累计";
-    $("#start span").textContent = "从山口重试";
+    $("#stats").textContent =
+      stage(entry.d) + " · " + Math.floor(entry.d) + " m · 用时累计";
+    $("#start span").textContent = "从检查点重试";
     return;
   }
   const end = mode === "end";
@@ -193,7 +194,8 @@ function simulate(dt) {
   const { v, stars, boost, hit, spark, courses, flag, vertical } = r;
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
-  if (!entry && r.d >= pass) entry = structuredClone(r);
+  if (stops.some((at) => r.d >= at && (!entry || entry.d < at)))
+    entry = structuredClone(r);
   if (r.failed) {
     setMode("failed");
     return;

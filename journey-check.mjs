@@ -1,3 +1,5 @@
+import { jumping } from "./ridge-input.mjs";
+import { stops } from "./stages.js";
 import { names, sceneLength } from "./journey.js";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -20,7 +22,10 @@ try {
     await route.fulfill({
       response,
       body:
-        (await response.text()).replace("requestAnimationFrame(frame);", "") +
+        jumping(await response.text()).replace(
+          "requestAnimationFrame(frame);",
+          "",
+        ) +
         `
 window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);render();return {...r,mode,calls:renderer.info.render.calls,geometries:renderer.info.memory.geometries}}`,
     });
@@ -53,6 +58,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal((await go(1740)).flag, 9);
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
+  await page.evaluate(() => (window.jumpRidges = false));
   const failure = await go(2640);
   assert.equal(failure.mode, "failed");
   assert.equal(failure.strikes, 3);
@@ -68,15 +74,16 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   await page.tap("#start");
   const retry = await go(0);
   assert.equal(retry.mode, "ride");
-  assert.ok(retry.d >= 1720 && retry.d < 1721);
+  assert.ok(stops.some((d) => retry.d >= d && retry.d < d + 1));
   assert.equal(retry.elapsed, failure.elapsed);
-  for (const at of [1810, 1940, 2060, 2170, 2330, 2440]) {
+  for (const at of [492, 648, 965, 1480, 1810, 1940, 2060, 2170, 2330, 2440]) {
+    if (at < retry.d) continue;
     await go(at - 14);
     await page.tap("#jump");
   }
   const result = await go(2640);
   assert.equal(result.mode, "end");
-  assert.equal(result.strikes, 0);
+  assert.ok(result.strikes < 3);
   await go(2700, 320);
   await page.waitForSelector("#start");
   assert.deepEqual(

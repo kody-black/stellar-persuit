@@ -20,3 +20,23 @@ export function patterns(seed, mirror, events = []) {
     .sort((a, b) => a[0] - b[0])
     .map(([at, kind, x, width]) => ({ at, kind, x, width }));
 }
+export const stops = [300, 910, 1360, 1720, 2470];
+export const safeDistance = 300;
+export function recover(r) {
+  if (!r.strikes) {
+    r.safeFrom = r.d;
+    return;
+  }
+  if (r.d - r.safeFrom >= safeDistance) {
+    r.safeFrom = r.d;
+    r.strikes--;
+  }
+}
+export function damage(r) {
+  if (r.hit || r.failed) return false;
+  if (r.d >= 350) {
+    r.safeFrom = r.d;
+    if (++r.strikes === 3) r.failed = true;
+  }
+  return true;
+}
