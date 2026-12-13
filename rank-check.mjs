@@ -45,6 +45,7 @@ try {
         cs: data.run.cs,
       });
       if (writes === 1) return route.fulfill({ json: { error: "taken" } });
+      assert.equal(data.name, "星尘");
       return route.fulfill({
         json: {
           rows: [
@@ -117,6 +118,16 @@ try {
   await page.tap("#start");
   assert.equal(await page.evaluate(() => window.complete()), "end");
   assert.equal(writes, 3);
+  const name = page.locator("#riderName");
+  assert.equal(await name.inputValue(), "星尘");
+  assert.equal(await name.isEditable(), false);
+  await page.tap("#trophy");
+  await page.waitForSelector("#joinBoard button:enabled");
+  assert.equal(await name.isEditable(), false);
+  assert.equal(await page.isChecked("#sendBest"), false);
+  await page.tap("#joinBoard button");
+  await page.getByText(/个人最佳 · 第 1 名/).waitFor();
+  assert.equal(writes, 4);
   assert.deepEqual(errors, []);
   console.log("board passed");
 } finally {

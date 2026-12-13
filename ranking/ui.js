@@ -95,7 +95,7 @@ export function leaderboard() {
     placeForm();
     form.hidden = !run || submitted;
     $("autoRank").hidden = !run && !profile.name;
-    field.disabled = pending && retryWrite;
+    field.disabled = Boolean(profile.name) || (pending && retryWrite);
     form.querySelector("button").disabled = pending;
     check.disabled = pending;
     const retryFocused = document.activeElement === retry;
@@ -129,7 +129,7 @@ export function leaderboard() {
   async function load(write = false) {
     if (pending) return;
     const current = epoch;
-    const name = nickname(field.value);
+    const name = nickname(profile.name || field.value);
     if (write && (!name || !run)) {
       failure = "请用 2–12 位汉字、字母、数字或下划线";
       render();
@@ -172,6 +172,8 @@ export function leaderboard() {
           invalid: "成绩未通过核验",
         }[error.message] || "暂时无法连接";
       if (error.message === "taken") {
+        // A name can be reclaimed by another player after leaving the top 100.
+        delete profile.name;
         profile.auto = false;
         remember(profile);
         check.checked = false;

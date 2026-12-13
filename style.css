@@ -1321,6 +1321,13 @@ body:not([data-mode="home"], [data-mode="end"]) #trophy,
   font-size: 16px;
   color: white;
 }
+.join-row input:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--gold);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
 .join-row button {
   min-height: 44px;
   padding: 0 18px;
