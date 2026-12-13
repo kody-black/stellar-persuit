@@ -20,7 +20,12 @@ export function controls(getRide, active, pause, play, retry) {
   }
   const down = (...codes) => codes.some((c) => keys.has(c));
   addEventListener("keydown", (e) => {
-    if (!document.getElementById("options").hidden || e.repeat) return;
+    if (
+      !document.getElementById("sharing").hidden ||
+      !document.getElementById("options").hidden ||
+      e.repeat
+    )
+      return;
     if (
       e.code === "KeyR" &&
       !e.ctrlKey &&

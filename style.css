@@ -906,3 +906,89 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
 [data-mode="end"] header {
   justify-content: flex-end;
 }
+#sharing:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: #03132744;
+}
+body:has(#sharing:not([hidden])):is(
+    [data-mode="pause"],
+    [data-mode="home"],
+    [data-mode="failed"]
+  )
+  main {
+  visibility: hidden;
+}
+.share-card {
+  position: absolute;
+  right: var(--edge);
+  top: min(18cqh, 76px);
+  width: min(286px, 92cqw);
+  max-height: 80cqh;
+  overflow: auto;
+  touch-action: pan-y;
+  background: linear-gradient(145deg, #1d354dfc, #08182bf7);
+  border: 1px solid #ffffff40;
+  border-radius: 20px;
+  padding: 8px;
+  box-shadow: 0 16px 56px #00132466;
+}
+.share-card button {
+  background: transparent;
+  font: 500 15px sans-serif;
+  min-height: 46px;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
+.share-card > button:not(#dismiss) {
+  width: 100%;
+  justify-content: start;
+  padding: 0 16px;
+}
+.share-card button:is(:hover, :active) {
+  background: #ffffff12;
+}
+.share-card input {
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+  padding: 8px;
+}
+#dismiss {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 44px;
+  font-size: 25px;
+}
+#gameLink {
+  max-width: calc(100% - 44px);
+}
+#pictures {
+  color: var(--gold);
+}
+#pictures:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin-left: auto;
+}
+#pictures[aria-expanded="true"]:after {
+  transform: rotate(225deg);
+}
+#formats:not([hidden]) {
+  display: flex;
+  gap: 6px;
+}
+#formats button {
+  flex: 1;
+  background: #ffffff13;
+  border: 1px solid #ffffff24;
+}
+#formats button:active {
+  background: #ffffff35;
+}

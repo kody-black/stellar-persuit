@@ -1,3 +1,4 @@
+import { sharing } from "./share.js";
 import { retryPass } from "./ridge.js";
 import { stops, stage } from "./stages.js";
 let entry = null;
@@ -185,6 +186,23 @@ display(touch, input.clear, resize);
 $("#save").onclick = () => savePhoto($("#save"), time);
 const music = soundtrack($("#sound"));
 import { settings } from "./settings.js";
+sharing(
+  () => mode,
+  setMode,
+  (button, scored) => {
+    savePhoto(
+      button,
+      time,
+      scored ? r : null,
+      mode === "end"
+        ? null
+        : () => {
+            renderer.render(scene, camera);
+            return ctx.canvas;
+          },
+    );
+  },
+);
 const preferences = settings(() => mode, setMode);
 
 function simulate(dt) {

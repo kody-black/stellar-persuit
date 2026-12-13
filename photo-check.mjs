@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-export async function checkDownload(page, name) {
+export async function checkDownload(page, name, selector = "#save") {
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    page.click("#save"),
+    page.click(selector),
   ]);
   assert.match(file.suggestedFilename(), /^Geminids-\d+\.png$/);
   const path = "/tmp/" + name + ".png";

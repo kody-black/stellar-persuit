@@ -60,6 +60,16 @@
         >STELLAR PURSUIT
       </div>
       <nav>
+        <button
+          id="share"
+          aria-label="分享"
+          aria-haspopup="dialog"
+          aria-controls="sharing"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2" />
+          </svg>
+        </button>
         <button id="settings" aria-label="骑行设置">
           <svg viewBox="0 0 24 24">
             <path d="M3 7h8m5 0h5M3 17h4m5 0h9" />
@@ -88,6 +98,19 @@
         </button>
       </nav>
     </header>
+    <div id="sharing" hidden role="dialog" aria-label="分享" aria-modal="true">
+      <div class="share-card">
+        <button id="gameLink">复制游戏链接</button>
+        <button id="repoLink">复制 GitHub 仓库链接</button>
+        <input hidden aria-label="手动复制链接" readonly />
+        <button id="pictures" aria-expanded="false">保存截图</button>
+        <div hidden id="formats">
+          <button id="clean"><span>纯净版</span></button>
+          <button id="scored"><span>带成绩</span></button>
+        </div>
+        <button id="dismiss" aria-label="关闭分享">×</button>
+      </div>
+    </div>
     <main>
       <div class="label"><i></i><span id="eyebrow">GEMINIDS · 12.14</span></div>
       <h1>追星之旅</h1>

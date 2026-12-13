@@ -1,3 +1,4 @@
+import { ridePhoto, stamp } from "./share.js";
 import { lakeside } from "./lakeside.js";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const twins = [
@@ -124,22 +125,25 @@ export function nightSource() {
     ? img
     : document.querySelector("#night-backup");
 }
-export function savePhoto(button, time) {
+export function savePhoto(button, time, result, capture) {
   const canvas = document.createElement("canvas");
   canvas.width = 1920;
   canvas.height = 1080;
   const c = canvas.getContext("2d");
   const label = button.querySelector("span");
+  const original = label.textContent;
   button.disabled = true;
   function finish(ok) {
     label.textContent = ok ? "已生成" : "重试保存";
     setTimeout(() => {
       button.disabled = false;
-      label.textContent = "保存截图";
+      label.textContent = original;
     }, 1300);
   }
   try {
-    shower(c, time, { stars: 1 });
+    if (capture) ridePhoto(c, capture());
+    else shower(c, time, { stars: 1 });
+    if (result) stamp(c, result);
     canvas.toBlob((blob) => {
       if (!blob) return finish(false);
       const link = document.createElement("a");
