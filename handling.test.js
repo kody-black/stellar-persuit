@@ -52,3 +52,13 @@ test("night descent links both ramps at minimum sensitivity and sprint speed", (
   assert.ok(peak > 1.24);
   assert.equal(r.doubleLand, true);
 });
+test("centred gate extends sprint once without duplicating gate points", () => {
+  for (const x of [2, 2.65]) {
+    const r = { ...reset(), v: 25, d: 669.8, x };
+    for (let i = 0; i < 3; i++) tick(r, { pedal: true, turn: 0 }, 1 / 60);
+    assert.equal(r.gates, 1);
+    assert.equal(r.bullseyes, x === 2 ? 1 : 0);
+    assert.equal(r.boost > 2, x === 2);
+    assert.equal(r.score, 250);
+  }
+});

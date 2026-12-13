@@ -183,13 +183,20 @@ function simulate(dt) {
     phase += dt * Math.min(r.meteor || r.boost ? 13 : 10.4, r.v * 0.68);
   tuck += ((r.meteor || r.boost ? 1 : 0) - tuck) * (1 - Math.exp(-6 * dt));
   if (r.hit > hit) chime(music.audio, 85);
-  else if (r.spark > spark) flourish(music.audio, r.streak);
-  else if (r.courses > courses) chime(music.audio, 1568);
+  else if (r.spark > spark) {
+    if (r.move === "擦身") sweep(music.audio, true);
+    flourish(music.audio, r.streak);
+  } else if (r.courses > courses) chime(music.audio, 1568);
   else if (r.flag > flag && r.flagHit) chime(music.audio, 1046);
   else if (!vertical && r.vertical > 0) chime(music.audio, 784);
   else if (r.boost > boost && r.d < 1710) sweep(music.audio);
   else if (r.stars > stars)
-    chime(music.audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
+    chime(
+      music.audio,
+      [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][
+        Math.min(8, r.combo - 1)
+      ],
+    );
   if (r.d === finish) {
     finishSpeed = v;
     setMode("end");

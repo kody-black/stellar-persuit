@@ -30,6 +30,7 @@ export function touchdown(r) {
   r.perfect = r.precision && !r.hit && r.v >= 12 && (!r.manual || r.vault);
   if (r.perfect) {
     r.precise++;
+    r.v = Math.min(36, r.v + 2.5);
     reward(r, "perfect");
     r.boost = Math.max(r.boost, 1.15);
     trick(r, "精准落地");

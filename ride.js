@@ -58,6 +58,7 @@ export function reset(mirror = 1, seed = 0) {
     boost: 0,
     flash: 0,
     gates: 0,
+    bullseyes: 0,
     height: 0,
     vertical: 0,
     land: 0,
@@ -197,6 +198,11 @@ export function tick(r, input, dt) {
       r.boost = Math.max(2, r.boost);
       r.gates++;
       reward(r, "gate");
+      if (Math.abs(item.x - r.x) <= 0.48) {
+        r.bullseyes++;
+        r.boost = Math.min(3, r.boost + 0.55);
+        trick(r, "穿心");
+      }
     } else {
       r.stars++;
       r.best = Math.max(++r.combo, r.best);
