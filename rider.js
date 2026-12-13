@@ -41,6 +41,7 @@ export function cyclist() {
   function rod(c, a, b, r) {
     return connect(part(tube, c, 0, 0, 0), a, b, r);
   }
+  const wheels = [];
   for (const z of [-0.56, 0.56]) {
     for (const [radius, w, c] of [
       [0.336, 0.032, black],
@@ -63,7 +64,14 @@ export function cyclist() {
     }
     let g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(points, 3));
-    bike.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: gray })));
+    g.translate(0, -0.37, -z);
+    const spokes = new T.LineSegments(
+      g,
+      new T.LineBasicMaterial({ color: gray, transparent: true }),
+    );
+    spokes.position.set(0, 0.37, z);
+    bike.add(spokes);
+    wheels.push(spokes);
   }
   const crank = [0, 0.32, 0.05],
     seat = [0, 0.93, 0.19],
@@ -129,11 +137,10 @@ export function cyclist() {
       cuff = part(tube, ivory, 0, 0, 0);
     const elbow = oval(black, 0, 0, 0, 0.055, 0.061, 0.059);
     arms.push((sway, tuck) => {
-      const shoulder = [
-        s * 0.174 + sway,
-        1.388 - tuck * 0.065,
-        -0.232 - tuck * 0.048,
-      ];
+      const shoulder = new T.Vector3(s * 0.174, 0.388, -0.372)
+        .applyQuaternion(torso.quaternion)
+        .add(torso.position)
+        .toArray();
       const joint = [s * 0.268 + sway * 0.45, 1.14 - tuck * 0.05, -0.258];
       elbow.position.set(...joint);
       connect(arm, joint, shoulder, 0.078);
@@ -152,8 +159,8 @@ export function cyclist() {
     const shoe = oval(ivory, 0, 0, 0, 0.057, 0.052, 0.137);
     const heel = box(0x22c7c2, 0, 0, 0, 0.071, 0.036, 0.055);
     const pedal = part(tube, gray, 0, 0, 0);
-    legs.push((phase) => {
-      const { hip, knee, foot } = legPose(phase, s);
+    legs.push((phase, lift) => {
+      const { hip, knee, foot } = legPose(phase, s, lift);
       connect(thigh, knee, hip, 0.097);
       connect(shin, foot, knee, 0.063);
       connect(
@@ -169,7 +176,7 @@ export function cyclist() {
     });
   }
   bake(bike, rigid);
-  oval(0x151d31, 0, 1, 0.146, 0.186, 0.121, 0.157);
+  const pelvis = oval(0x151d31, 0, 1, 0.146, 0.186, 0.121, 0.157);
   // Loft the jersey through elliptical sections following the rider's spine.
   const torso = new T.Group();
   torso.position.set(0, 1, 0.14);
@@ -281,12 +288,19 @@ export function cyclist() {
   lamp.material.emissive.set(0xff3322);
   return {
     bike,
-    pedal(phase, tuck, lean) {
-      const sway = 0.012 * Math.sin(phase) + lean * 0.022;
+    pedal(phase, pose, lean, distance, speed) {
+      const { lift, rock, fold } = pose;
+      for (const wheel of wheels) {
+        wheel.rotation.x = -distance / 0.368;
+        wheel.material.opacity = 0.78 - 0.56 * Math.min(1, speed / 27);
+      }
+      const sway = rock + lean * 0.027;
+      torso.position.set(0, 1 + lift, 0.14 - lift);
+      pelvis.position.set(0, 1 + lift, 0.146 - lift);
       torso.rotation.z = -sway / 0.4;
-      torso.rotation.x = -tuck * 0.145;
-      for (const arm of arms) arm(sway, tuck);
-      for (const leg of legs) leg(phase);
+      torso.rotation.x = -fold * 0.177;
+      for (const arm of arms) arm(sway, fold);
+      for (const leg of legs) leg(phase, lift);
     },
   };
 }

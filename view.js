@@ -1,3 +1,4 @@
+import { posture } from "./pose.js";
 import { meteorTail } from "./tail.js";
 import { path } from "./course.js";
 import { curvature } from "./corners.js";
@@ -40,7 +41,16 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);
     shadow.rotation.z = -heading;
     const compression = landingResponse(r.land);
-    pedal(phase, tuck + (1 - tuck) * 0.26 * compression, lean);
+    const pose = posture(
+      phase,
+      slope,
+      velocity,
+      clamp(r.height),
+      compression,
+      tuck,
+      shot?.sky ?? 0,
+    );
+    pedal(phase, pose, lean, d, velocity);
     const angle =
       0.035 + Math.atan((elevation(d + 14) - elevation(d - 6)) / 20) * 0.85;
     const speed = reduced.matches
