@@ -1,3 +1,4 @@
+import { pavement } from "./pavement.js";
 import { scenery, ribbon } from "./scenery.js";
 import { slots } from "./journey.js";
 import { roadEvents } from "./event-art.js";
@@ -61,12 +62,47 @@ function asphalt(g, w, h) {
     g.fillStyle = rand() > 0.38 ? "#14253842" : "#aec4d72a";
     g.fillRect(x, y, rand() * 18, rand() * 4);
   }
+  // Taper the dirt at the road edges and darken the tyre tracks.
+  for (const side of [0, w]) {
+    const edge = g.createLinearGradient(side, 0, side === 0 ? 85 : w - 85, 0);
+    edge.addColorStop(0, "#191d21cf");
+    edge.addColorStop(1, "#15151b00");
+    g.fillStyle = edge;
+    g.fillRect(0, 0, w, h);
+  }
+  for (let x = w / 8; x < w; x += w / 4) {
+    const stripe = g.createLinearGradient(x - 55, 0, x + 55, 0);
+    stripe.addColorStop(0, "#0d162200");
+    stripe.addColorStop(0.5, "#09132750");
+    stripe.addColorStop(1, "#0d162200");
+    g.fillStyle = stripe;
+    g.fillRect(x - 55, 0, 110, h);
+  }
+  g.strokeStyle = "#091520aa";
+  g.lineWidth = 1.6;
+  for (let j = 0; j < 6; j++) {
+    g.beginPath();
+    for (let k = 0; k < 14; k++)
+      g.lineTo(
+        (j * 127 + 41 + k * 4 + Math.sin(k * 14) * 7) % 820,
+        j * 109 + 8 * k + Math.cos(k * 11) * 5,
+      );
+    g.stroke();
+  }
   for (let x of [38, w - 38]) {
     g.fillStyle = "#c8cec6";
     g.fillRect(x - 4, 0, 8, h);
   }
   g.fillStyle = "#ffe4aa";
   g.fillRect(w / 2 - 5, 0, 10, h * 0.42);
+  for (let i = 0; i < 700; i++)
+    ((g.fillStyle = "#31425469"),
+      g.fillRect(
+        [38, w - 38, w / 2][i % 3] + Math.sin(i) * 5,
+        (i * 43) % h,
+        1 + (i % 3),
+        2 + (i % 9),
+      ));
   for (let i = 0; i < 170000; i++) {
     g.fillStyle = rand() > 0.5 ? "#ffffff2a" : "#05101c60";
     g.fillRect(rand() * w, rand() * h, 2, 2);
@@ -103,11 +139,7 @@ export function landscape(scene) {
     new T.MeshBasicMaterial({ toneMapped: false, ...props });
   const road = texture(768, 768, asphalt);
   road.wrapT = T.RepeatWrapping;
-  const asphaltMat = new T.MeshPhongMaterial({
-    map: road,
-    specular: 0x84705c,
-    shininess: 32,
-  });
+  const { mat: asphaltMat, update: wetRoad } = pavement(road);
   const box = new T.BoxGeometry();
   function block(parent, color, x, y, z, w, h, d) {
     let m = new T.Mesh(box, basic({ color }));
@@ -615,7 +647,8 @@ export function landscape(scene) {
     }
     return { at, x, group, odd, lane };
   });
-  return (r, t) => {
+  return (r, t, rain) => {
+    wetRoad(rain);
     drawEvents(r);
     for (const [group, f] of junctions)
       group.visible = r.d > f - 210 && r.d < f + branchLength + 12;

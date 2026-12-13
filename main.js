@@ -220,7 +220,8 @@ function render() {
     follow,
     pace,
   });
-  if (!shot || shot.opacity > 0) drawTerrain(shot ? { ...r, d } : r, time);
+  if (!shot || shot.opacity > 0)
+    drawTerrain(shot ? { ...r, d } : r, time, rain);
   if (dirty || mode === "ride" || shot?.opacity > 0) {
     renderer.render(scene, camera);
     dirty = false;
