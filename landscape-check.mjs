@@ -1,3 +1,4 @@
+import { checkDownload } from "./photo-check.mjs";
 import { jumping } from "./ridge-input.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -92,14 +93,13 @@ try {
   await ride(971);
   await page.screenshot({ path: "/tmp/land-ride.jpg" });
   assert.equal((await ride(2640)).mode, "end");
-  await page.waitForSelector("#watch");
+  await page.waitForSelector("#save");
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelector("#watch")).opacity === "1",
+    () => getComputedStyle(document.querySelector("#save")).opacity === "1",
   );
   await page.screenshot({ path: "/tmp/land-end.jpg" });
-  await tap("#watch");
-  assert.ok(await page.locator("main").isHidden());
-  await tap("#watch");
+  await checkDownload(page, "landscape-check");
+  assert.ok(await page.locator("main").isVisible());
   await tap("#start");
   assert.equal((await ride(0)).mode, "ride");
   await tap("#settings");
@@ -110,7 +110,7 @@ try {
   assert.ok(replay.boost > 0);
   assert.deepEqual(errors, []);
   console.log(
-    "Landscape fallback, drag, rotate, finale, watch and replay passed",
+    "Landscape fallback, drag, rotate, finale, photo and replay passed",
   );
 } finally {
   await browser.close();

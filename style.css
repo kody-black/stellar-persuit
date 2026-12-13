@@ -299,7 +299,7 @@ aside {
 #sky img.ready {
   opacity: var(--mix, 1);
 }
-[data-mode="end"].revealing :is(main, header, #watch, #shade) {
+[data-mode="end"].revealing :is(main, header, #shade) {
   visibility: hidden;
   animation: none;
 }
@@ -577,36 +577,11 @@ body.rotated {
 #full[aria-pressed="true"] svg {
   transform: scale(0.78);
 }
-#watch {
-  display: none;
-}
-[data-mode="end"] #watch {
-  display: flex;
-  position: absolute;
-  right: 5%;
-  bottom: max(5%, env(safe-area-inset-bottom));
-  background: #05152566;
-  border: 1px solid #ffffff55;
-  border-radius: 24px;
-  height: 44px;
-  padding: 0 18px;
-  font-size: 13px;
-  z-index: 3;
-}
-[data-mode="end"] :is(main, #watch) {
+[data-mode="end"] main {
   animation: arrive 0.85s both;
 }
 [data-mode="end"] #shade {
   background: linear-gradient(20deg, #040f22bf, transparent 52%);
-}
-[data-mode="end"].watching :is(main, header, #shade) {
-  visibility: hidden;
-}
-[data-mode="end"].watching #watch {
-  background: transparent;
-  border: none;
-  color: #fff9;
-  animation: none;
 }
 @keyframes arrive {
   from {
@@ -641,14 +616,10 @@ body.rotated {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-mode="end"] :is(main, #watch) {
+  [data-mode="end"] main {
     animation: none;
   }
 }
-[data-mode="end"].watching main {
-  visibility: hidden !important;
-}
-
 .touch #sky img {
   object-position: 60% calc(59% - 12cqh);
 }
@@ -889,4 +860,46 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
 }
 [data-mode="failed"] #tag {
   max-width: 80cqw;
+}
+#tag:empty,
+#save,
+[data-mode="end"] .brand,
+[data-mode="end"] #settings {
+  display: none;
+}
+[data-mode="end"] #save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 58px;
+  padding: 0 23px;
+  border: 1px solid #e6f2ff80;
+  border-radius: 32px;
+  background: #07152794;
+  color: #f3faff;
+  font: bold 16px sans-serif;
+}
+#save svg {
+  width: 19px;
+  height: 19px;
+}
+[data-mode="end"] #stats {
+  color: #f8f9ff;
+  line-height: 1.5;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+[data-mode="end"] #start {
+  margin-top: 20px;
+}
+@container (max-height:550px) or (max-width:700px) {
+  [data-mode="end"] #save {
+    height: 46px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+  [data-mode="end"] #start {
+    margin-top: 12px;
+  }
 }

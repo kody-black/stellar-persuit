@@ -102,3 +102,43 @@ export function shower(ctx, time, shot) {
   }
   ctx.restore();
 }
+
+export function nightSource() {
+  const img = document.querySelector("#sky img:last-child");
+  return img.classList.contains("ready")
+    ? img
+    : document.querySelector("#night-backup");
+}
+export function savePhoto(button, time) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1920;
+  canvas.height = 1080;
+  const c = canvas.getContext("2d");
+  const label = button.querySelector("span");
+  button.disabled = true;
+  function finish(ok) {
+    label.textContent = ok ? "已生成" : "重试保存";
+    setTimeout(() => {
+      button.disabled = false;
+      label.textContent = "保存截图";
+    }, 1300);
+  }
+  try {
+    c.drawImage(nightSource(), 0, 0, canvas.width, canvas.height);
+    shower(c, time, { stars: 1 });
+    canvas.toBlob((blob) => {
+      if (!blob) return finish(false);
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = "Geminids-" + Date.now() + ".png";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      finish(true);
+    }, "image/png");
+  } catch {
+    finish(false);
+  }
+}

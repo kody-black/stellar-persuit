@@ -20,7 +20,7 @@ import { objectives } from "./badges.js";
 import { soundtrack } from "./music.js";
 
 import { display } from "./display.js";
-import { shower } from "./finale.js";
+import { shower, savePhoto } from "./finale.js";
 import { chime, results, flourish, sweep } from "./feedback.js";
 import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
@@ -126,7 +126,7 @@ function setMode(next) {
   music.change(mode === "failed" ? "pause" : mode);
   dirty = true;
   input.clear();
-  document.body.classList.remove("watching", "revealing");
+  document.body.classList.remove("revealing");
   if (mode !== "end") {
     renderer.domElement.style.opacity = "";
     $("#sky").style.removeProperty("--lift");
@@ -135,26 +135,22 @@ function setMode(next) {
     arrival = time;
     document.body.classList.add("revealing");
     results(r, finishTime(r, reference));
-    $("#stats").textContent += "\n" + objectives(r);
+
     chime(music.audio, 659);
   } else $("#stats").textContent = next === "pause" ? objectives(r) : "";
   if (mode === "ride") return;
   if (mode === "failed") {
     $("h1").textContent = "未能登顶";
     $("#eyebrow").textContent = "GEMINIDS · " + Math.floor(r.d) + " m";
-    $("#tag").textContent = "已碰撞三次。跟随星尘绕行，或起跳越过路障。";
-    $("#stats").textContent = "回到 1,720 米 · 保留山口前得分，计时累计";
+    $("#tag").textContent = "跟随星尘绕行，或起跳越障。";
+    $("#stats").textContent = "山口前得分保留 · 用时累计";
     $("#start span").textContent = "从山口重试";
     return;
   }
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
-  $("#tag").textContent = end
-    ? "双子座流星雨 · 观星峰  2,640 m"
-    : touch
-      ? "轻触下方按钮继续"
-      : "Esc 继续 · R 重新开始";
+  $("#tag").textContent = end ? "" : touch ? "" : "Esc 继续 · R 重新开始";
   $("#start span").textContent = end ? "再骑一次" : "继续骑行";
 }
 function freshRide(layout) {
@@ -163,7 +159,7 @@ function freshRide(layout) {
   r = reset(layout, seed);
   reference = bestRun(layout, r.seed);
   pace = follow = phase = tuck = arrival = 0;
-  $("#watch").textContent = "静静观星";
+
   setMode("ride");
 }
 function retry() {
@@ -185,14 +181,11 @@ function play() {
 $("#start").onclick = play;
 $("#pause").onclick = () => setMode("pause");
 display(touch, input.clear, resize);
-$("#watch").onclick = () => {
-  const watching = document.body.classList.toggle("watching");
-  $("#watch").textContent = watching ? "显示成绩" : "静静观星";
-};
+$("#save").onclick = () => savePhoto($("#save"), time);
 const music = soundtrack($("#sound"));
 import { settings } from "./settings.js";
 const preferences = settings(() => mode, setMode);
-$("#stats").textContent = objectives(r);
+
 function simulate(dt) {
   if (mode !== "pause" && mode !== "failed") time += dt;
 

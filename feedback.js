@@ -6,20 +6,10 @@ export function results(r, time) {
   try {
     const best = Number(localStorage.getItem("stellar-best") || 0);
     if (r.score > best) localStorage.setItem("stellar-best", r.score);
-    record = r.score > best ? " · 新纪录" : " · 最佳 " + best;
+    record = r.score > best ? " · 新纪录" : "";
   } catch {}
   $("stats").textContent =
-    r.score +
-    " 分" +
-    record +
-    "\n" +
-    time +
-    "\n" +
-    r.stars +
-    " 星尘  ·  " +
-    r.best +
-    " 连击" +
-    (r.bursts ? " · " + r.bursts + " 次流星" : "");
+    r.score.toLocaleString() + " 分" + record + "\n" + time;
 }
 export function hud(r, touch, auto) {
   $("score").textContent = "✦ " + r.score.toLocaleString();
@@ -47,17 +37,19 @@ export function hud(r, touch, auto) {
     if (text.textContent !== label) text.textContent = label;
     $("boost").style.setProperty("--fill", r.energy * 20 + "%");
   }
-  $("hint").textContent = r.meteor
-    ? "流星 " + r.meteor.toFixed(1) + " s"
-    : r.boost
-      ? "疾风冲刺 " + r.boost.toFixed(1) + " s"
-      : r.energy === 5
-        ? auto
-          ? "自动冲刺就绪"
-          : touch
-            ? "轻触冲刺"
-            : "Shift 冲刺"
-        : "星尘 " + r.energy + " / 5";
+  $("hint").textContent = touch
+    ? ""
+    : r.meteor
+      ? "流星 " + r.meteor.toFixed(1) + " s"
+      : r.boost
+        ? "冲刺 " + r.boost.toFixed(1) + " s"
+        : r.energy === 5
+          ? auto
+            ? "自动冲刺就绪"
+            : touch
+              ? "轻触冲刺"
+              : "Shift 冲刺"
+          : "星尘 " + r.energy + " / 5";
 }
 export function chime(audio, pitch, delay = 0) {
   if (audio?.state !== "running") return;
