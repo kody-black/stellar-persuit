@@ -43,8 +43,8 @@ try {
   await step(25);
   assert.ok(await page.isDisabled("#start"));
   await page.screenshot({ path: "/tmp/loader-25.jpg" });
-  moduleGate.resolve();
-  await step(75);
+  audioGate.resolve();
+  await step(50);
   await page.keyboard.press("w");
   await page.evaluate(() => document.querySelector("#start").click());
   assert.equal(await page.getAttribute("body", "data-mode"), "home");
@@ -60,11 +60,11 @@ try {
     before,
   );
   assert.ok((await progress()) < 100);
-  await page.screenshot({ path: "/tmp/loader-75.jpg" });
-  audioGate.resolve();
+  await page.screenshot({ path: "/tmp/loader-50.jpg" });
+  moduleGate.resolve();
   await step(100);
   await page.tap("#start");
-  await page.waitForSelector('[data-playing="ride"]');
+  await page.waitForSelector('[data-playing="ride"]', { state: "attached" });
   assert.equal(loads, 1);
   assert.deepEqual(errors, []);
   await page.close();
@@ -84,6 +84,28 @@ try {
   assert.doesNotMatch(await fallback.textContent("#loading"), /备用|暂缺|静音/);
   await fallback.keyboard.press("w");
   assert.equal(await fallback.getAttribute("body", "data-mode"), "ride");
+  await fallback.close();
+  const timeout = await browser.newPage({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+  });
+  let requests = 0;
+  const blocked = Promise.withResolvers();
+  await timeout.route("**/after-rain.mp3", async (route) => {
+    if (++requests === 1) await blocked.promise;
+    await route.continue();
+  });
+  await timeout.goto(url, { waitUntil: "domcontentloaded" });
+  await timeout.waitForSelector("#start:enabled");
+  assert.equal(requests, 1);
+  assert.equal(
+    await timeout.evaluate(() => window.boot.audio.has("ride")),
+    false,
+  );
+  blocked.resolve();
+  await timeout.tap("#start");
+  await timeout.waitForSelector('[data-playing="ride"]', { state: "attached" });
+  assert.equal(requests, 2);
   console.log("Progress, input gate, audio reuse, retry and fallback passed");
 } finally {
   await browser.close();

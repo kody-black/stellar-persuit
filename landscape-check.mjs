@@ -106,9 +106,11 @@ try {
   assert.ok(await page.locator("main").isVisible());
   await tap("#start");
   assert.equal((await ride(0)).mode, "ride");
+  await tap("#pause");
   await tap("#settings");
   await tap("#auto");
   await tap("#done");
+  await tap("#start");
   const replay = await ride(79);
   assert.equal(replay.mirror, -1);
   assert.ok(replay.boost > 0);

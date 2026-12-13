@@ -44,7 +44,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, frames]);
   const shot = (name) => page.screenshot({ path: "/tmp/v9-" + name + ".jpg" });
   await page.tap("#start");
-  await page.waitForSelector("[data-playing=ride]");
+  await page.waitForSelector("[data-playing=ride]", { state: "attached" });
   await go(302);
   await page.keyboard.down("a");
   await go(330, 21);
@@ -77,7 +77,11 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(await page.innerText("#meteor span"), "流星 ×2");
   await shot("meteor");
   await page.waitForFunction(() => window.accent?.value > 0.04);
+  await page.tap("#pause");
+  await page.tap("#settings");
   await page.tap("#sound");
+  await page.tap("#done");
+  await page.tap("#start");
   const count = await page.evaluate(() => window.notes.length);
   await page.keyboard.press("r");
   await go(20);

@@ -107,7 +107,8 @@ nav button {
   border: 1px solid #ffffff55;
   background: #0f213457;
 }
-nav svg {
+nav svg,
+#sound svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -1075,4 +1076,46 @@ body:not(.loading) #loading {
 }
 body:not([data-mode="home"]) #loading {
   display: none;
+}
+
+/* Keep the two in-ride actions stable, even if fullscreen isn't available. */
+body:not([data-mode="end"]) nav #sound,
+[data-mode="ride"] nav :is(#share, #settings) {
+  display: none;
+}
+[data-mode="ride"] nav {
+  gap: 2px;
+  background: #081a30a6;
+  border: 1px solid #ffffff40;
+  border-radius: 26px;
+}
+[data-mode="ride"] nav button {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+}
+[data-mode="ride"] nav button:active {
+  background: #ffffff26;
+}
+[data-mode="ride"] nav svg {
+  width: 22px;
+  height: 22px;
+}
+.settings-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-title b {
+  margin: 0;
+}
+.settings-title #sound {
+  flex: none;
+  width: 44px;
+  border-radius: 50%;
+  color: #ffdb9e;
+}
+.settings-title #sound[aria-pressed="false"] {
+  color: #c6d6e9;
 }

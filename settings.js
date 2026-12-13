@@ -24,6 +24,7 @@ export function settings(mode, setMode) {
   $("settings").onclick = () => {
     resume = mode() === "ride";
     if (resume) setMode("pause");
+    panel.querySelector(".settings-title").append($("sound"));
     panel.hidden = false;
     background.forEach((el) => (el.inert = true));
     levels[prefs.level - 1].focus();
@@ -32,6 +33,7 @@ export function settings(mode, setMode) {
   $("defaults").onclick = () => update(3, false);
   $("auto").onclick = () => update(prefs.level, !prefs.auto);
   function close() {
+    $("full").before($("sound"));
     panel.hidden = true;
     background.forEach((el) => (el.inert = false));
     $("settings").focus();

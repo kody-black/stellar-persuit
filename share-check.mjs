@@ -18,6 +18,9 @@ try {
   await page.waitForFunction(
     () => document.querySelector("progress").value > 5,
   );
+  assert.equal(await page.locator("nav button:visible").count(), 2);
+  await page.screenshot({ path: "/tmp/ride-L3.jpg" });
+  await page.tap("#pause");
   await page.tap("#share");
   const mode = () => page.getAttribute("body", "data-mode");
   assert.equal(await mode(), "pause");
@@ -40,8 +43,7 @@ try {
   for (const id of ["clean", "scored"])
     await checkDownload(page, "ride-" + id, "#" + id);
   await page.keyboard.press("Escape");
-  assert.equal(await mode(), "ride");
-  await page.tap("#pause");
+  assert.equal(await mode(), "pause");
   await page.tap("#share");
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),

@@ -62,16 +62,24 @@ try {
   await silent();
   await page.tap("#start");
   await audible();
+  await page.tap("#pause");
+  await page.tap("#settings");
   await page.tap("#sound");
+  await page.tap("#done");
+  await page.tap("#start");
   await silent();
+  await page.tap("#pause");
+  await page.tap("#settings");
   await page.tap("#sound");
+  await page.tap("#done");
+  await page.tap("#start");
   await audible();
   assert.equal(await page.evaluate(() => window.bands.length), 2);
   await page.goto("about:blank");
   await page.context().setOffline(true);
   await page.setContent(readFileSync("dist/Stellar-Pursuit.html", "utf8"));
   await page.tap("#start");
-  await page.waitForSelector("[data-playing=ride]");
+  await page.waitForSelector("[data-playing=ride]", { state: "attached" });
   await page.waitForFunction(
     () => document.querySelectorAll("#sky img.ready").length === 2,
   );
