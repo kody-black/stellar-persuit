@@ -1,23 +1,4 @@
 import { center } from "./mountain.js";
-// Only reveal a complete frame. A rejected decode can still be a valid loaded image.
-async function prepare(image) {
-  const loaded = new Promise((resolve) => {
-    if (image.complete) return resolve();
-    for (const event of ["load", "error"])
-      image.addEventListener(event, resolve, { once: true });
-  });
-  try {
-    await image.decode();
-  } catch {
-    await loaded;
-  }
-  if (!image.naturalWidth && image.dataset.fallback) {
-    image.src = image.dataset.fallback;
-    delete image.dataset.fallback;
-    return prepare(image);
-  }
-  if (image.naturalWidth) image.classList.add("ready");
-}
 // Independent of image requests and decoding. A late night texture can fade
 // over this star field without ever revealing the overcast layer again.
 function starField() {
@@ -78,7 +59,6 @@ export function createSky() {
   const layers = [...document.querySelectorAll("#sky img")];
   const backup = starField();
   const hills = foothills();
-  layers.forEach(prepare);
   let previous = -1;
   return (night, d, rain, reduced) => {
     hills(d, night, rain, reduced);

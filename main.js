@@ -169,6 +169,7 @@ function retry() {
 }
 $("#retry").onclick = retry;
 function play() {
+  if ($("#start").disabled) return;
   if (mode === "failed") {
     r = retryPass(entry, r);
     follow = r.x;
@@ -311,7 +312,9 @@ function render() {
     rideHud(r, touch, preferences.auto, ctx, reference);
   }
 }
+window.boot.done("course");
 let last = performance.now();
+let firstFrame = true;
 function frame(now) {
   let dt = clamp((now - last) / 1000, 0, 0.25);
   last = now;
@@ -324,6 +327,10 @@ function frame(now) {
   }
   advance(dt, simulate);
   render();
+  if (firstFrame) {
+    firstFrame = false;
+    requestAnimationFrame(() => window.boot.done("firstFrame"));
+  }
   sample?.(r, renderer);
   requestAnimationFrame(frame);
 }

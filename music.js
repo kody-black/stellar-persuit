@@ -20,11 +20,16 @@ export function soundtrack(button) {
   }
   function load(key) {
     if (!buffers.has(key)) {
-      const data = fetch(button.dataset[key])
-        .then((response) => {
-          if (!response.ok) throw Error("Soundtrack unavailable");
-          return response.arrayBuffer();
-        })
+      const stored = window.boot.audio.get(key);
+      window.boot.audio.delete(key);
+      const data = (
+        stored
+          ? Promise.resolve(stored)
+          : fetch(button.dataset[key]).then((response) => {
+              if (!response.ok) throw Error("Soundtrack unavailable");
+              return response.arrayBuffer();
+            })
+      )
         .then((bytes) => ctx.decodeAudioData(bytes))
         .catch((error) => {
           buffers.delete(key);

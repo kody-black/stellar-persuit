@@ -10,7 +10,7 @@
     <title>追星之旅 · Stellar Pursuit</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
-  <body data-mode="home">
+  <body data-mode="home" class="loading">
     <script>
       if (
         matchMedia("(pointer: coarse)").matches ||
@@ -117,7 +117,7 @@
       <p id="tag">骑过漫长的雨夜，追逐双子座流星雨。</p>
       <div id="stats"></div>
       <div class="ride-actions">
-        <button id="start">
+        <button id="start" disabled>
           <svg viewBox="0 0 20 20">
             <path d="M4 2L18 10 4 18Z" fill="currentColor" /></svg
           ><span>开始骑行</span></button
@@ -218,6 +218,107 @@
         </div>
       </div>
     </div>
+    <div id="loading">
+      <div id="milestones" aria-live="polite">
+        <span id="skies">天空</span><span id="tracks">音乐</span>
+        <span id="course">赛道</span><span id="firstFrame">画面</span>
+        <b>0%</b>
+      </div>
+      <div role="progressbar" aria-label="游戏加载" aria-valuenow="0">
+        <i></i>
+      </div>
+      <button id="reload" hidden>重新加载</button>
+    </div>
+    <script>
+      // Run before the deferred 3D module graph arrives, including in the offline file.
+      window.boot = (() => {
+        const get = (id) => document.getElementById(id);
+        const bar = get("loading").querySelector('[role="progressbar"]');
+        const pending = new Set(["skies", "tracks", "course", "firstFrame"]);
+        function done(id, fallback) {
+          if (!pending.delete(id)) return;
+          const label = get(id);
+          if (fallback) label.textContent = fallback;
+          label.classList.add("loaded");
+          const value = (4 - pending.size) * 25;
+          bar.setAttribute("aria-valuenow", value);
+          bar.firstElementChild.style.width = value + "%";
+          get("loading").querySelector("b").textContent = value + "%";
+          if (!pending.size) {
+            clearTimeout(watchdog);
+            get("reload").hidden = true;
+            get("start").disabled = false;
+            document.body.classList.remove("loading");
+            setTimeout(() => (get("loading").hidden = true), 500);
+          }
+        }
+        const retry = () => {
+          if (pending.size) get("reload").hidden = false;
+        };
+        get("reload").onclick = () => location.reload();
+        const watchdog = setTimeout(retry, 30000);
+        window.addEventListener(
+          "error",
+          (e) => {
+            if (e.target instanceof HTMLScriptElement || e.error) retry();
+          },
+          true,
+        );
+        // Only reveal a complete frame. A rejected decode can still be a valid loaded image.
+        async function prepare(image) {
+          const loaded = new Promise((resolve) => {
+            if (image.complete) return resolve();
+            for (const event of ["load", "error"])
+              image.addEventListener(event, resolve, { once: true });
+          });
+          try {
+            await image.decode();
+          } catch {
+            await loaded;
+          }
+          if (!image.naturalWidth && image.dataset.fallback) {
+            image.src = image.dataset.fallback;
+            delete image.dataset.fallback;
+            return prepare(image);
+          }
+          if (image.naturalWidth) image.classList.add("ready");
+        }
+
+        const images = [...document.querySelectorAll("#sky img")];
+        const timeout = setTimeout(() => done("skies", "备用天空"), 12000);
+        Promise.all(images.map(prepare)).then(() => {
+          clearTimeout(timeout);
+          done(
+            "skies",
+            images.some((img) => !img.naturalWidth) ? "备用天空" : null,
+          );
+        });
+        const audio = new Map();
+        let muted = false;
+        try {
+          muted = localStorage.getItem("stellar-sound") === "off";
+        } catch {}
+        async function download(key) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
+          try {
+            const response = await fetch(get("sound").dataset[key], {
+              signal: controller.signal,
+            });
+            if (!response.ok) throw Error("Music unavailable");
+            audio.set(key, await response.arrayBuffer());
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+        if (muted) done("tracks", "静音");
+        else
+          Promise.allSettled(["ride", "finale"].map(download)).then(() =>
+            done("tracks", audio.size === 2 ? null : "音乐暂缺"),
+          );
+        return { done, audio };
+      })();
+    </script>
     <script type="module" src="/main.js"></script>
   </body>
 </html>
