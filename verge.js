@@ -3,7 +3,7 @@ import { path, split } from "./course.js";
 import { elevation } from "./mountain.js";
 
 // One reusable pine silhouette with individually swept boughs in five tiers.
-function fir() {
+function fir(detailed) {
   const pos = [],
     rgb = [];
   function facet(a, b, c, color) {
@@ -35,7 +35,7 @@ function fir() {
           : [0x122e33, 0x183f3f, 0x20504b, 0x245552, 0x254743][layer - 1],
       );
   }
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; detailed && i < 110; i++) {
     const a = i * 2.4,
       y = 0.18 + (0.8 * i) / 110,
       r = (1 - y) * (0.21 + 0.07 * Math.cos(i * 33)),
@@ -55,7 +55,8 @@ function fir() {
   return geo;
 }
 export function roadside(shoulder) {
-  const shape = fir(),
+  const shape = fir(true),
+    distant = fir(false),
     material = new T.MeshLambertMaterial({
       vertexColors: true,
       side: T.DoubleSide,
@@ -79,6 +80,9 @@ export function roadside(shoulder) {
       tree.updateMatrix();
       grove.setMatrixAt(i, tree.matrix);
     }
+    grove.userData.detail = (near) => {
+      grove.geometry = near ? shape : distant;
+    };
     return grove;
   };
 }

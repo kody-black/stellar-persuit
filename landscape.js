@@ -329,11 +329,22 @@ export function landscape(scene) {
     }
     junctions.push([junction, f]);
   }
+  const reflectors = new T.PointsMaterial({
+    map: glow,
+    size: 0.96,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+  });
   for (let start = -40; start < 2000; start += 40) {
     let group = new T.Group();
 
     scene.add(group);
-    chunks.push([group, start]);
+    const lights = [],
+      groves = [];
+    chunks.push([group, start, groves]);
     const region = slots.findIndex((d) => start >= d && start < d + 80);
     function strip(side, width, y, mat, offset = 0, height = 0) {
       const v = [],
@@ -371,6 +382,7 @@ export function landscape(scene) {
       group.add(mesh);
       return mesh;
     }
+
     const bridge = start >= 960 && start < 1120,
       cliff = start >= 1360 && start < 1560;
 
@@ -437,6 +449,7 @@ export function landscape(scene) {
         foliage(48, grove, false);
         foliage(55, grass, true);
         const trees = plant(start, s);
+        groves.push(trees);
         group.add(trees);
         if (region >= 0 && s === 1) shore.push([region, trees]);
       }
@@ -463,8 +476,7 @@ export function landscape(scene) {
           0.09,
           0.02,
         );
-        if (j % 10 === 0)
-          halo(group, x, elevation(d) + 0.66, -d + 0.11, 0.61, 0.48);
+        if (j % 10 === 0) lights.push(x, elevation(d) + 0.66, -d + 0.11);
       }
       if (bridge || cliff || region >= 0 || start >= 1680) continue;
       let d = start + (s === 1 ? 12 : 32),
@@ -493,6 +505,10 @@ export function landscape(scene) {
       halo(group, x - s * 1.32, elevation(d) + 5.71, -d, 4, 3.6);
       halo(group, x - s * 1.32, elevation(d) + 5.68, -d, 1.4, 0.5);
     }
+
+    const markers = new T.BufferGeometry();
+    markers.setAttribute("position", new T.Float32BufferAttribute(lights, 3));
+    group.add(new T.Points(markers, reflectors));
   }
   // Retroreflective chevrons stand outside the playable road.
   const sign = texture(128, 128, (g, w, h) => {
@@ -682,7 +698,11 @@ export function landscape(scene) {
       mast.visible = d > r.d - 10 && d < r.d + 155;
       hub.rotation.z = t * 0.45 + d;
     }
-    for (const [g, d] of chunks) g.visible = d >= r.d - 50 && d < r.d + 160;
+    for (const [g, d, groves] of chunks) {
+      g.visible = d >= r.d - 50 && d < r.d + 160;
+      if (g.visible)
+        for (const grove of groves) grove.userData.detail(d - r.d < 75);
+    }
     for (const { at, x, group, odd, lane } of items) {
       group.visible = at > r.d - 2 && at < r.d + 140;
       if (!group.visible) continue;
