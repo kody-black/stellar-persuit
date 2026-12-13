@@ -34,7 +34,8 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
 
   await page.goto("http://127.0.0.1:5173");
   await page.waitForSelector("#sky img:last-child.ready");
-  assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
+  await page.waitForSelector("#trophy");
+  assert.equal(await page.locator(".ride-actions button:visible").count(), 2);
   await page.tap("#start");
   const go = (d, n = 12000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, n]);
@@ -106,7 +107,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     await page
       .locator(".ride-actions button:visible")
       .evaluateAll((nodes) => nodes.map((node) => node.id)),
-    ["start"],
+    ["start", "trophy"],
   );
   await page.tap("#start");
   assert.notEqual((await go(0)).seed, first.seed);

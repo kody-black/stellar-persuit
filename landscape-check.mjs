@@ -98,7 +98,7 @@ try {
     () => getComputedStyle(document.querySelector("main")).opacity === "1",
   );
   await page.screenshot({ path: "/tmp/land-end.jpg" });
-  assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
+  assert.equal(await page.locator(".ride-actions button:visible").count(), 2);
   await tap("#share");
   await tap("#pictures");
   await checkDownload(page, "landscape-check", "#clean");

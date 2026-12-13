@@ -17,6 +17,7 @@ function inlineScript(_, file) {
   );
 }
 const page = read("index.html")
+  .replace("<body ", '<body data-offline="true" ')
   .replace(/<link rel="modulepreload"[^>]*>/g, "")
   .replace(/<script [^>]*src="(?:\.)?\/([^"]+)"[^>]*><\/script>/, inlineScript)
   .replace(

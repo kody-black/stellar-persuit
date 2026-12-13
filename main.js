@@ -1,3 +1,4 @@
+import { leaderboard } from "./ranking/ui.js";
 import { sharing } from "./share.js";
 import { retryPass } from "./ridge.js";
 import { stops, stage } from "./stages.js";
@@ -113,6 +114,7 @@ let r = reset(1, nextSeed()),
   reference = bestRun(r.mirror, r.seed),
   time = 0,
   mode = "home";
+leaderboard();
 const input = controls(
   () => r,
   () => mode === "ride",

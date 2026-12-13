@@ -22,6 +22,7 @@ export function controls(getRide, active, pause, play, retry) {
   addEventListener("keydown", (e) => {
     if (
       !document.getElementById("sharing").hidden ||
+      !document.getElementById("board").hidden ||
       !document.getElementById("options").hidden ||
       e.repeat
     )
