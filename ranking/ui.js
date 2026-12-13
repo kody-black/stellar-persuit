@@ -1,4 +1,5 @@
 import { clock } from "../pace.js";
+import { total } from "../scoring.js";
 import { nickname } from "./rules.js";
 import {
   identity,
@@ -25,7 +26,7 @@ export function leaderboard() {
       for (const text of [
         i + 1,
         row.name,
-        row.score.toLocaleString(),
+        total(row).toLocaleString(),
         clock(row.cs / 100),
       ]) {
         const cell = document.createElement("span");
@@ -48,7 +49,25 @@ export function leaderboard() {
     base = "",
     failure = "",
     retryWrite = false;
+  const invite = $("invite"), auto = $("autoRank");
+  let skipped = false;
+  function placeForm() {
+    const inline = panel.hidden && run && !submitted && !skipped;
+    invite.hidden = !inline;
+    if (inline && !invite.contains(form)) {
+      $("entrySlot").append(form, auto, status, retry);
+    } else if (!inline && invite.contains(form)) {
+      list.before(form, auto);
+      list.after(status, retry);
+    }
+  }
+  $("skipRank").onclick = () => {
+    skipped = true;
+    placeForm();
+    button.focus();
+  };
   function render() {
+    placeForm();
     form.hidden = !run || submitted;
     $("autoRank").hidden = !run && !profile.name;
     field.disabled = pending && retryWrite;
@@ -63,8 +82,16 @@ export function leaderboard() {
       failure.includes("过长");
     if (retryFocused && retry.hidden && !panel.hidden) $("rankClose").focus();
     const i = rows.findIndex((r) => r.mine);
-    const standing =
-      i < 0 ? "未进入前 100 名" : "个人最佳 · 第 " + (i + 1) + " 名";
+    let standing = i < 0 ? "未进入前 100 名" : "个人最佳 · 第 " + (i + 1) + " 名";
+    if (submitted) {
+      const target = i < 0 ? rows[99] : rows[i - 1];
+      if (target) {
+        const gap = total(target) - total(rows[i] ?? run);
+        standing += ` · 距${i < 0 ? "百强" : "上一名"}${gap > 0 ? `差 ${gap} 分` : "同分，比较用时与先后"}`;
+      }
+      const current = i >= 0 && rows[i].score === run.score && rows[i].cs === run.cs;
+      $("stats").textContent = base + "\n" + (current ? standing.replace("个人最佳 · 第", "全球第") : standing);
+    }
     status.textContent =
       failure ||
       (pending
@@ -73,7 +100,7 @@ export function leaderboard() {
           ? standing
           : rows.length
             ? ""
-            : "暂无成绩");
+            : invite.hidden ? "暂无成绩" : "");
   }
   async function load(write = false) {
     if (pending) return;
@@ -147,6 +174,7 @@ export function leaderboard() {
   };
   function close() {
     panel.hidden = true;
+    skipped = true;
     background.forEach((el) => (el.inert = false));
     button.focus();
   }
@@ -178,6 +206,8 @@ export function leaderboard() {
   return {
     step: log.step,
     reset() {
+      skipped = false;
+      invite.hidden = true;
       epoch++;
       log.reset();
       pending = false;
@@ -189,6 +219,7 @@ export function leaderboard() {
     },
     finish(r) {
       epoch++;
+      skipped = false;
       pending = false;
       failure = "";
       run = log.finish(r);
@@ -201,7 +232,15 @@ export function leaderboard() {
         field.value = profile.name;
       }
       if (!run) failure = "本局过长，无法核验";
-      else if (profile.auto && profile.name) load(true);
+      else if (profile.auto && profile.name) {
+        skipped = true;
+        load(true).then(() => {
+          if (failure && run && !submitted) {
+            skipped = false;
+            render();
+          }
+        });
+      } else render();
     },
   };
 }

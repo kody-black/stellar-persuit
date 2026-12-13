@@ -1133,6 +1133,39 @@ body:not([data-mode="end"]) nav #sound,
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+#invite:not([hidden]) {
+  position: absolute;
+  right: 4%;
+  bottom: 8%;
+  width: min(390px, 46%);
+  max-height: 78%;
+  overflow: auto;
+  z-index: 5;
+  padding: 14px;
+  background: #08192bef;
+  border: 1px solid #ffdd9e70;
+  border-radius: 20px;
+  font-size: 14px;
+}
+body:not([data-mode="end"]) #invite, body.revealing #invite {
+  display: none;
+}
+#invite strong { display:block; margin-bottom:10px; color:var(--gold) }
+#skipRank { background:none; min-height:44px; width:100%; color:#d0deee }
+#entrySlot .join-row button { padding:0 10px }
+#entrySlot #rankRetry { width:100% }
+[data-mode="end"] #trophy:not([hidden]) {
+  width:auto;
+  padding:0 12px;
+  gap:6px;
+  border-radius:30px;
+}
+[data-mode="end"] #trophy::after { content:"全球排行" }
+@container (max-width:750px) {
+  [data-mode="end"] #stats { font-size:12px }
+  [data-mode="end"] #trophy svg { display:none }
+  #invite:not([hidden]) { right:2%; padding:8px; bottom:3% }
+}
 @container (max-height:550px) or (max-width:700px) {
   #trophy {
     width: 46px;

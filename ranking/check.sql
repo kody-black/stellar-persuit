@@ -14,7 +14,7 @@ begin
  if jsonb_array_length(b->'rows')<>100 or b#>>'{rows,99,name}'<>'test2' then raise exception 'cutoff'; end if;
  b:=public.stellar_rank('__PROOF__',jsonb_build_object('player',p,'name','TEST2','score',101,'cs',10000));
  if b->>'error' is distinct from 'taken' then raise exception 'alias'; end if;
- foreach b in array array[jsonb_build_object('score',101,'cs',10000),jsonb_build_object('score',100,'cs',9900),jsonb_build_object('score',101,'cs',10000)] loop
+ foreach b in array array[jsonb_build_object('score',200,'cs',10500),jsonb_build_object('score',101,'cs',10000),jsonb_build_object('score',300,'cs',10100)] loop
  perform public.stellar_rank('__PROOF__',b||jsonb_build_object('player',p,'name','myname'));
  end loop;
  b:=public.stellar_rank('__PROOF__',jsonb_build_object('player',p));

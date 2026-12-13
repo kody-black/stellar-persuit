@@ -120,7 +120,8 @@ try {
   await page.tap("#start");
   assert.equal(await page.getAttribute("body", "data-mode"), "ride");
   assert.equal(await page.evaluate(() => window.complete()), "end");
-  await page.tap("#trophy");
+  await page.waitForSelector("#invite");
+  assert.match(await page.innerText("#stats"), /竞速 \+/);
   await page.waitForSelector("#riderName");
   assert.match(await page.innerText("#joinBoard"), /公开昵称、分数与用时/);
   assert.match(await page.innerText("#autoRank"), /完赛自动提交/);
@@ -138,7 +139,7 @@ try {
   await page.tap("#joinBoard button");
   await page.getByText("暂时无法连接").waitFor();
   await page.tap("#rankRetry");
-  await page.waitForSelector(".mine");
+  await page.waitForSelector(".mine", { state: "attached" });
   const writes = bodies.filter((data) => data.run);
   assert.equal(writes.length, 2);
   assert.equal(writes[0].name, "星尘A1");
@@ -170,10 +171,11 @@ try {
     saved.token,
   );
   assert.equal(JSON.stringify(saved).includes("frames"), false);
-  const best = await page.evaluate(() => localStorage.getItem("stellar-best"));
+  const best = await page.evaluate(() => localStorage.getItem("stellar-best-v181"));
+  assert.equal(Number(best), writes[1].run.score + 6 * Math.max(0,15000-writes[1].run.cs));
   assert.ok(Number(best) > 0);
   assert.equal(JSON.stringify(writes[1]).includes("stellar-best"), false);
-  await page.tap("#rankClose");
+  assert.ok(await page.isHidden("#invite"));
   assert.match(await page.innerText("#stats"), /全球第 1 名/);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -189,7 +191,7 @@ try {
   assert.equal(bodies.at(-1).token, undefined);
   assert.equal(await page.locator(".mine").count(), 0);
   assert.equal(
-    await page.evaluate(() => localStorage.getItem("stellar-best")),
+    await page.evaluate(() => localStorage.getItem("stellar-best-v181")),
     null,
   );
   await page.screenshot({ path: "/tmp/v18-cleared-844.jpg" });

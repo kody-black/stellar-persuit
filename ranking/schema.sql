@@ -4,6 +4,7 @@ create table if not exists public.stellar_top (
  nickname text not null check(char_length(nickname) between 2 and 12),
  score integer not null check(score>=0),
  cs integer not null check(cs>=9722),
+ total integer generated always as (score+6*greatest(0,15000-cs)) stored,
  achieved bigint generated always as identity
 );
 alter table public.stellar_top enable row level security;
@@ -28,13 +29,13 @@ begin
    insert into public.stellar_top as old(player,nickname,score,cs)
    values(p,n,s,t)
    on conflict(player) do update set score=s,cs=t,achieved=default
-     where old.score<s or (old.score=s and old.cs>t);
+     where (old.total,-old.cs)<(s+6*greatest(0,15000-t),-t);
    delete from public.stellar_top where player in
-    (select player from public.stellar_top order by score desc,cs,achieved offset 100);
+    (select player from public.stellar_top order by total desc,cs,achieved offset 100);
  end if;
  return jsonb_build_object('rows',coalesce((
    select jsonb_agg(jsonb_build_object('name',nickname,'score',score,'cs',cs,'mine',coalesce(player=p,false))
-   order by score desc,cs,achieved) from public.stellar_top
+   order by total desc,cs,achieved) from public.stellar_top
  ),'[]'::jsonb));
 end $body$;
 revoke all on function public.stellar_rank(text,jsonb) from public,authenticated;

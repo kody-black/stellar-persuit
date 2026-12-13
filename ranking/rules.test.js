@@ -15,10 +15,12 @@ test("normalize visible aliases before ranking", () => {
   ])
     assert.equal(nickname(s), null);
 });
-test("points before time and stable ties", () => {
-  const a = { score: 3, cs: 30 },
-    b = { score: 2, cs: 20 },
-    c = { score: 3, cs: 31 };
+import { speedBonus } from "../scoring.js";
+test("combined points before time and stable ties", () => {
+  assert.deepEqual([10000,11000,14999,15000,18000].map(speedBonus), [30000,24000,6,0,0]);
+  const a = { score: 25000, cs: 11000 },
+    b = { score: 30000, cs: 12000 },
+    c = { score: 31000, cs: 12000 };
   assert.deepEqual([b, c, a].sort(compare), [a, c, b]);
   assert.equal(compare(a, a), 0);
 });

@@ -1,3 +1,4 @@
+import { total } from "../scoring.js";
 export const version = 1;
 export function nickname(input) {
   if (typeof input !== "string") return null;
@@ -7,6 +8,6 @@ export function nickname(input) {
     ? name
     : null;
 }
-export const compare = (a, b) => b.score - a.score || a.cs - b.cs;
+export const compare = (a, b) => total(b) - total(a) || a.cs - b.cs;
 export const maxSteps = 48000;
 export const maxBytes = 1800000;

@@ -1,15 +1,19 @@
 import { quiet } from "./route-length.js";
+import { speedBonus } from "./scoring.js";
 const $ = (id) => document.getElementById(id);
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 export function results(r, time) {
+  const bonus = speedBonus(Math.round(r.elapsed * 100));
+  const points = r.score + bonus;
   let record = "";
   try {
-    const best = Number(localStorage.getItem("stellar-best") || 0);
-    if (r.score > best) localStorage.setItem("stellar-best", r.score);
-    record = r.score > best ? " · 新纪录" : "";
+    const key = "stellar-best-v181";
+    const best = Number(localStorage.getItem(key) || 0);
+    if (points > best) localStorage.setItem(key, points);
+    record = points > best ? " · 新纪录" : "";
   } catch {}
   $("stats").textContent =
-    r.score.toLocaleString() + " 分" + record + "\n" + time;
+    `${points.toLocaleString()} 分${record}\n星尘与技巧 ${r.score.toLocaleString()} · 竞速 +${bonus.toLocaleString()}\n${time}`;
 }
 export function hud(r, touch, auto) {
   $("score").textContent = "✦ " + r.score.toLocaleString();
