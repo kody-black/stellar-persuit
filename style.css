@@ -1279,7 +1279,7 @@ body:not([data-mode="home"], [data-mode="end"]) #trophy,
 #autoRank {
   color: #f9dfac;
   font-size: 13px;
-  min-height: 36px;
+  min-height: 44px;
 }
 #sendBest {
   accent-color: #ffdb9e;

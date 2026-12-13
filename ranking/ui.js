@@ -54,12 +54,14 @@ export function leaderboard() {
     field.disabled = pending && retryWrite;
     form.querySelector("button").disabled = pending;
     check.disabled = pending;
+    const retryFocused = document.activeElement === retry;
     retry.hidden =
       !failure ||
       failure === "昵称已占用" ||
       failure.startsWith("请用") ||
       failure.includes("核验") ||
       failure.includes("过长");
+    if (retryFocused && retry.hidden && !panel.hidden) $("rankClose").focus();
     const i = rows.findIndex((r) => r.mine);
     const standing =
       i < 0 ? "未进入前 100 名" : "个人最佳 · 第 " + (i + 1) + " 名";
@@ -148,6 +150,12 @@ export function leaderboard() {
     background.forEach((el) => (el.inert = false));
     button.focus();
   }
+  document.addEventListener("keydown", (e) => {
+    if (panel.hidden || e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    close();
+  });
   button.onclick = () => {
     panel.hidden = false;
     background.forEach((el) => (el.inert = true));
