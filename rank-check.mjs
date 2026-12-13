@@ -19,6 +19,7 @@ try {
     score: 31000 - 100 * i,
     cs: 10800 + i,
   }));
+  let savedToken;
   let calls = 0,
     writes = 0;
   await page.route("**/main.js*", async (route) => {
@@ -36,6 +37,8 @@ try {
     calls++;
     if (data.run) {
       writes++;
+      if (writes === 1) savedToken = data.token;
+      assert.equal(data.token, savedToken);
       assert.deepEqual(replay(data.run), {
         score: data.run.score,
         cs: data.run.cs,
@@ -71,7 +74,8 @@ try {
   assert.equal(await page.evaluate(() => window.complete()), "end");
   assert.equal(writes, 0);
   await page.tap("#trophy");
-  await page.waitForSelector("#riderName:enabled");
+  await page.waitForSelector("#joinBoard button:enabled");
+  assert.equal(await page.isChecked("#sendBest"), false);
   await page.screenshot({ path: "/tmp/join18.jpg" });
   await page.fill("#riderName", "晚风");
   await page.tap("#joinBoard button");

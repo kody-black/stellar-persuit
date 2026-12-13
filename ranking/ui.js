@@ -51,7 +51,7 @@ export function leaderboard() {
   function render() {
     form.hidden = !run || submitted;
     $("autoRank").hidden = !run && !profile.name;
-    field.disabled = pending;
+    field.disabled = pending && retryWrite;
     form.querySelector("button").disabled = pending;
     check.disabled = pending;
     retry.hidden =
@@ -87,7 +87,11 @@ export function leaderboard() {
     pending = true;
     render();
     try {
-      if (write && !profile.token) profile.token = createToken();
+      if (write && !profile.token) {
+        // Persist the credential before the request: a lost response must not orphan a name.
+        profile.token = identity().token || createToken();
+        remember(profile);
+      }
       const next = await request(
         write ? { token: profile.token, name, run } : { token: profile.token },
       );
@@ -132,7 +136,7 @@ export function leaderboard() {
     e.preventDefault();
     load(true);
   };
-  check.checked = profile.auto ?? true;
+  check.checked = profile.auto === true;
   check.onchange = () => {
     if (profile.name) {
       profile.auto = check.checked;
@@ -182,6 +186,12 @@ export function leaderboard() {
       run = log.finish(r);
       base = $("stats").textContent;
       field.value = profile.name || "";
+      const saved = identity();
+      if (saved.token === profile.token && saved.name) {
+        profile = saved;
+        check.checked = profile.auto === true;
+        field.value = profile.name;
+      }
       if (!run) failure = "本局过长，无法核验";
       else if (profile.auto && profile.name) load(true);
     },
