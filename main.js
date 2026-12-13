@@ -1,3 +1,4 @@
+import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
 const scale = resolution();
@@ -41,6 +42,7 @@ scene.add(sun, skyLight);
 const drawTerrain = landscape(scene),
   { bike, pedal } = cyclist();
 scene.add(bike);
+const sceneryEvents = wildlife(scene);
 const light = new T.PointLight(0xff3215, 1, 2);
 bike.add(light);
 light.position.set(0, 0.58, 0.63);
@@ -236,6 +238,7 @@ function render() {
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
   illuminate(r, d, night, rain, density);
+  sceneryEvents(r, reduced.matches);
   drawSky(night, d, rain, reduced.matches);
   document.body.style.backgroundColor = "#102136";
   positionView({
