@@ -45,12 +45,34 @@ const light = new T.PointLight(0xff3215, 1, 2);
 bike.add(light);
 light.position.set(0, 0.58, 0.63);
 halo(bike, 0, 0.83, 0.36, 0.68, 0.46, 0xff3512);
+const contact = document.createElement("canvas");
+contact.width = 128;
+contact.height = 256;
+const brush = contact.getContext("2d");
+for (const [y, w, h] of [
+  [128, 62, 126],
+  [76, 20, 47],
+  [180, 20, 47],
+]) {
+  brush.save();
+  brush.translate(64, y);
+  brush.scale(w, h);
+  const falloff = brush.createRadialGradient(0, 0, 0, 0, 0, 1);
+  falloff.addColorStop(0, "#030818");
+  falloff.addColorStop(1, "#03081800");
+  brush.fillStyle = falloff;
+  brush.fillRect(-1, -1, 2, 2);
+  brush.restore();
+}
 const shadow = new T.Mesh(
-  new T.CircleGeometry(1, 32),
-  new T.MeshBasicMaterial({ transparent: true, opacity: 0.6, color: 0x020716 }),
+  new T.PlaneGeometry(1.42, 2.7),
+  new T.MeshBasicMaterial({
+    map: new T.CanvasTexture(contact),
+    transparent: true,
+    depthWrite: false,
+  }),
 );
 shadow.rotation.x = -Math.PI / 2;
-shadow.scale.set(0.31, 1.25, 1);
 scene.add(shadow);
 const ctx = $("#weather").getContext("2d");
 let quality = 1,
@@ -221,7 +243,7 @@ function render() {
     pace,
   });
   if (!shot || shot.opacity > 0)
-    drawTerrain(shot ? { ...r, d } : r, time, rain);
+    drawTerrain(shot ? { ...r, d } : r, time, rain, bike, night);
   if (dirty || mode === "ride" || shot?.opacity > 0) {
     renderer.render(scene, camera);
     dirty = false;

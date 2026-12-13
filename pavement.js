@@ -34,20 +34,46 @@ export function pavement(road) {
   });
   const dry = new T.Color(0x756f68),
     wet = new T.Color(0xfbf9ff);
+  const beam = { value: new T.Vector4() };
   const water = { value: 0 };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.wetness = water;
+    shader.uniforms.beam = beam;
+    shader.vertexShader =
+      "attribute vec2 lamps; varying vec2 pool; varying vec2 roadPoint;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+      #include <begin_vertex>
+      pool=lamps;
+      roadPoint=position.xz;
+    `,
+      );
     shader.fragmentShader =
-      "uniform float wetness;\n" +
+      "varying vec2 pool; varying vec2 roadPoint; uniform vec4 beam; uniform float wetness;\n" +
       shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
  float grazing=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
  outgoingLight+=wetness*grazing*specularStrength*vec3(.14,.21,.31);
+ float ahead=-roadPoint.y-beam.y;
+ float lateral=roadPoint.x-beam.x-ahead*beam.z;
+ float spread=max(.35,1.25+.18*ahead);
+ float cone=smoothstep(.5,4.,ahead)*(1.-smoothstep(6.,20.,ahead))*exp(-2.*lateral*lateral/(spread*spread));
+ float lane=vMapUv.x*8.-4.;
+ float amber=dot(pool,exp(-.11*pow(abs(vec2(lane-3.4,lane+3.4)),vec2(2.))));
+ vec3 surface=.15+diffuseColor.rgb*4.+specularStrength*.28;
+ outgoingLight+=surface*(amber*vec3(.24,.134,.05)+beam.w*cone*vec3(.19,.265,.34));
  #include <opaque_fragment>`,
       );
   };
-  function update(rain) {
+  function update(rain, bike, night) {
+    beam.value.set(
+      bike.position.x,
+      -bike.position.z,
+      -Math.tan(bike.rotation.y),
+      0.06 + 0.94 * night + 0.16 * rain,
+    );
     water.value = rain;
     mat.specular.copy(dry).lerp(wet, rain);
     mat.shininess = 22 + 56 * rain;

@@ -352,6 +352,20 @@ export function landscape(scene) {
       geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
       geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       geo.setIndex(indices);
+      if (mat === asphaltMat) {
+        const values = [];
+        for (let j = 0; j <= 40; j++) {
+          const pools = [1, -1].map((s) => {
+            if (bridge || cliff || region >= 0 || start >= 1680) return 0;
+            const dx = path(start + j, side) - path(start + j, s);
+            return Math.exp(
+              -(((j - (s === 1 ? 12 : 32)) / 6) ** 2) - (dx * dx) / 24,
+            );
+          });
+          values.push(...pools, ...pools);
+        }
+        geo.setAttribute("lamps", new T.Float32BufferAttribute(values, 2));
+      }
       geo.computeVertexNormals();
       const mesh = new T.Mesh(geo, mat);
       group.add(mesh);
@@ -656,8 +670,8 @@ export function landscape(scene) {
     }
     return { at, x, group, odd, lane };
   });
-  return (r, t, rain) => {
-    wetRoad(rain);
+  return (r, t, rain, bike, night) => {
+    wetRoad(rain, bike, night);
     drawEvents(r);
     for (const [group, f] of junctions)
       group.visible = r.d > f - 210 && r.d < f + branchLength + 12;
