@@ -12,6 +12,7 @@ export const jumps = [
   { at: 1262, x: 1.55, lane: -1, pair: 2 },
   { at: 1510, x: 1.95, pair: 1 },
   { at: 1557, x: -1.9, pair: 2 },
+  { at: 1976, x: -2.1, bridge: true },
   ...barriers
     .filter((_, i) => [1, 2, 4, 5].includes(i))
     .map(([at, x]) => ({ at: at - 16, x: Math.sign(x) * 1.9, vault: true })),

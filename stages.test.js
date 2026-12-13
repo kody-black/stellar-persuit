@@ -56,3 +56,16 @@ test("eroded cliff rail guides the tyre continuously and leaves the right open",
   }
   assert.equal(r.hit, 0);
 });
+test("broken span supports a launch or right detour, missed landing costs once", () => {
+  for (const v of [25, 36])
+    for (const [x, start] of [
+      [-2, 1970],
+      [1, 1970],
+      [-2, 1983],
+    ]) {
+      const r = { ...reset(), v, d: start, x, boost: v === 36 ? 2 : 0 };
+      while (r.d < 2000) tick(r, { pedal: true, turn: 0 }, 1 / 60);
+      assert.equal(r.strikes, start === 1983 ? 1 : 0);
+      if (x < 0 && start === 1970) assert.ok(r.height > 0);
+    }
+});

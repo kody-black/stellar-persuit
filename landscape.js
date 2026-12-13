@@ -1,4 +1,4 @@
-import { inset } from "./edges.js";
+import { inset, breach, overGap } from "./edges.js";
 import { terrainEvents } from "./terrain-events.js";
 import { barrierScale } from "./ridge.js";
 import { roadside, crag } from "./verge.js";
@@ -360,7 +360,8 @@ export function landscape(scene) {
         const d = start + j,
           x = path(d, side) + offset;
         const base = elevation(d) + y;
-        const left = inset(d, -1);
+        const left =
+          overGap(d) && !offset ? width / 2 + breach.lip : inset(d, -1);
         const outer = offset < 0 ? left : 0;
         v.push(
           x - width / 2 + (offset ? outer : left),
@@ -405,6 +406,31 @@ export function landscape(scene) {
 
     if (bridge || start === 1120 || start === 2160) span(group, start, halo);
     if (bridge || cliff) {
+      if (overGap(start + 26)) {
+        for (let d = breach.start; d <= breach.end; d++)
+          block(
+            group,
+            d % 2 ? 0xff721e : 0xffe79a,
+            center(d) + breach.lip,
+            elevation(d) + 0.04,
+            -d,
+            0.16,
+            0.07,
+            1,
+          );
+        for (const d of [breach.start - 1, breach.end])
+          for (let i = 0; i < 8; i++)
+            block(
+              group,
+              i % 2 ? 0xff8320 : 0x182538,
+              center(d) - 0.82 - 0.42 * i,
+              elevation(d) + 0.05,
+              -d,
+              0.42,
+              0.08,
+              0.37,
+            );
+      }
       strip(0, 9.6, -0.03, deck);
       for (const side of [-1, 1]) {
         strip(0, 0.12, -0.85, deck, side * 4.74, 0.84);

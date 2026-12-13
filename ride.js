@@ -1,4 +1,4 @@
-import { edge } from "./edges.js";
+import { edge, breach, overGap } from "./edges.js";
 import { patterns, recover, damage, lateral, safeLine } from "./stages.js";
 import { barrierScale } from "./ridge.js";
 import { reward, ignite } from "./rewards.js";
@@ -148,7 +148,8 @@ export function tick(r, input, dt) {
         : Math.min(target, r.v + (rushing ? 22 : 12) * dt);
   } else r.v = Math.max(0, r.v + (-4 + descent * 14) * dt);
   const nextD = r.d + r.v * dt;
-  if (r.x < edge(nextD, -1) && !r.height) r.v = Math.max(0, r.v - 15 * dt);
+  if (r.x < edge(nextD, -1) && !r.height && r.v > 12)
+    r.v = Math.max(0, r.v - 15 * dt);
   const speed = clamp((r.v - 25) / 11);
   const response = !input.turn
     ? 26
@@ -185,6 +186,13 @@ export function tick(r, input, dt) {
   const before = r.d;
   r.d = Math.min(finish, r.d + r.v * dt);
   recordSplit(r, before);
+  if (overGap(r.d) && r.x < breach.lip && !r.height) {
+    if (!r.gapHit) {
+      crash(r);
+      r.gapHit = true;
+    }
+    r.x = breach.lip + 0.15;
+  }
   recover(r);
   slalom(r, before);
   const crossed = (at) => before < at && r.d >= at;
@@ -202,7 +210,11 @@ export function tick(r, input, dt) {
     ) {
       r.jumpQueue = 0;
       r.launch = pad.pair || 0;
-      r.vertical = pad.vault ? 5.6 : 4.65 + (pad.pair ? descent * 4 : 0);
+      r.vertical = pad.bridge
+        ? 5.8
+        : pad.vault
+          ? 5.6
+          : 4.65 + (pad.pair ? descent * 4 : 0);
     }
   }
 
@@ -260,19 +272,7 @@ export function tick(r, input, dt) {
       r.clearFlash = 0.75;
       reward(r, "vault");
     } else if (gap < 0) {
-      if (!damage(r)) continue;
-      r.v *= 0.36;
-      breakChain(r);
-      r.meteor = 0;
-      r.meter = Math.max(0, r.meter - 15);
-      r.hit = 0.85;
-      if (r.failed) {
-        r.v = 0;
-      }
-      r.paired = false;
-      r.combo = 0;
-      r.boost = 0;
-      r.buffer = 0;
+      crash(r);
     } else if (gap < 0.58 && r.v >= 15) {
       r.close = 0.85;
       trick(r, "擦身");
@@ -288,4 +288,20 @@ export function tick(r, input, dt) {
     r.v = 0;
     r.boost = 0;
   }
+}
+
+function crash(r) {
+  if (!damage(r)) return;
+  r.v *= 0.36;
+  breakChain(r);
+  r.meteor = 0;
+  r.meter = Math.max(0, r.meter - 15);
+  r.hit = 0.85;
+  if (r.failed) {
+    r.v = 0;
+  }
+  r.paired = false;
+  r.combo = 0;
+  r.boost = 0;
+  r.buffer = 0;
 }

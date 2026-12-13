@@ -7,3 +7,5 @@ export function inset(d, side) {
 export function edge(d, side) {
   return side * (3.5 - inset(d, side));
 }
+export const breach = { start: 1986, end: 1995, lip: -0.55 };
+export const overGap = (d) => d >= breach.start && d < breach.end;
