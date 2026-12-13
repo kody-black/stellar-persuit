@@ -36,7 +36,7 @@ test("no corner drag on takeoff, in flight, on straights or forks", () => {
 });
 test("hands-off riding fails on the third unrecovered hit", () => {
   const r = reset();
-  for (let i = 0; i < 8000 && r.d < finish; i++) tick(r, go, 1 / 60);
+  for (let i = 0; i < 12000 && r.d < finish; i++) tick(r, go, 1 / 60);
   assert.ok(r.failed && r.strikes === 3 && r.d < finish);
   assert.ok(Math.abs(r.x) < 1e-9);
 });

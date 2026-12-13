@@ -1,3 +1,4 @@
+import { barriers } from "./ridge.js";
 import { jumping } from "./ridge-input.mjs";
 import { stops } from "./stages.js";
 import { names, sceneLength } from "./journey.js";
@@ -35,7 +36,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   await page.waitForSelector("#sky img:last-child.ready");
   assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
   await page.tap("#start");
-  const go = (d, n = 8000) =>
+  const go = (d, n = 12000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, n]);
   const shot = (name) =>
     page.screenshot({ path: "/tmp/journey-" + name + ".jpg" });
@@ -48,7 +49,12 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     await go(start + 14);
     await shot(kind);
     await go(start + sceneLength - 10);
-    assert.equal(await page.innerText("#area"), names[kind]);
+    const state = await go(0);
+    const lives =
+      state.d < 350
+        ? ""
+        : " " + "◆".repeat(3 - state.strikes) + "◇".repeat(state.strikes);
+    assert.equal(await page.innerText("#area"), names[kind] + lives);
     console.log(kind, start, await page.innerText("#area"));
   }
   await go(1200);
@@ -59,7 +65,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
   await page.evaluate(() => (window.jumpRidges = false));
-  const failure = await go(2640);
+  const failure = await go(3500);
   assert.equal(failure.mode, "failed");
   assert.equal(failure.strikes, 3);
   await shot("failed");
@@ -76,15 +82,25 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(retry.mode, "ride");
   assert.ok(stops.some((d) => retry.d >= d && retry.d < d + 1));
   assert.equal(retry.elapsed, failure.elapsed);
-  for (const at of [492, 648, 965, 1480, 1810, 1940, 2060, 2170, 2330, 2440]) {
+  for (const at of [
+    492,
+    648,
+    690,
+    858,
+    965,
+    1082,
+    1420,
+    1480,
+    ...barriers.map(([at]) => at),
+  ]) {
     if (at < retry.d) continue;
     await go(at - 14);
     await page.tap("#jump");
   }
-  const result = await go(2640);
+  const result = await go(3500);
   assert.equal(result.mode, "end");
   assert.ok(result.strikes < 3);
-  await go(2700, 320);
+  await go(3600, 320);
   await page.waitForSelector("#start");
   assert.deepEqual(
     await page

@@ -236,7 +236,12 @@ export function landscape(scene) {
       colors = [],
       indices = [];
     const approach =
-      start === 1120 || start === 1560 || start === 2160 || start === 2400;
+      start === 1120 ||
+      start === 1560 ||
+      start === 2160 ||
+      start === 2400 ||
+      start === 2880 ||
+      start === 3160;
     for (let j = approach ? -40 : 0; j <= 40; j += 2) {
       const d = start + Math.max(j, 0);
       for (let x = -80; x <= 80; x += 2) {
@@ -344,7 +349,7 @@ export function landscape(scene) {
     fog: false,
     toneMapped: false,
   });
-  for (let start = -40; start < 2840; start += 40) {
+  for (let start = -40; start < 3700; start += 40) {
     let group = new T.Group();
 
     scene.add(group);
@@ -390,7 +395,7 @@ export function landscape(scene) {
               cliff ||
               region >= 0 ||
               (start >= portal && start < portal + sceneLength) ||
-              start >= 2520
+              start >= 3280
             )
               return 0;
             const dx = path(start + j, side) - path(start + j, s);
@@ -409,11 +414,16 @@ export function landscape(scene) {
     }
 
     const bridge =
-        (start >= 960 && start < 1120) || (start >= 1920 && start < 2160),
+        (start >= 960 && start < 1120) ||
+        (start >= 1920 && start < 2160) ||
+        (start >= 2640 && start < 2880),
       cliff =
-        (start >= 1360 && start < 1560) || (start >= 2240 && start < 2400);
+        (start >= 1360 && start < 1560) ||
+        (start >= 2240 && start < 2400) ||
+        (start >= 2960 && start < 3160);
 
-    if (bridge || start === 1120 || start === 2160) span(group, start, halo);
+    if (bridge || start === 1120 || start === 2160 || start === 2880)
+      span(group, start, halo);
     if (bridge || cliff) {
       if (overGap(start + 26)) {
         for (let d = breach.start; d <= breach.end; d++)
@@ -478,7 +488,7 @@ export function landscape(scene) {
             : (4 + rand() * 14) *
               (d < 150
                 ? 0.35
-                : d > 2510
+                : d > 3370
                   ? 0.09
                   : d > 610 && d < 970 && s > 0
                     ? 0.12
@@ -535,7 +545,7 @@ export function landscape(scene) {
         cliff ||
         region >= 0 ||
         (start >= portal && start < portal + sceneLength) ||
-        start >= 2520
+        start >= 3280
       )
         continue;
       let d = start + (s === 1 ? 12 : 32),
@@ -608,7 +618,8 @@ export function landscape(scene) {
   const rib = new T.TorusGeometry(5.6, 0.185, 6, 32, Math.PI);
   const trim = new T.TorusGeometry(5.42, 0.044, 6, 32, Math.PI);
   for (const [group, start] of chunks) {
-    if (start !== 920 && start !== 1880 && start !== 2160) continue;
+    if (start !== 920 && start !== 1880 && start !== 2160 && start !== 2600)
+      continue;
     for (let j = 0; j < 40; j += 10) {
       const d = start + j;
       for (const [geometry, material] of [

@@ -30,7 +30,7 @@ export function rideHud(r, touch, auto, ctx, reference) {
   trails(ctx, r);
   const count = r.splits.length;
   $("#area").textContent = names[segment(r.course, d)?.kind] ?? stage(d);
-  if (d >= pass && d < 2450)
+  if (d >= pass && d < quiet)
     $("#area").textContent +=
       "  " + "◆".repeat(limit - r.strikes) + "◇".repeat(r.strikes);
   const lastSplit = r.splits.at(-1);

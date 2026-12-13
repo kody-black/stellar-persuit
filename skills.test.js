@@ -100,7 +100,7 @@ test("chain cap, timeout and clean restart", () => {
   assert.equal(reset().topStreak, 0);
 });
 test("no last-second jump disrupts arrival", () => {
-  const r = { ...reset(), d: 2610, v: 36 };
+  const r = { ...reset(), d: 3470, v: 36 };
   run(r, 1, { ...go, jump: true });
   assert.equal(r.height, 0);
 });
@@ -109,7 +109,7 @@ test("both layouts finish at all steering levels and simulation rates", () => {
     for (const level of [1, 2, 3, 4, 5])
       for (const hz of [30, 60, 120]) {
         const r = reset(mirror);
-        for (let i = 0; i < 120 * hz && r.d < 2640; i++) {
+        for (let i = 0; i < 180 * hz && r.d < 3500; i++) {
           tick(
             r,
             {
@@ -125,7 +125,7 @@ test("both layouts finish at all steering levels and simulation rates", () => {
             Math.abs(r.x) <= 3.5 && r.v <= 36 && r.height >= 0 && r.streak <= 5,
           );
         }
-        assert.equal(r.d, 2640);
+        assert.equal(r.d, 3500);
         assert.equal(r.height, 0);
       }
 });

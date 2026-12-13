@@ -1,3 +1,3 @@
-export const summit = 2640;
-export const quiet = summit - 90;
+export const summit = 3500;
+export const quiet = summit - 200;
 export const pass = 350;

@@ -65,7 +65,7 @@ export function suspension() {
           3,
         );
       }
-      if (start === 1120 || start === 2160) continue;
+      if (start === 1120 || start === 2160 || start === 2880) continue;
       for (let d = start; d < start + 40; d += 4) {
         beam(
           point(d, s, cable(d)),

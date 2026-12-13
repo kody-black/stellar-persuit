@@ -14,7 +14,7 @@ export const jumps = [
   { at: 1557, x: -1.9, pair: 2 },
   { at: 1976, x: -2.1, bridge: true },
   ...barriers
-    .filter((_, i) => [1, 2, 4, 5].includes(i))
+    .filter((_, i) => [1, 2, 4, 5, 7, 9, 11].includes(i))
     .map(([at, x]) => ({ at: at - 16, x: Math.sign(x) * 1.9, vault: true })),
 ];
 export function airtime(r, dt) {

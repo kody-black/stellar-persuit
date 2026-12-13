@@ -6,7 +6,7 @@ const runs = [];
 for (const hz of [15, 30, 60, 90, 120]) {
   const r = reset();
   let max = 0;
-  for (let i = 0; i < hz * 120 && r.d < finish; i++) {
+  for (let i = 0; i < hz * 180 && r.d < finish; i++) {
     advance(1 / hz, (dt) =>
       tick(r, { pedal: true, turn: 0, jump: jumpAt(r) }, dt),
     );

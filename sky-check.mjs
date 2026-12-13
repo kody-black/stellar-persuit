@@ -34,7 +34,7 @@ try {
 window.stepShot=(seconds)=>{
  for(let n=0;n<seconds*60;n++){
  simulate(1/60);
- if(seconds===150&&mode==="end")break;
+ if(seconds===200&&mode==="end")break;
  }
  render();
  return {mode,d:r.d,score:r.score,elapsed:r.elapsed,z:camera.position.z,pitch:camera.rotation.x,alpha:getComputedStyle(renderer.domElement).opacity,sky:getComputedStyle(document.querySelector("#sky img:last-child")).objectPosition}
@@ -55,7 +55,7 @@ window.stepShot=(seconds)=>{
     await page.click("#start");
     await page.keyboard.down("w");
     await page.evaluate(() => {
-      window.stepShot(150);
+      window.stepShot(200);
       window.stepShot(3.8);
     });
     const opacity = (sel) =>

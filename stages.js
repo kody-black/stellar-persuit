@@ -10,7 +10,10 @@ export const stages = [
   [1920, "星河长桥"],
   [2160, "月影山脊"],
   [2480, "星空隧道"],
-  [2600, "观星峰"],
+  [2600, "云海天路"],
+  [2880, "月影绝壁"],
+  [3100, "星光冲顶"],
+  [3300, "观星峰"],
 ];
 export function stage(d) {
   return stages.findLast(([start]) => d >= start)[1];
@@ -31,7 +34,7 @@ export function patterns(
     .sort((a, b) => a[0] - b[0])
     .map(([at, kind, x, width]) => ({ at, kind, x, width }));
 }
-export const stops = [300, 910, 1360, 1720, 2470];
+export const stops = [300, 910, 1360, 1720, 2470, 2900];
 export const safeDistance = 300;
 export function recover(r) {
   if (!r.strikes) {

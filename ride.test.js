@@ -21,7 +21,7 @@ test("impact and recovery", () => {
 for (let turn of [-1, 1])
   test("complete via " + turn, () => {
     let r = reset();
-    for (let i = 0; i < 9000; i++)
+    for (let i = 0; i < 12000; i++)
       tick(r, { ...go, turn, jump: jumpAt(r) }, 1 / 60);
     assert.deepEqual(r.choices, [turn, turn]);
     assert.equal(r.d, finish);
@@ -57,12 +57,12 @@ test("collect a chain, spend energy and brake out of boost", () => {
 test("fast traversal does not skip pickups, gates or obstacles", () => {
   for (const dt of [0.1, 1 / 60]) {
     const r = reset();
-    for (let i = 0; i < 110 / dt && r.d < finish; i++)
+    for (let i = 0; i < 175 / dt && r.d < finish; i++)
       tick(r, { ...go, boost: true, jump: jumpAt(r) }, dt);
     assert.equal(r.d, finish);
     assert.ok(r.gates >= 2);
     assert.ok(r.stars >= 15);
-    assert.ok(r.elapsed < 110);
+    assert.ok(r.elapsed < 175);
     assert.equal(r.boost, 0);
   }
 });

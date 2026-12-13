@@ -33,7 +33,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     () => document.querySelectorAll("#sky img.ready").length === 2,
   );
   await page.tap("#start");
-  const go = (d, n = 8000) =>
+  const go = (d, n = 12000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, n]);
   const [label, ...points] = process.argv.slice(2);
   const scores = {

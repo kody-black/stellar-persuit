@@ -12,7 +12,7 @@ test("all six course orders repeat, rotate and finish", () => {
     seen.add(r.course.map((s) => s.kind).join(""));
     assert.notEqual(nextSeed(i), i);
     assert.ok(r.pickups.every((p) => Math.abs(p.x) <= 3.5));
-    for (let j = 0; j < 7500 && r.d < finish; j++)
+    for (let j = 0; j < 12000 && r.d < finish; j++)
       tick(r, { pedal: true, turn: 0, jump: jumpAt(r) }, 1 / 60);
     assert.equal(r.d, finish);
   }

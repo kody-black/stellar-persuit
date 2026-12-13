@@ -66,14 +66,14 @@ test("music motif loops every eight bars and recedes before the summit", () => {
   assert.ok(chain > 0);
   r.meteor = 6;
   assert.ok(intensity(r) > chain);
-  r.d = 2550;
+  r.d = 3300;
   assert.equal(intensity(r), 0);
 });
 import { rewards, obstacles } from "./course.js";
 import { flags } from "./slalom.js";
 test("last 90 metres are clear, with no late burst or score targets", () => {
   const r = reset();
-  r.d = 2551;
+  r.d = 3301;
   r.meter = 100;
   r.v = 25;
   tick(r, { pedal: true, turn: 0 }, 1 / 60);
@@ -83,7 +83,7 @@ test("last 90 metres are clear, with no late burst or score targets", () => {
       ...rewards.map((p) => p.at),
       ...obstacles.map((p) => p[0]),
       ...flags,
-    ].every((d) => d < 2550),
+    ].every((d) => d < 3300),
   );
 });
 test("jump, brace and pass activate meteor on every layout", () => {

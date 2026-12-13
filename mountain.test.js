@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { elevation, grade, center } from "./mountain.js";
 import { tick, reset, forks } from "./ride.js";
 test("road interpolation stays within two millimetres at crests", () => {
-  for (let d = 0; d < 2640; d++) {
+  for (let d = 0; d < 3500; d++) {
     assert.ok(Math.abs(grade(d)) < 0.21);
     assert.ok(Math.abs(center(d + 1) - center(d)) < 0.55);
     assert.ok(

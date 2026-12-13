@@ -30,10 +30,13 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
               [2171, -2.5],
               [2331, 2.5],
               [2441, -2.5],
-              [2640, 0],
+              ...barriers
+                .filter(([at]) => at > 2440)
+                .map(([at, x]) => [at + 1, -Math.sign(x) * 2.5]),
+              [finish, 0],
             ];
             let i = 0;
-            while (r.d < finish && !r.failed && r.elapsed < 110) {
+            while (r.d < finish && !r.failed && r.elapsed < 170) {
               if (r.d >= targets[i][0]) i++;
               const turn = Math.max(-1, Math.min(1, (targets[i][1] - r.x) * 3));
               tick(r, { turn, pedal: true, level: 1, auto: true }, 1 / 60);
@@ -63,7 +66,7 @@ test("each shortcut clears its barrier at cruise and sprint", () => {
   }
 });
 test("full sprint weaves through every gap at lowest sensitivity", () => {
-  const r = { ...reset(), d: 1720, v: 36, x: -3.5, boost: 22 };
+  const r = { ...reset(), d: 1720, v: 36, x: -3.5, boost: 55 };
   for (const [at, x] of barriers) {
     while (r.d < at) {
       const target = -Math.sign(x) * 2.5;

@@ -29,7 +29,7 @@ try {
       body:
         jumping(await response.text()) +
         `
- window.rideTo=d=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {...r,mode}}`,
+ window.rideTo=d=>{for(let i=0;i<12000&&r.d<d;i++)simulate(1/60);render();return {...r,mode}}`,
     });
   });
   await page.goto("http://127.0.0.1:5173/");
@@ -92,7 +92,7 @@ try {
   );
   await ride(971);
   await page.screenshot({ path: "/tmp/land-ride.jpg" });
-  assert.equal((await ride(2640)).mode, "end");
+  assert.equal((await ride(3500)).mode, "end");
   await page.waitForSelector("#save");
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("main")).opacity === "1",

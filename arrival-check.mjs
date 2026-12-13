@@ -33,7 +33,7 @@ try {
 window.stepShot=(seconds)=>{
  for(let n=0;n<seconds*60;n++){
  simulate(1/60);
- if(seconds===150&&mode==="end")break;
+ if(seconds===200&&mode==="end")break;
  }
  render();
  return {mode,d:r.d,score:r.score,elapsed:r.elapsed,z:camera.position.z,pitch:camera.rotation.x,alpha:getComputedStyle(renderer.domElement).opacity,sky:getComputedStyle(document.querySelector("#sky img:last-child")).objectPosition}
@@ -45,7 +45,7 @@ window.stepShot=(seconds)=>{
     await page.click("#start");
     await page.keyboard.down("w");
     const step = (n) => page.evaluate((n) => window.stepShot(n), n);
-    const start = await step(150);
+    const start = await step(200);
     assert.equal(start.mode, "end");
     let previous = start;
     for (const [name, n] of [
@@ -57,7 +57,7 @@ window.stepShot=(seconds)=>{
       const frame = await step(n);
       assert.equal(frame.elapsed, start.elapsed);
       assert.equal(frame.score, start.score);
-      assert.equal(frame.d, 2640);
+      assert.equal(frame.d, 3500);
       if (n) {
         assert.ok(frame.z < previous.z);
         assert.ok(frame.pitch > previous.pitch);
@@ -79,7 +79,7 @@ window.stepShot=(seconds)=>{
     assert.equal(fresh.sky, start.sky);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.keyboard.down("w");
-    assert.equal((await step(150)).alpha, "0");
+    assert.equal((await step(200)).alpha, "0");
     assert.ok(await page.locator("main").isVisible());
     assert.deepEqual(errors, []);
     await page.close();
