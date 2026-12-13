@@ -1,4 +1,4 @@
-import { checkDownload } from "./photo-check.mjs";
+import { saveFinish } from "./photo-check.mjs";
 import { barriers } from "./ridge.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
@@ -66,11 +66,11 @@ try {
   await p.waitForFunction(() => document.body.dataset.mode === "ride");
   if (process.argv.includes("--photo")) {
     await p.waitForSelector(
-      '[data-mode="end"] #save, [data-mode="failed"] #retry',
+      '[data-mode="end"] #share, [data-mode="failed"] #retry',
       { timeout: 300000 },
     );
     assert.equal(await p.getAttribute("body", "data-mode"), "end");
-    await checkDownload(p, "offline-photo");
+    await saveFinish(p, "offline-photo");
     console.log("Offline photo passed");
   }
   assert.deepEqual(errors, []);

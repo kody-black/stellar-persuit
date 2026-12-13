@@ -1,4 +1,4 @@
-import { ridePhoto, stamp } from "./share.js";
+import { ridePhoto } from "./share.js";
 import { lakeside } from "./lakeside.js";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const twins = [
@@ -125,7 +125,7 @@ export function nightSource() {
     ? img
     : document.querySelector("#night-backup");
 }
-export function savePhoto(button, time, result, capture) {
+export function savePhoto(button, time, scored, capture) {
   const canvas = document.createElement("canvas");
   canvas.width = 1920;
   canvas.height = 1080;
@@ -143,7 +143,7 @@ export function savePhoto(button, time, result, capture) {
   try {
     if (capture) ridePhoto(c, capture());
     else shower(c, time, { stars: 1 });
-    if (result) stamp(c, result);
+    if (scored) drawResults(c);
     canvas.toBlob((blob) => {
       if (!blob) return finish(false);
       const link = document.createElement("a");
@@ -159,4 +159,47 @@ export function savePhoto(button, time, result, capture) {
   } catch {
     finish(false);
   }
+}
+
+// Read the same title, record and split text as the finish screen. Layout offsets
+// stay in game coordinates even when the phone rotates the whole document.
+function drawResults(c) {
+  const main = document.querySelector("main");
+  const { width, height } = c.canvas;
+  const scale = Math.min(
+    height / document.body.clientHeight,
+    (width / main.offsetWidth) * 0.83,
+  );
+  c.save();
+  const shade = c.createLinearGradient(0, height, width * 0.19, height * 0.48);
+  shade.addColorStop(0, "#040f22bf");
+  shade.addColorStop(1, "transparent");
+  c.fillStyle = shade;
+  c.fillRect(0, 0, width, height);
+  c.translate(
+    (width * main.offsetLeft) / document.body.clientWidth,
+    (height * main.offsetTop) / document.body.clientHeight,
+  );
+  c.scale(scale, scale);
+  const rule = main.querySelector(".label i");
+  c.fillStyle = getComputedStyle(rule).color;
+  c.fillRect(rule.offsetLeft, rule.offsetTop, rule.offsetWidth, 1);
+  c.save();
+  c.translate(rule.offsetLeft + rule.offsetWidth, rule.offsetTop + 0.5);
+  c.rotate(Math.PI / 4);
+  c.fillRect(-3.5, -3.5, 7, 7);
+  c.restore();
+  for (const el of main.querySelectorAll("#eyebrow,h1,#stats")) {
+    const style = getComputedStyle(el);
+    c.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+    c.letterSpacing = style.letterSpacing;
+    c.fillStyle = style.color;
+    c.textBaseline = "middle";
+    const lines = el.innerText.split("\n");
+    const lineHeight = el.offsetHeight / lines.length;
+    lines.forEach((line, i) =>
+      c.fillText(line, el.offsetLeft, el.offsetTop + (i + 0.5) * lineHeight),
+    );
+  }
+  c.restore();
 }

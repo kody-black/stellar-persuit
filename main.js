@@ -184,7 +184,6 @@ function play() {
 $("#start").onclick = play;
 $("#pause").onclick = () => setMode("pause");
 display(touch, input.clear, resize);
-$("#save").onclick = () => savePhoto($("#save"), time);
 const music = soundtrack($("#sound"));
 import { settings } from "./settings.js";
 sharing(
@@ -194,7 +193,7 @@ sharing(
     savePhoto(
       button,
       time,
-      scored ? r : null,
+      scored && mode === "end",
       mode === "end"
         ? null
         : () => {

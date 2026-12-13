@@ -38,10 +38,8 @@ try {
       url,
     );
   }
-  await page.tap("#pictures");
-  await page.screenshot({ path: "/tmp/share.jpg" });
-  for (const id of ["clean", "scored"])
-    await checkDownload(page, "ride-" + id, "#" + id);
+  assert.ok(await page.isHidden("#scored"));
+  await checkDownload(page, "ride-clean", "#pictures");
   await page.keyboard.press("Escape");
   assert.equal(await mode(), "pause");
   await page.tap("#share");

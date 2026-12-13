@@ -106,7 +106,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     await page
       .locator(".ride-actions button:visible")
       .evaluateAll((nodes) => nodes.map((node) => node.id)),
-    ["start", "save"],
+    ["start"],
   );
   await page.tap("#start");
   assert.notEqual((await go(0)).seed, first.seed);

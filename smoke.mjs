@@ -1,4 +1,4 @@
-import { checkDownload } from "./photo-check.mjs";
+import { saveFinish } from "./photo-check.mjs";
 import { jumping } from "./ridge-input.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -114,14 +114,14 @@ window.goTo=(d)=>{for(let i=0;i<12000&&r.d<d;i++)simulate(1/60);render();return 
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("#world")).opacity === "0",
   );
-  await page.waitForSelector("#save");
+  await page.waitForSelector("#share");
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("main")).opacity === "1",
   );
   await page.waitForSelector("[data-playing=finale]");
   await shot("end");
   assert.match(await page.innerText("#stats"), /个人最快/);
-  await checkDownload(page, "smoke");
+  await saveFinish(page, "smoke", "#scored");
   assert.ok(await page.locator("main").isVisible());
   await page.keyboard.up("w");
   await page.click("#start");

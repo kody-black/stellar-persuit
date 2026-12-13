@@ -93,14 +93,15 @@ try {
   await ride(971);
   await page.screenshot({ path: "/tmp/land-ride.jpg" });
   assert.equal((await ride(3500)).mode, "end");
-  await page.waitForSelector("#save");
+  await page.waitForSelector("#share");
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("main")).opacity === "1",
   );
   await page.screenshot({ path: "/tmp/land-end.jpg" });
-  await checkDownload(page, "landscape-check");
+  assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
   await tap("#share");
   await tap("#pictures");
+  await checkDownload(page, "landscape-check", "#clean");
   await checkDownload(page, "final-scored", "#scored");
   await tap("#dismiss");
   assert.ok(await page.locator("main").isVisible());

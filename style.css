@@ -878,27 +878,9 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
   max-width: 80cqw;
 }
 #tag:empty,
-#save,
 [data-mode="end"] .brand,
 [data-mode="end"] #settings {
   display: none;
-}
-[data-mode="end"] #save {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 58px;
-  padding: 0 23px;
-  border: 1px solid #e6f2ff80;
-  border-radius: 32px;
-  background: #07152794;
-  color: #f3faff;
-  font: bold 16px sans-serif;
-}
-#save svg {
-  width: 19px;
-  height: 19px;
 }
 [data-mode="end"] #stats {
   color: #f8f9ff;
@@ -910,11 +892,6 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
   margin-top: 20px;
 }
 @container (max-height:550px) or (max-width:700px) {
-  [data-mode="end"] #save {
-    height: 46px;
-    padding: 0 16px;
-    font-size: 15px;
-  }
   [data-mode="end"] #start {
     margin-top: 12px;
   }
@@ -984,7 +961,7 @@ body:has(#sharing:not([hidden])):is(
 #pictures {
   color: var(--gold);
 }
-#pictures:after {
+#pictures[aria-expanded]:after {
   content: "";
   width: 7px;
   height: 7px;

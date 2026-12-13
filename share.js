@@ -1,4 +1,3 @@
-import { clock } from "./pace.js";
 const $ = (id) => document.getElementById(id);
 export function sharing(mode, setMode, save) {
   const panel = $("sharing"),
@@ -8,7 +7,8 @@ export function sharing(mode, setMode, save) {
   let resume = false;
   function expand(show) {
     formats.hidden = !show;
-    $("pictures").setAttribute("aria-expanded", show);
+    if (mode() === "end") $("pictures").setAttribute("aria-expanded", show);
+    else $("pictures").removeAttribute("aria-expanded");
   }
   $("share").onclick = () => {
     resume = mode() === "ride";
@@ -61,7 +61,8 @@ export function sharing(mode, setMode, save) {
       }
     };
   }
-  $("pictures").onclick = () => expand(formats.hidden);
+  $("pictures").onclick = () =>
+    mode() === "end" ? expand(formats.hidden) : save($("pictures"), false);
   for (const id of ["clean", "scored"])
     $(id).onclick = () => save($(id), id === "scored");
 }
@@ -117,20 +118,5 @@ export function ridePhoto(c, weather) {
   c.globalAlpha = 1;
   c.drawImage($("world"), 0, 0, w, h);
   c.drawImage(weather, 0, 0, w, h);
-  c.restore();
-}
-export function stamp(c, r) {
-  c.save();
-  const shade = c.createLinearGradient(0, 790, 0, 1080);
-  shade.addColorStop(0, "transparent");
-  shade.addColorStop(1, "#031125e6");
-  c.fillStyle = shade;
-  c.fillRect(0, 790, 1920, 290);
-  c.fillStyle = "#ffdf9f";
-  c.font = "bold 72px sans-serif";
-  c.fillText("✦ " + r.score.toLocaleString() + " 分", 84, 954);
-  c.fillStyle = "white";
-  c.font = "36px sans-serif";
-  c.fillText(Math.floor(r.d) + " m   ·   " + clock(r.elapsed), 90, 1015);
   c.restore();
 }
