@@ -1,3 +1,4 @@
+import { jumpAt } from "./ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { reset, tick } from "./ride.js";
@@ -116,7 +117,7 @@ test("both layouts finish at all steering levels and simulation rates", () => {
               auto: true,
               level,
               turn: Math.sin(r.elapsed * 2.3) * 0.7,
-              jump: i % (2 * hz) === 0,
+              jump: r.d > 1720 ? jumpAt(r) : i % (2 * hz) === 0,
             },
             1 / hz,
           );

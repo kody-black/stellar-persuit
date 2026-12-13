@@ -1,3 +1,4 @@
+import { jumping } from "./ridge-input.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -25,7 +26,7 @@ try {
     await route.fulfill({
       response,
       body:
-        (await response.text()) +
+        jumping(await response.text()) +
         `
  window.rideTo=d=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {...r,mode}}`,
     });

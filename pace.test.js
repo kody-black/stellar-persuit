@@ -1,3 +1,4 @@
+import { jumpAt } from "./ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { reset, tick, finish } from "./ride.js";
@@ -21,12 +22,12 @@ test("only a faster complete run replaces all splits for this layout", () => {
     setItem: (k, v) => data.set(k, v),
   };
   const r = reset();
-  const step = () => tick(r, { pedal: true, turn: 0 }, 1 / 60);
+  const step = () => tick(r, { pedal: true, turn: 0, jump: jumpAt(r) }, 1 / 60);
   while (r.d < 500) step();
   assert.equal(r.splits.length, 1);
   assert.equal(finishTime(r, null), "");
   assert.equal(data.size, 0);
-  while (r.d < finish) step();
+  while (r.d < finish && !r.failed) step();
   assert.equal(r.splits.length, 4);
   assert.equal(r.splits.at(-1), r.elapsed);
   finishTime(r, null);

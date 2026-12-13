@@ -1,3 +1,4 @@
+import { jumping } from "./ridge-input.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -19,7 +20,7 @@ try {
     await route.fulfill({
       response: res,
       body:
-        (await res.text())
+        jumping(await res.text())
           .replace("reset(1, nextSeed())", "reset(1, 0)")
           .replace("nextSeed(r.seed)", "1 - r.seed") +
         `

@@ -1,3 +1,5 @@
+import { pass } from "./route-length.js";
+import { limit } from "./ridge.js";
 import { quiet } from "./route-length.js";
 import { duration } from "./rewards.js";
 import { guidance } from "./guidance.js";
@@ -42,6 +44,9 @@ export function rideHud(r, touch, auto, ctx, reference) {
               ? "月影山脊"
               : "观星峰",
     ][count];
+  if (d >= pass && d < 2450)
+    $("#area").textContent +=
+      "  " + "◆".repeat(limit - r.strikes) + "◇".repeat(r.strikes);
   const lastSplit = r.splits.at(-1);
   const splitVisible = count && r.elapsed - lastSplit < 3.5;
   $("#timer").textContent = splitVisible

@@ -27,7 +27,7 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
             [2640, 0],
           ];
           let i = 0;
-          while (r.d < finish && r.elapsed < 110) {
+          while (r.d < finish && !r.failed && r.elapsed < 110) {
             if (r.d >= targets[i][0]) i++;
             const turn = Math.max(-1, Math.min(1, (targets[i][1] - r.x) * 3));
             tick(r, { turn, pedal: true, level: 1, auto: true }, 1 / 60);
@@ -73,4 +73,27 @@ test("full sprint weaves through every gap at lowest sensitivity", () => {
       assert.equal(r.v, 36);
     }
   }
+});
+import { retryPass } from "./ridge.js";
+import { jumpAt } from "./ridge-input.mjs";
+test("three crashes freeze progress; retry restores entry rewards without erasing elapsed time", () => {
+  let r = reset();
+  const step = () => tick(r, { turn: 0, pedal: true }, 1 / 60);
+  while (r.d < 1720) step();
+  const entry = structuredClone(r);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (let i = 0; i < 2200 && !r.failed; i++) step();
+    assert.equal(r.strikes, 3);
+    const elapsed = r.elapsed;
+    step();
+    assert.equal(r.elapsed, elapsed);
+    assert.equal(r.splits.length, 3);
+    r = retryPass(entry, r);
+    assert.deepEqual(r, { ...entry, elapsed });
+  }
+  for (let i = 0; i < 4000 && r.d < finish; i++)
+    tick(r, { turn: 0, pedal: true, jump: jumpAt(r) }, 1 / 60);
+  assert.equal(r.d, finish);
+  assert.equal(r.strikes, 0);
+  assert.equal(r.splits.at(-1), r.elapsed);
 });

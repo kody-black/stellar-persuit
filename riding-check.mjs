@@ -1,3 +1,4 @@
+import { jumpAt } from "./ridge-input.mjs";
 import { reset, tick, finish } from "./ride.js";
 import { advance } from "./timing.js";
 import assert from "node:assert/strict";
@@ -6,7 +7,9 @@ for (const hz of [15, 30, 60, 90, 120]) {
   const r = reset();
   let max = 0;
   for (let i = 0; i < hz * 120 && r.d < finish; i++) {
-    advance(1 / hz, (dt) => tick(r, { pedal: true, turn: 0 }, dt));
+    advance(1 / hz, (dt) =>
+      tick(r, { pedal: true, turn: 0, jump: jumpAt(r) }, dt),
+    );
     max = Math.max(max, r.v);
   }
   assert.equal(r.d, finish);

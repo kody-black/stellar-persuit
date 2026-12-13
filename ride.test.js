@@ -1,3 +1,4 @@
+import { jumpAt } from "./ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { reset, tick, finish, split } from "./ride.js";
@@ -20,7 +21,8 @@ test("impact and recovery", () => {
 for (let turn of [-1, 1])
   test("complete via " + turn, () => {
     let r = reset();
-    for (let i = 0; i < 9000; i++) tick(r, { ...go, turn }, 1 / 60);
+    for (let i = 0; i < 9000; i++)
+      tick(r, { ...go, turn, jump: jumpAt(r) }, 1 / 60);
     assert.deepEqual(r.choices, [turn, turn]);
     assert.equal(r.d, finish);
     assert.equal(r.v, 0);
@@ -56,7 +58,7 @@ test("fast traversal does not skip pickups, gates or obstacles", () => {
   for (const dt of [0.1, 1 / 60]) {
     const r = reset();
     for (let i = 0; i < 110 / dt && r.d < finish; i++)
-      tick(r, { ...go, boost: true }, dt);
+      tick(r, { ...go, boost: true, jump: jumpAt(r) }, dt);
     assert.equal(r.d, finish);
     assert.ok(r.gates >= 2);
     assert.ok(r.stars >= 15);

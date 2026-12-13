@@ -1,3 +1,4 @@
+import { jumpAt } from "./ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { reset, tick, finish } from "./ride.js";
@@ -12,7 +13,7 @@ test("all six course orders repeat, rotate and finish", () => {
     assert.notEqual(nextSeed(i), i);
     assert.ok(r.pickups.every((p) => Math.abs(p.x) <= 3.5));
     for (let j = 0; j < 7500 && r.d < finish; j++)
-      tick(r, { pedal: true, turn: 0 }, 1 / 60);
+      tick(r, { pedal: true, turn: 0, jump: jumpAt(r) }, 1 / 60);
     assert.equal(r.d, finish);
   }
   assert.equal(seen.size, 6);

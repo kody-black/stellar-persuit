@@ -53,8 +53,32 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal((await go(1740)).flag, 9);
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
-  await go(2640);
+  const failure = await go(2640);
+  assert.equal(failure.mode, "failed");
+  assert.equal(failure.strikes, 3);
+  await shot("failed");
+  assert.equal(
+    await page.evaluate(() =>
+      Object.keys(localStorage).some(
+        (k) => k.startsWith("stellar-time") || k === "stellar-best",
+      ),
+    ),
+    false,
+  );
+  await page.tap("#start");
+  const retry = await go(0);
+  assert.equal(retry.mode, "ride");
+  assert.ok(retry.d >= 1720 && retry.d < 1721);
+  assert.equal(retry.elapsed, failure.elapsed);
+  for (const at of [1810, 1940, 2060, 2170, 2330, 2440]) {
+    await go(at - 14);
+    await page.tap("#jump");
+  }
+  const result = await go(2640);
+  assert.equal(result.mode, "end");
+  assert.equal(result.strikes, 0);
   await go(2700, 320);
+  await page.waitForSelector("#start");
   assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
   await page.tap("#start");
   assert.notEqual((await go(0)).seed, first.seed);

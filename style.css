@@ -776,7 +776,7 @@ body.rotated {
   height: 58px;
   font: bold 16px sans-serif;
 }
-body:not([data-mode="pause"]) #retry {
+body:not([data-mode="pause"], [data-mode="failed"]) #retry {
   display: none;
 }
 @container (max-height:550px) or (max-width:700px) {
@@ -882,4 +882,11 @@ body:not([data-mode="pause"]) #retry {
 }
 #meteor[hidden] {
   display: none;
+}
+
+[data-mode="failed"] #shade {
+  background: linear-gradient(100deg, #031024e6, #0613259e 48%, #07152d25);
+}
+[data-mode="failed"] #tag {
+  max-width: 80cqw;
 }

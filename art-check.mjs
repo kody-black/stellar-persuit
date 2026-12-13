@@ -1,3 +1,4 @@
+import { jumping } from "./ridge-input.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -19,7 +20,7 @@ try {
     await route.fulfill({
       response,
       body:
-        (await response.text())
+        jumping(await response.text())
           .replace("requestAnimationFrame(frame);", "")
           .replace("reset(1, nextSeed())", "reset(1, 0)") +
         `
