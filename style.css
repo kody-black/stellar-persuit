@@ -776,7 +776,7 @@ body.rotated {
   height: 58px;
   font: bold 16px sans-serif;
 }
-[data-mode="home"] #retry {
+body:not([data-mode="pause"]) #retry {
   display: none;
 }
 @container (max-height:550px) or (max-width:700px) {
@@ -882,30 +882,4 @@ body.rotated {
 }
 #meteor[hidden] {
   display: none;
-}
-
-#daily,
-#archive {
-  display: none;
-  font: bold 16px sans-serif;
-  padding: 0 20px;
-  border: 1px solid #a5d3ee88;
-  border-radius: 32px;
-  background: #0b2039cc;
-  height: 58px;
-}
-[data-mode="home"] :is(#daily, #archive) {
-  display: block;
-}
-#archive[aria-pressed="true"] {
-  color: #8affed;
-  border-color: currentColor;
-}
-@container (max-height:550px) or (max-width:700px) {
-  #daily,
-  #archive {
-    height: 46px;
-    padding: 0 13px;
-    font-size: 14px;
-  }
 }

@@ -1,7 +1,7 @@
 import { reset, tick, finish } from "./ride.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-test("all daily layouts and branch combinations have a collision-free low sensitivity line", () => {
+test("all layouts and branch combinations have a collision-free low sensitivity line", () => {
   for (let seed = 0; seed < 6; seed++)
     for (const mirror of [-1, 1])
       for (const first of [-1, 1])

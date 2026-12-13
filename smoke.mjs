@@ -19,7 +19,9 @@ try {
     await route.fulfill({
       response: res,
       body:
-        (await res.text()) +
+        (await res.text())
+          .replace("reset(1, nextSeed())", "reset(1, 0)")
+          .replace("nextSeed(r.seed)", "1 - r.seed") +
         `
 window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {...r,mode}}; window.advance=(seconds)=>{for(let i=0;i<seconds*60;i++)simulate(1/60);render();return {...r,mode}}`,
     });
@@ -140,8 +142,8 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await page.keyboard.down("w");
   await rideTo(1800);
   await page.keyboard.up("w");
-  await page.click("#retry");
-  assert.equal((await advance(1)).mirror, -1);
+  await page.click("#start");
+  assert.equal((await advance(1)).mirror, 1);
   await page.keyboard.down("w");
   await rideTo(480);
   assert.match(await page.innerText("#delta"), /快|慢|持平/);

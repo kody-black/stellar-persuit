@@ -1,7 +1,3 @@
-import { today, logbook } from "./logbook.js";
-const journal = logbook();
-let daily = null;
-import { trace, rival } from "./ghost.js";
 import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
@@ -112,8 +108,6 @@ let r = reset(1, nextSeed()),
   reference = bestRun(r.mirror, r.seed),
   time = 0,
   mode = "home";
-let replay = trace(r, reference);
-const drawRival = rival(scene);
 const input = controls(
   () => r,
   () => mode === "ride",
@@ -136,8 +130,6 @@ function setMode(next) {
   if (mode === "end") {
     arrival = time;
     document.body.classList.add("revealing");
-    replay.save();
-    r.dailyResult = journal.finish(r, daily);
     results(r, finishTime(r, reference));
     $("#stats").textContent += "\n" + objectives(r);
     chime(music.audio, 659);
@@ -147,20 +139,16 @@ function setMode(next) {
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
   $("#tag").textContent = end
-    ? r.dailyResult || "双子座流星雨 · 观星峰  1,800 m"
+    ? "双子座流星雨 · 观星峰  1,800 m"
     : touch
       ? "轻触下方按钮继续"
       : "Esc 继续 · R 重新开始";
-  $("#start span").textContent = end ? "下一挑战" : "继续骑行";
-  $("#retry").textContent = end ? "同线重试" : "重新开始";
+  $("#start span").textContent = end ? "再骑一次" : "继续骑行";
 }
-function freshRide(
-  layout,
-  seed = layout === r.mirror ? r.seed : nextSeed(r.seed),
-) {
+function freshRide(layout) {
+  const seed = layout === r.mirror ? r.seed : nextSeed(r.seed);
   r = reset(layout, seed);
   reference = bestRun(layout, r.seed);
-  replay = trace(r, reference);
   pace = follow = phase = tuck = arrival = 0;
   $("#watch").textContent = "静静观星";
   setMode("ride");
@@ -171,7 +159,6 @@ function retry() {
 $("#retry").onclick = retry;
 function play() {
   if (mode === "end") {
-    daily = null;
     freshRide(-r.mirror);
   } else setMode("ride");
 }
@@ -193,7 +180,6 @@ function simulate(dt) {
   const { v, stars, boost, hit, spark, courses, flag, vertical } = r;
   const action = input.read();
   tick(r, Object.assign(action, preferences), dt);
-  replay.record();
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   pace = chase(pace, r, dt);
   if (!r.vertical && !action.brake && (r.meteor || r.boost || action.pedal))
@@ -253,10 +239,6 @@ function render() {
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
   illuminate(r, d, night, rain, density);
-  drawRival(
-    r,
-    mode === "ride" && !reduced.matches ? replay.at(r.elapsed) : null,
-  );
   sceneryEvents(r, reduced.matches);
   drawSky(night, d, rain, reduced.matches);
   document.body.style.backgroundColor = "#102136";
@@ -300,15 +282,3 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-const homeTag = $("#tag").textContent;
-$("#daily").onclick = () => {
-  daily = today();
-  freshRide(daily.mirror, daily.seed);
-};
-$("#archive").onclick = () => {
-  const open = $("#archive").getAttribute("aria-pressed") !== "true";
-  $("#archive").setAttribute("aria-pressed", open);
-  const [overview, records] = journal.summary();
-  $("#tag").textContent = open ? overview : homeTag;
-  $("#stats").textContent = open ? records : objectives(r);
-};

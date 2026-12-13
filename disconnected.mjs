@@ -32,17 +32,15 @@ try {
   await p.waitForFunction(
     () => document.querySelectorAll("#sky img.ready").length === 2,
   );
-  await p.tap("#archive");
-  for (const id of ["#start", "#daily", "#archive"]) {
-    const box = await p.locator(id).boundingBox();
-    assert.ok(
-      box.height >= 44 && box.y + box.height <= 320 && box.x + box.width <= 667,
-    );
-  }
-  await p.tap("#daily");
+  assert.equal(await p.locator(".ride-actions button:visible").count(), 1);
+  const box = await p.locator("#start").boundingBox();
+  assert.ok(
+    box.height >= 44 && box.y + box.height <= 320 && box.x + box.width <= 667,
+  );
+  await p.tap("#start");
   await p.waitForFunction(() => document.body.dataset.mode === "ride");
   assert.deepEqual(errors, []);
-  console.log("Offline daily ride with blocked storage passed");
+  console.log("Offline ride with blocked storage passed");
 } finally {
   await b.close();
 }

@@ -66,9 +66,9 @@ window.stepShot=(seconds)=>{
     assert.notEqual(previous.sky, start.sky);
     assert.equal(previous.alpha, "0");
     await step(1.5);
-    await page.waitForSelector("#retry");
+    await page.waitForSelector("#start");
     await page.keyboard.up("w");
-    await page.click("#retry");
+    await page.click("#start");
     const fresh = await step(0);
     assert.equal(fresh.d, 0);
     assert.equal(fresh.alpha, "1");
