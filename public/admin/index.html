@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta name="robots" content="noindex,nofollow" /><meta
+    name="referrer"
+    content="no-referrer"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self';connect-src https://stellar-persuit-d2frxw6of236b868-1309831678.ap-shanghai.app.tcloudbase.com;form-action 'none';base-uri 'none'"
+  />
+  <title>骑行数据 · 追星之旅</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <header>
+      <b>✦　STELLAR PURSUIT</b><button id="logout" hidden>退出</button>
+    </header>
+    <h1>骑行数据</h1>
+    <form>
+      <input
+        type="password"
+        placeholder="管理访问码"
+        aria-label="管理访问码"
+        autocomplete="off"
+        required
+        maxlength="32"
+      /><button>查看数据</button>
+    </form>
+    <p role="status"></p>
+    <main hidden>
+      <section>
+        <div class="controls">
+          <select aria-label="统计日期"></select
+          ><button id="refresh">刷新</button>
+        </div>
+        <div id="cards"></div>
+      </section>
+      <div id="detail">
+        <section>
+          <h2>骑行进度 · 局</h2>
+          <div id="funnel"></div>
+        </section>
+        <section>
+          <h2>访问与互动</h2>
+          <div id="more"></div>
+        </section>
+      </div>
+      <section>
+        <div class="controls">
+          <h2>活跃玩家趋势</h2>
+          <select id="range" aria-label="趋势范围">
+            <option value="7">近 7 天</option>
+            <option value="30">近 30 天</option>
+          </select>
+        </div>
+        <div id="chart"></div>
+        <div class="controls" id="dates"></div>
+      </section>
+      <p>
+        按北京时间归日，同一浏览器近似一位玩家。活跃按开局计算，再玩率为当日开局至少两次的玩家占比。次日留存为前一天新增玩家中当天回来的比例，今日数据尚未结算。时长按每局最后一次上报估算，暂停不计。渠道来自链接的
+        from 参数。
+      </p>
+    </main>
+    <script src="admin.js"></script>
+  </body>
+</html>

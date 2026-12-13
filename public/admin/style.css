@@ -1,0 +1,140 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  color: #eef5ff;
+  background:
+    radial-gradient(ellipse at 76% 0, #183357, transparent 56%), #080f20;
+  min-height: 100vh;
+  margin: auto;
+  padding: 5vh 5vw;
+  font: 15px/1.6 system-ui;
+  max-width: 1200px;
+  font-variant-numeric: tabular-nums;
+}
+header,
+.controls,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  height: 48px;
+  color: #ffdc99;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+input,
+button,
+select {
+  background: #15293e;
+  color: white;
+  border: 1px solid #486280;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+}
+button,
+select {
+  cursor: pointer;
+}
+form:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+form button {
+  background: #ffdc99;
+  color: #152238;
+}
+h1 {
+  font-size: 30px;
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+p,
+#dates {
+  color: #adc0da;
+  font-size: 14px;
+}
+section {
+  background: #112239cf;
+  border: 1px solid #ffffff18;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 8px 0;
+}
+#cards,
+#detail {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+#cards {
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 20px;
+  color: #bdd0e8;
+}
+strong {
+  display: block;
+  font-size: clamp(21px, 3vw, 31px);
+  color: white;
+}
+.row {
+  padding: 5px 0;
+  color: #bed1eb;
+}
+.row b {
+  color: white;
+}
+meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+}
+meter::-webkit-meter-optimum-value {
+  background: #8de1db;
+}
+#chart {
+  display: flex;
+  height: 150px;
+  align-items: end;
+  gap: 4px;
+  margin: 30px 0 8px;
+  border-bottom: 1px solid #ffffff33;
+}
+#chart button {
+  min-height: 0;
+  padding: 0;
+  flex: 1;
+  border: none;
+  border-radius: 4px 4px 0 0;
+  background: #7cdcd9;
+  position: relative;
+}
+#chart button.current {
+  background: #ffdc99;
+}
+#chart span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  #cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  #detail {
+    display: block;
+  }
+  section {
+    padding: 15px;
+  }
+}
