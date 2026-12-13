@@ -34,3 +34,5 @@ Copyright 2026 kody-black
 - **代码**（前端、后端、测试和工具）采用 [Apache-2.0](LICENSE)，遵守协议即可商用。
 - **原创美术和音乐**（`public/` 下的 `dusk.png`、`dusk.webp`、`night.png`、`night.webp`、`after-rain.mp3` 和 `twin-lights.mp3`）在作者有权授权的范围内采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。仅限非商业使用，分享时请署名[《追星之旅》· kody-black](https://github.com/kody-black/stellar-persuit)、附上协议链接并注明修改。分享改编作品须沿用相同协议，商用需另行授权。
 - **品牌与第三方内容**：游戏名称和标志（含 `favicon.svg`）保留相关权利，上述许可不授予商标权。第三方内容和依赖遵循各自的许可。
+
+[架构与验证](docs/ARCHITECTURE.md) · [设计](docs/DESIGN.md) · [待办](docs/TODO.md) · [进度](docs/PROGRESS.md)

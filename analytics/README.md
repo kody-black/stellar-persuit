@@ -6,7 +6,7 @@
 
 1. 在当前环境检查额度和数据库类型。运行 `node analytics/prepare.mjs <仓库外的私有目录> <原排行榜部署目录/cloudbaserc.json>`。只使用现有函数证明，不重置排行榜凭证。
 2. 用 CloudBase 的 PostgreSQL 管理权限执行生成的 metrics.sql，再对 stellar-rank 做代码更新，目录为生成的 stellar-rank。保留现有环境变量、网关和启动方式。验证错误口令拒绝读取、正确口令返回 30 天、榜单仍可读。不要写入虚构的真实成绩。
-3. 发布前运行 `npm test`、`npm run build -- --base=./`、`node check-size.mjs`、`node analytics/check.mjs`。在本地启动 Vite preview 4193 端口，再跑 `node analytics/dashboard-check.mjs`。临时安装 @electric-sql/pglite 0.6.3 后可用 `PGLITE=/绝对路径/dist/index.js node analytics/sql-check.mjs` 验证隔离数据库。
+3. 发布前运行 `npm test`、`npm run build -- --base=./`、`node scripts/check-size.mjs`、`node tests/e2e/analytics/check.mjs`。在本地启动 Vite preview 4193 端口，再跑 `node tests/e2e/analytics/dashboard-check.mjs`。临时安装 @electric-sql/pglite 0.6.3 后可用 `PGLITE=/绝对路径/dist/index.js node tests/integration/analytics/sql-check.mjs` 验证隔离数据库。
 4. 后端通过验证后合并到 main。访问游戏网址下的 admin/。如需停用采集，可撤下 index.html 中的 telemetry.js 引用。
 
 ## 管理访问码
