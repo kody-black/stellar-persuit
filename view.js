@@ -18,7 +18,11 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     follow,
     pace,
   }) {
-    tail(reduced.matches ? 0 : r.meteor, r.elapsed, clamp((quiet - r.d) / 45));
+    tail(
+      reduced.matches ? 0 : r.meteor ? 1 : r.boost > 0 ? 0.58 : 0,
+      time,
+      clamp((quiet - r.d) / 45),
+    );
     const velocity = shot?.speed ?? r.v;
     const lean = r.lean * (shot ? Math.exp(-(time - arrival) * 4) : 1);
     const home = mode === "home" && camera.aspect > 0.85,
