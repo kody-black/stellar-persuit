@@ -35,7 +35,10 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
     shadow.material.opacity = 0.6 / (1 + r.height * 2);
     const turn = curvature(d, (u) => path(u, lookSide));
     const bank = 0.28 * Math.tanh(turn * velocity * velocity * 0.09);
-    bike.rotation.z = -bank - 0.122 * lean + 0.017 * Math.sin(phase);
+    bike.rotation.z =
+      -bank -
+      (0.115 + 0.065 * clamp(velocity / 36)) * lean +
+      0.017 * Math.sin(phase);
     bike.rotation.y = -heading - 0.15 * lean;
     shadow.position.set(x, ground + 0.017, -d);
     shadow.rotation.x = -Math.PI / 2 + Math.atan(slope);

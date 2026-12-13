@@ -128,7 +128,12 @@ export function tick(r, input, dt) {
         ? Math.max(target, r.v - 10 * dt)
         : Math.min(target, r.v + (rushing ? 22 : 12) * dt);
   } else r.v = Math.max(0, r.v + (-4 + descent * 14) * dt);
-  const response = !input.turn ? 27 : input.turn * r.lean < 0 ? 21 : 13;
+  const speed = clamp((r.v - 25) / 11);
+  const response = !input.turn
+    ? 26
+    : input.turn * r.lean < 0
+      ? 19
+      : 13 - speed * 2.4;
   r.lean += (input.turn - r.lean) * (1 - Math.exp(-response * dt));
   r.x = clamp(
     r.x +
