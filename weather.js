@@ -18,8 +18,14 @@ export function climate(course, d) {
   return {
     rain: rain + 0.65 * gust,
     density: 0.017 + 0.008 * fog + 0.004 * gust,
-    drift: 0.16 + 0.55 * gust,
+    drift: 0.16 + 0.55 * gust * (1 - 2 * fade((d - 1195) / 30)),
   };
 }
 
 export const clearNight = (night, rain) => night === 1 && rain === 0;
+
+// Integrate the gust in road space. Stopping cannot push a rider into a rail.
+export function windOffset(d) {
+  const u = Math.min(1, Math.max(0, (d - 1138) / 144));
+  return -0.98 * Math.sin(Math.PI * u) ** 2;
+}

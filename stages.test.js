@@ -69,3 +69,12 @@ test("broken span supports a launch or right detour, missed landing costs once",
       if (x < 0 && start === 1970) assert.ok(r.height > 0);
     }
 });
+import { windOffset } from "./weather.js";
+test("crosswind is spatial and bounded", () => {
+  assert.ok(windOffset(1210) < -0.9);
+  for (const v of [25, 36]) {
+    const r = { ...reset(), v, d: 1138, choices: [1, 1] };
+    while (r.d < 1210) tick(r, { turn: 0, pedal: true }, 1 / 60);
+    assert.ok(r.x < -0.95 && r.x >= -1);
+  }
+});

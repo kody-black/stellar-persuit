@@ -1,3 +1,4 @@
+import { climate, windOffset } from "./weather.js";
 import { edge, breach, overGap } from "./edges.js";
 import { patterns, recover, damage, lateral, safeLine } from "./stages.js";
 import { barrierScale } from "./ridge.js";
@@ -147,6 +148,7 @@ export function tick(r, input, dt) {
         ? Math.max(target, r.v - 10 * dt)
         : Math.min(target, r.v + (rushing ? 22 : 12) * dt);
   } else r.v = Math.max(0, r.v + (-4 + descent * 14) * dt);
+  const wet = climate(r.course, r.d).rain * clamp((r.d - 150) / 100);
   const nextD = r.d + r.v * dt;
   if (r.x < edge(nextD, -1) && !r.height && r.v > 12)
     r.v = Math.max(0, r.v - 15 * dt);
@@ -158,9 +160,11 @@ export function tick(r, input, dt) {
       : 13 - speed * 2.4;
   r.lean +=
     (input.turn - r.lean) *
-    (1 - Math.exp(-response * dt * (r.skid ? 0.68 : 1)));
+    (1 - Math.exp(-response * dt * (1 - wet * 0.08) * (r.skid ? 0.68 : 1)));
   r.x = clamp(
     r.x +
+      windOffset(nextD) -
+      windOffset(r.d) +
       r.lean *
         dt *
         Math.min([4.1, 4.9, 5.7, 6.5, 7.4][input.level - 1] ?? 5.7, r.v),
