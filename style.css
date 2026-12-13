@@ -1153,7 +1153,20 @@ body:not([data-mode="end"]) #invite, body.revealing #invite {
 .sheet[hidden], .rank-line[hidden] { display:none }
 #guide { line-height:1.55; touch-action:pan-y; font-size:14px }
 #guide small { color:var(--gold) }
-#help, #back { flex:0 0 58px; color:var(--gold) }
+#help {
+  justify-self: start;
+  justify-content: flex-start;
+  min-width: 44px;
+  padding: 0 10px;
+  background: none;
+  color: #d5e4f4;
+}
+#back {
+  flex: none;
+  padding: 0 12px;
+  background: none;
+  color: var(--gold);
+}
 #auto { justify-content:space-between }
 #pages:not([hidden]) { display:flex; align-items:center; margin-left:auto }
 #pages button { width:44px; height:44px; background:none; font-size:24px }
