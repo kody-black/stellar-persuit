@@ -16,7 +16,7 @@ import { soundtrack } from "./music.js";
 
 import { display } from "./display.js";
 import { shower } from "./finale.js";
-import { chime, results, flourish } from "./feedback.js";
+import { chime, results, flourish, sweep } from "./feedback.js";
 import { controls, touch } from "./controls.js";
 import { createSky } from "./sky.js";
 const drawSky = createSky();
@@ -187,7 +187,7 @@ function simulate(dt) {
   else if (r.courses > courses) chime(music.audio, 1568);
   else if (r.flag > flag && r.flagHit) chime(music.audio, 1046);
   else if (!vertical && r.vertical > 0) chime(music.audio, 784);
-  else if (r.boost > boost) chime(music.audio, 988);
+  else if (r.boost > boost && r.d < 1710) sweep(music.audio);
   else if (r.stars > stars)
     chime(music.audio, [523, 587, 659, 784, 880][(r.combo - 1) % 5]);
   if (r.d === finish) {

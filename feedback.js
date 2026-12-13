@@ -119,11 +119,11 @@ export function trails(ctx, r) {
       ctx.strokeStyle = "#d9ffff90";
       ctx.beginPath();
       for (let i = 0; i < 42; i++) {
-        const u = 0.34 + ((r.elapsed * 1.1 + i * 0.763) % 1) * 0.45;
+        const u = 0.34 + ((r.d * 0.046 + i * 0.763) % 1) * 0.45;
         const x = w * Math.cos(i * 2.4),
           y = h * Math.sin(i * 2.4);
         ctx.moveTo(x * u, y * u);
-        ctx.lineTo(x * (u + 0.06), y * (u + 0.06));
+        ctx.lineTo(x * (u + 0.085), y * (u + 0.085));
       }
       ctx.stroke();
     }
@@ -145,4 +145,19 @@ export function trails(ctx, r) {
     }
     ctx.restore();
   }
+}
+// Short pitched sweep, independent of the weather buses.
+export function sweep(ctx, pass = false) {
+  if (!ctx) return;
+  const osc = ctx.createOscillator(),
+    level = ctx.createGain(),
+    t = ctx.currentTime;
+  osc.frequency.setValueAtTime(pass ? 560 : 147, t);
+  osc.frequency.exponentialRampToValueAtTime(pass ? 110 : 587, t + 0.22);
+  level.gain.setValueAtTime(0, t);
+  level.gain.linearRampToValueAtTime(0.042, t + 0.045);
+  level.gain.exponentialRampToValueAtTime(0.0001, t + 0.29);
+  osc.connect(level).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.3);
 }
