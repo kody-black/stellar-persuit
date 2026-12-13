@@ -39,3 +39,9 @@ test("rough surfaces reduce speed once, airborne riders avoid them and logs can 
       else assert.ok(r.v < 24);
     }
 });
+import { lateral } from "./stages.js";
+test("a rock settles eight metres before impact on the same line", () => {
+  const p = reset().patterns.find((p) => p.kind === "slide");
+  assert.ok(lateral(p, p.at - 70) > 4);
+  assert.equal(lateral(p, p.at - 8), lateral(p, p.at));
+});

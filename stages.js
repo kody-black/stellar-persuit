@@ -19,6 +19,7 @@ export function patterns(
   mirror,
   events = [
     [314, "water", -1.85, 1.5],
+    [713, "slide", 1.55, 1.13],
     [858, "log", -2.1, 1.72],
     [1038, "gravel", 2.55, 1.3],
     [1420, "log", 2.1, 1.72],
@@ -48,4 +49,10 @@ export function damage(r) {
     if (++r.strikes === 3) r.failed = true;
   }
   return true;
+}
+// The slide settles on the visible impact line before contact.
+export function lateral(p, d) {
+  if (p.kind !== "slide") return p.x;
+  const u = Math.max(0, Math.min(1, (p.at - d - 8) / 62));
+  return p.x + Math.sign(p.x) * u * u * 6;
 }

@@ -1,4 +1,4 @@
-import { patterns, recover, damage } from "./stages.js";
+import { patterns, recover, damage, lateral } from "./stages.js";
 import { barrierScale } from "./ridge.js";
 import { reward, ignite } from "./rewards.js";
 import {
@@ -235,7 +235,11 @@ export function tick(r, input, dt) {
     const rock = at === rockAt;
     const gap =
       Math.abs(
-        (rock ? rockX(at, r.mirror) : obstacleX(item, r.elapsed)) - r.x,
+        (piece
+          ? lateral(piece, at)
+          : rock
+            ? rockX(at, r.mirror)
+            : obstacleX(item, r.elapsed)) - r.x,
       ) -
       (piece?.width ??
         (rock ? 0.92 : odd ? 1.22 : 0.25 + 1.3 * barrierScale(at)));

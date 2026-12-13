@@ -1,3 +1,4 @@
+import { lateral } from "./stages.js";
 import * as T from "three";
 import { center, elevation, grade } from "./mountain.js";
 // Build a small reusable pool. Positions and widths come from the collision layout.
@@ -17,7 +18,20 @@ export function terrainEvents(scene) {
       g.add(m);
       return m;
     }
-    if (kind === "log") {
+    if (kind === "slide") {
+      const rock = put(stone, 0x91513a, 0, 0.88, 0);
+      rock.scale.setScalar(0.91);
+      rock.add(
+        new T.LineSegments(
+          new T.EdgesGeometry(stone),
+          new T.LineBasicMaterial({ color: 0xff9451 }),
+        ),
+      );
+      for (let i = 0; i < 9; i++) {
+        const chip = put(stone, 0x94593a, 0.5, 0.1, Math.cos(i) * 2);
+        chip.scale.setScalar(0.08 + 0.017 * i);
+      }
+    } else if (kind === "log") {
       const trunk = put(wood, 0x874826, 0, 0.34, 0);
       trunk.rotation.z = Math.PI / 2;
       trunk.scale.y = 2 * width - 0.36;
@@ -69,8 +83,22 @@ export function terrainEvents(scene) {
       if (!pool.has(key)) pool.set(key, object(p.kind, p.width));
       const g = pool.get(key);
       g.visible = true;
-      g.position.set(center(p.at) + p.x, elevation(p.at), -p.at);
+      g.position.set(center(p.at) + lateral(p, r.d), elevation(p.at), -p.at);
       g.rotation.x = Math.atan(grade(p.at));
+      if (p.kind === "slide") {
+        const u = Math.min(1, Math.max(0, (p.at - r.d - 8) / 62));
+        const height = 7 * u * u + Math.abs(Math.sin(u * 11)) * u;
+        g.children[0].position.y = 0.88 + height;
+        g.children[0].rotation.z = u * 10 * Math.sign(p.x);
+        for (let i = 1; i < g.children.length; i++) {
+          const m = g.children[i];
+          m.position.x = Math.sign(p.x) * (0.55 + i * 0.19);
+          m.position.y =
+            0.12 +
+            height * (0.9 + i * 0.09) +
+            Math.abs(Math.sin(u * 17 + i) * u * 3);
+        }
+      }
     }
   };
 }
