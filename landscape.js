@@ -1,3 +1,4 @@
+import { barrierScale } from "./ridge.js";
 import { roadside, crag } from "./verge.js";
 import { pavement } from "./pavement.js";
 import { scenery, ribbon } from "./scenery.js";
@@ -671,6 +672,7 @@ export function landscape(scene) {
   const items = obstacles.map(([at, x, odd, lane]) => {
     const group = new T.Group();
     group.userData.target = at;
+    group.scale.x = barrierScale(at);
     scene.add(group);
     if (odd) {
       const notice = new T.Mesh(face, caution);

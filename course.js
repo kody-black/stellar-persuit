@@ -1,3 +1,4 @@
+import { barriers, ridgeLines } from "./ridge.js";
 import { center } from "./mountain.js";
 import { rockAt } from "./events.js";
 import { starX } from "./slalom.js";
@@ -19,6 +20,7 @@ export const obstacles = [
   [1290, -2, false, 1],
   [1480, 0],
   [1600, 2, true],
+  ...barriers,
 ];
 export const hazards = [...obstacles, [rockAt]];
 export const clamp = (x, m = 0, M = 1) => Math.min(M, Math.max(m, x));
@@ -61,6 +63,9 @@ const trails = [
   [1440, 2, 2],
   [1520, 2, -2],
   [1610, -2, 0],
+  ...ridgeLines,
+  [2200, -2.5, 0],
+  [2470, -2.4, 0],
 ];
 export const rewards = trails.flatMap(([start, x, end, lane]) =>
   Array.from({ length: 5 }, (_, i) => ({
@@ -79,6 +84,10 @@ for (const [at, x, lane] of [
   [1245, -1.85, 1],
   [1410, -2],
   [1680, 0],
+  [1840, 2.4],
+  [2090, 2.4],
+  [2250, 0],
+  [2525, 0],
 ]) {
   rewards.push({ at, x, lane, gate: true });
 }

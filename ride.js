@@ -1,3 +1,4 @@
+import { barrierScale } from "./ridge.js";
 import { reward, ignite } from "./rewards.js";
 import {
   forks,
@@ -183,7 +184,7 @@ export function tick(r, input, dt) {
     ) {
       r.jumpQueue = 0;
       r.launch = pad.pair || 0;
-      r.vertical = 4.65 + (pad.pair ? descent * 4 : 0);
+      r.vertical = pad.vault ? 5.6 : 4.65 + (pad.pair ? descent * 4 : 0);
     }
   }
 
@@ -220,7 +221,7 @@ export function tick(r, input, dt) {
     const gap =
       Math.abs(
         (rock ? rockX(at, r.mirror) : obstacleX(item, r.elapsed)) - r.x,
-      ) - (rock ? 0.92 : odd ? 1.22 : 1.55);
+      ) - (rock ? 0.92 : odd ? 1.22 : 0.25 + 1.3 * barrierScale(at));
     if (!odd && gap < 0 && r.height >= 1.12) {
       r.vault = true;
       trick(r, "越障");

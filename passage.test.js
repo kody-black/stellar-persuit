@@ -18,6 +18,12 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
             [1083, 0],
             [1291, second < 0 ? -2.65 : 1.85],
             [1601, -2.1],
+            [1811, 2.5],
+            [1941, -2.5],
+            [2061, 2.5],
+            [2171, -2.5],
+            [2331, 2.5],
+            [2441, -2.5],
             [2640, 0],
           ];
           let i = 0;
@@ -30,4 +36,41 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
           assert.deepEqual(r.choices, [first, second]);
           assert.equal(r.d, finish);
         }
+});
+import { jumps } from "./jumps.js";
+import { barriers } from "./ridge.js";
+test("each shortcut clears its barrier at cruise and sprint", () => {
+  for (const pad of jumps.filter((p) => p.vault)) {
+    for (const v of [25, 36]) {
+      const r = {
+        ...reset(),
+        d: pad.at - 1,
+        x: pad.x,
+        v,
+        boost: v === 36 ? 2 : 0,
+      };
+      while (r.d < pad.at + 17) tick(r, { pedal: true, turn: 0 }, 1 / 60);
+      assert.equal(r.clears, 1);
+      assert.equal(r.hit, 0);
+    }
+  }
+});
+test("full sprint weaves through every gap at lowest sensitivity", () => {
+  const r = { ...reset(), d: 1720, v: 36, x: -3.5, boost: 22 };
+  for (const [at, x] of barriers) {
+    while (r.d < at) {
+      const target = -Math.sign(x) * 2.5;
+      tick(
+        r,
+        {
+          pedal: true,
+          turn: Math.max(-1, Math.min(1, 3 * (target - r.x))),
+          level: 1,
+        },
+        1 / 60,
+      );
+      assert.equal(r.hit, 0);
+      assert.equal(r.v, 36);
+    }
+  }
 });
