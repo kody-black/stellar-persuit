@@ -1,3 +1,4 @@
+import { bake } from "./batch.js";
 import { legPose } from "./pose.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -76,11 +77,44 @@ export function cyclist() {
     rod(0x35baca, a, b, 0.028);
   rod(black, [-0.226, 1, -0.47], [0.226, 1, -0.47], 0.025);
   oval(black, 0, 0.934, 0.18, 0.13, 0.05, 0.19);
+  // Drivetrain, disc rotors and enamel bands.
+  for (const [z, y, r, x] of [
+    [0.05, 0.32, 0.104, 0.077],
+    [0.56, 0.37, 0.053, 0.077],
+    [0.56, 0.37, 0.088, -0.053],
+    [-0.56, 0.37, 0.088, -0.053],
+  ]) {
+    part(new T.TorusGeometry(r, 0.012, 6, 32), 0x93adb8, x, y, z).rotation.y =
+      Math.PI / 2;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      rod(
+        gray,
+        [x, y, z],
+        [x, y + Math.sin(a) * r, z + Math.cos(a) * r],
+        0.006,
+      );
+    }
+  }
+  for (const s of [-1, 1]) {
+    rod(
+      0x839ab0,
+      [0.077, 0.32 + s * 0.104, 0.05],
+      [0.077, 0.37 + s * 0.053, 0.56],
+      0.006,
+    );
+    rod(0x24d7cf, [s * 0.066, 0.48, 0.496], [s * 0.058, 0.57, 0.438], 0.018);
+  }
+  rod(black, [0, 0.455, -0.057], [0, 0.626, -0.069], 0.043);
+  rod(ivory, [0, 0.512, -0.061], [0, 0.563, -0.064], 0.045);
+  rod(coral, [0, 0.626, -0.069], [0, 0.647, -0.07], 0.024);
+  const rigid = bike.children.filter((o) => o.isMesh);
   const legs = [],
     arms = [];
   const taper = new T.CylinderGeometry(1, 0.68, 1, 16);
   const segment = (c) => part(taper, c, 0, 0, 0);
   for (const s of [-1, 1]) {
+    const first = bike.children.length;
     const axle = [s * 0.065, 0.37, 0.56];
     rod(gray, axle, seat, 0.014);
     rod(gray, axle, crank, 0.014);
@@ -89,6 +123,7 @@ export function cyclist() {
     rod(black, [s * 0.217, 1, -0.47], grip, 0.022);
     rod(black, grip, [s * 0.217, 0.875, -0.49], 0.021);
     oval(black, ...grip, 0.048, 0.047, 0.071);
+    rigid.push(...bike.children.slice(first));
     const arm = segment(coral),
       forearm = segment(0x172238),
       cuff = part(tube, ivory, 0, 0, 0);
@@ -133,6 +168,7 @@ export function cyclist() {
       connect(pedal, crank, [foot[0], foot[1] - 0.085, foot[2] - 0.06], 0.014);
     });
   }
+  bake(bike, rigid);
   oval(0x151d31, 0, 1, 0.146, 0.186, 0.121, 0.157);
   // Loft the jersey through elliptical sections following the rider's spine.
   const torso = new T.Group();
@@ -161,7 +197,12 @@ export function cyclist() {
         idx = j * 32 + i,
         next = j * 32 + ((i + 1) % 32);
       verts.push(w * Math.sin(a), y - 1, z - 0.14 + d * Math.cos(a));
-      colors.push(...new T.Color(color).toArray());
+      const panel = Math.abs(Math.sin(a));
+      const fabric = new T.Color(color);
+      if (j >= 4 && j <= 9 && panel > 0.78)
+        fabric.lerp(new T.Color(0x132541), 0.87);
+      if (j === 7 && panel < 0.32) fabric.lerp(new T.Color(0xff9967), 0.62);
+      colors.push(...fabric.toArray());
       if (j) indices.push(idx - 32, next - 32, idx, idx, next - 32, next);
     }
   });
@@ -205,7 +246,7 @@ export function cyclist() {
     else crest.moveTo(x, y);
   }
   crest.closePath();
-  mount(part(new T.ShapeGeometry(crest), ivory, 0, 1.293, 0.106)).rotation.x =
+  mount(part(new T.ShapeGeometry(crest), ivory, 0, 1.293, 0.116)).rotation.x =
     -0.72;
   mount(oval(black, 0, 1.477, -0.3, 0.083, 0.105, 0.093));
   mount(oval(0x382733, 0, 1.554, -0.345, 0.105, 0.122, 0.121));
@@ -216,6 +257,26 @@ export function cyclist() {
       -0.06;
   }
   mount(oval(0x2ccfce, 0, 1.605, -0.182, 0.052, 0.012, 0.014));
+  for (const s of [-1, 1]) {
+    mount(
+      rod(0xffcdb3, [s * 0.028, 1.24, 0.154], [s * 0.125, 1.31, 0.04], 0.009),
+    );
+    mount(
+      rod(0x63ece4, [s * 0.025, 1.225, 0.17], [s * 0.12, 1.291, 0.065], 0.006),
+    );
+    mount(
+      rod(
+        0x0b2134,
+        [s * 0.104, 1.62, -0.255],
+        [s * 0.079, 1.49, -0.354],
+        0.009,
+      ),
+    );
+  }
+  bake(
+    torso,
+    torso.children.filter((o) => o.isMesh && !o.material.vertexColors),
+  );
   const lamp = box(0xff1515, 0, 0.831, 0.274, 0.086, 0.037, 0.054);
   lamp.material.emissive.set(0xff3322);
   return {
