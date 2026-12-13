@@ -37,8 +37,11 @@ export function meteorTail(bike) {
     }),
   );
   bike.add(mesh);
-  return (seconds) => {
-    mesh.visible = seconds > 0;
-    mesh.material.opacity = Math.min(1, seconds * 3);
+  return (seconds, elapsed, fade) => {
+    mesh.visible = seconds > 0 && fade > 0;
+    if (!mesh.visible) return;
+    const pulse = 0.5 + 0.5 * Math.cos((elapsed * 2 * Math.PI) / 0.6);
+    mesh.scale.set(1 + 0.13 * pulse, 1, 0.94 + 0.1 * pulse);
+    mesh.material.opacity = fade * Math.min(1, seconds * 2, (6 - seconds) * 5);
   };
 }

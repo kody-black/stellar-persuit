@@ -25,7 +25,10 @@ export function accents(ctx) {
         const envelope =
           Math.min(1, t * 90) * Math.exp(-10 * t) * (i % 2 ? 0.32 : 0.55);
         pcm[(offset + j) % pcm.length] +=
-          envelope * (Math.sin(angle) + 0.18 * Math.sin(2 * angle));
+          envelope *
+          (Math.sin(angle) +
+            0.18 * Math.sin(2 * angle) +
+            0.3 * Math.sin(angle * 0.5));
       }
     }
   }
@@ -33,5 +36,10 @@ export function accents(ctx) {
 }
 export function intensity(r) {
   if (r.d >= 1710) return 0;
-  return r.meteor ? 0.065 : r.chainTime && r.streak >= 2 ? 0.024 : 0;
+  const level = r.meteor
+    ? 0.075 * Math.min(1, r.meteor / 0.8)
+    : r.chainTime && r.streak >= 2
+      ? 0.024
+      : 0;
+  return level * Math.min(1, (1710 - r.d) / 45);
 }

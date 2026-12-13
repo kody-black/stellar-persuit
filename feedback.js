@@ -96,6 +96,7 @@ function sparks(ctx, r, w, h) {
   ctx.restore();
 }
 export function trails(ctx, r) {
+  if (r.d >= 1710) return;
   if (motion.matches) return;
   const { width: w, height: h } = ctx.canvas;
   if (r.spark) sparks(ctx, r, w, h);
