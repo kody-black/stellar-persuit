@@ -1,7 +1,7 @@
 import { jumpAt } from "../helpers/ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reset, tick } from "../../ride.js";
+import { reset, tick } from "../../src/gameplay/ride.js";
 const go = { pedal: true, turn: 0 };
 function run(r, n, input = go) {
   for (let i = 0; i < n; i++) tick(r, input, 1 / 60);
@@ -54,7 +54,7 @@ test("collision ends a chain", () => {
   assert.equal(r.streak, 0);
   assert.equal(r.chainTime, 0);
 });
-import { gusts, windX, rockX, rockAt } from "../../events.js";
+import { gusts, windX, rockX, rockAt } from "../../src/world/events.js";
 for (const mirror of [-1, 1])
   test("rolling rock and crosswind " + mirror, () => {
     const r = {
@@ -89,7 +89,7 @@ for (const mirror of [-1, 1])
     assert.equal(wind.boost, 2);
     assert.equal(reset().wind, 0);
   });
-import { trick } from "../../tricks.js";
+import { trick } from "../../src/gameplay/tricks.js";
 test("chain cap, timeout and clean restart", () => {
   const r = reset();
   for (let i = 0; i < 9; i++) trick(r, i % 2 ? "压弯" : "擦身");

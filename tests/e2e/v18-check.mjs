@@ -2,17 +2,17 @@ import { chromium } from "playwright-core";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { endpoint } from "../../ranking/client.js";
-import { replay } from "../../ranking/replay.js";
+import { endpoint } from "../../src/services/client.js";
+import { replay } from "../../server/ranking/replay.js";
 import { jumping } from "../helpers/ridge-input.mjs";
 
-const server = readFileSync("ranking/server.js", "utf8");
-const table = readFileSync("ranking/schema.sql", "utf8").split(
+const server = readFileSync("server/ranking/server.js", "utf8");
+const table = readFileSync("server/ranking/schema.sql", "utf8").split(
   "create or replace",
 )[0];
 assert.match(server, /createHash\("sha256"\)\.update\(token\)/);
 assert.doesNotMatch(table, /frames|replay|token/i);
-const share = readFileSync("share.js", "utf8");
+const share = readFileSync("src/ui/share.js", "utf8");
 assert.doesNotMatch(share, /fetch\(|tcloudbase|stellar-rank/);
 
 const browser = await chromium.launch({

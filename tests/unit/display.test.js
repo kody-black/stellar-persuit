@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { display, point } from "../../display.js";
+import { display, point } from "../../src/ui/display.js";
 for (const support of [true, false])
   test(
     "landscape is independent of fullscreen, request succeeds: " + support,

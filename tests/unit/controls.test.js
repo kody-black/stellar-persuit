@@ -15,7 +15,7 @@ test("thumb crossover, cancellation, boost and gesture release", async () => {
       querySelectorAll: () => [],
     },
   });
-  const { controls } = await import("../../controls.js");
+  const { controls } = await import("../../src/input/controls.js");
   const input = controls(
     () => ({ x: 0 }),
     () => true,

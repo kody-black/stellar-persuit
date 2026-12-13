@@ -6,9 +6,9 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
-  await page.goto("http://127.0.0.1:5173/ambience.js");
+  await page.goto("http://127.0.0.1:5173/src/audio/ambience.js");
   const result = await page.evaluate(async () => {
-    const { ambience } = await import("/ambience.js");
+    const { ambience } = await import("/src/audio/ambience.js");
     const ctx = new OfflineAudioContext(2, 44100 * 6, 44100);
     const play = ambience(ctx);
     play({ v: 0, d: 0 }, 1);

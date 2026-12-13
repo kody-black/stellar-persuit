@@ -1,6 +1,6 @@
 import { jumpAt } from "../helpers/ridge-input.mjs";
-import { reset, tick, finish } from "../../ride.js";
-import { advance } from "../../timing.js";
+import { reset, tick, finish } from "../../src/gameplay/ride.js";
+import { advance } from "../../src/core/timing.js";
 import assert from "node:assert/strict";
 const runs = [];
 for (const hz of [15, 30, 60, 90, 120]) {

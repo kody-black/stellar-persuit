@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tick, reset, finish } from "../../ride.js";
-import { advance } from "../../timing.js";
+import { tick, reset, finish } from "../../src/gameplay/ride.js";
+import { advance } from "../../src/core/timing.js";
 test("bounded simulation at four frame rates covers all courses and mirrors", () => {
   for (const hz of [15, 30, 60, 120])
     for (const mirror of [-1, 1])
@@ -28,7 +28,7 @@ test("bounded simulation at four frame rates covers all courses and mirrors", ()
         assert.ok(Number.isFinite(r.score));
       }
 });
-import { pickupX, path, split } from "../../course.js";
+import { pickupX, path, split } from "../../src/world/course.js";
 test("world coordinates and magnet respect the selected road", () => {
   const r = reset();
   r.d = 425;
@@ -41,7 +41,7 @@ test("world coordinates and magnet respect the selected road", () => {
   assert.ok(pickupX(r, star) > 2);
   assert.ok(Math.abs(path(426, 1) - path(426, -1) - 2 * split(426)) < 1e-8);
 });
-import { chase } from "../../view.js";
+import { chase } from "../../src/rendering/camera/view.js";
 test("sprint pullback converges independently of render frequency", () => {
   for (const hz of [15, 60, 120]) {
     let p = 0;
@@ -51,7 +51,7 @@ test("sprint pullback converges independently of render frequency", () => {
     assert.ok(release > 0 && release < p);
   }
 });
-import { landingResponse } from "../../view.js";
+import { landingResponse } from "../../src/rendering/camera/view.js";
 test("reverse input crosses neutral quickly and landing settles", () => {
   const r = reset();
   r.lean = 1;
@@ -62,7 +62,7 @@ test("reverse input crosses neutral quickly and landing settles", () => {
   assert.ok(landingResponse(0.24) > 0 && landingResponse(0.08) < 0);
   assert.equal(landingResponse(0), 0);
 });
-import { mix } from "../../ambience.js";
+import { mix } from "../../src/audio/ambience.js";
 test("weather and acceleration are independent", () => {
   assert.equal(mix({ v: 36, boost: 3 }).rain, 0);
   assert.equal(mix({ v: 36 }, 0.5).rain, mix({ v: 0 }, 0.5).rain);
@@ -71,14 +71,14 @@ test("weather and acceleration are independent", () => {
   assert.equal(mix({ v: 25, height: 1 }).road, 0);
   assert.ok(mix({ v: 25 }).road > 0);
 });
-import { guidance } from "../../guidance.js";
+import { guidance } from "../../src/ui/guidance.js";
 test("only short route cues on touch screens", () => {
   const r = reset();
   for (const d of [150, 164, 540, 626, 773, 1600, 1700])
     assert.equal(guidance({ ...r, d }, true), "");
   assert.match(guidance({ ...r, d: 360 }, true), /双跳/);
 });
-import { resolution } from "../../resolution.js";
+import { resolution } from "../../src/rendering/resolution.js";
 test("quality resists spikes, steps down and recovers with headroom", () => {
   const scale = resolution();
   function run(n, fps) {
@@ -94,7 +94,7 @@ test("quality resists spikes, steps down and recovers with headroom", () => {
   assert.equal(run(1, 60), 0.86);
   assert.equal(run(240, 60), 1);
 });
-import { climate } from "../../weather.js";
+import { climate } from "../../src/world/weather.js";
 test("no rain in the tunnel or under the meteor shower at sprint speed", () => {
   for (let seed = 0; seed < 6; seed++) {
     const r = reset(1, seed);

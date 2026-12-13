@@ -1,6 +1,6 @@
-import { barriers } from "../../ridge.js";
+import { barriers } from "../../src/world/ridge.js";
 import { jumping } from "../helpers/ridge-input.mjs";
-import { names, sceneLength } from "../../journey.js";
+import { names, sceneLength } from "../../src/world/journey.js";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({

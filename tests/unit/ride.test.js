@@ -1,7 +1,7 @@
 import { jumpAt } from "../helpers/ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reset, tick, finish, split } from "../../ride.js";
+import { reset, tick, finish, split } from "../../src/gameplay/ride.js";
 const go = { pedal: true, turn: 0 };
 test("steer and stop", () => {
   let r = reset();
@@ -134,7 +134,7 @@ test("automatic sprint waits for pedalling, recovery and clear boost", () => {
   tick(r, auto, 0.1);
   assert.equal(r.energy, 5);
 });
-import { flags, flagX, starX } from "../../slalom.js";
+import { flags, flagX, starX } from "../../src/world/slalom.js";
 for (const mirror of [1, -1])
   test("slow steering through every sprint course " + mirror, () => {
     for (let i = 0; i < 9; i += 3) {
@@ -173,7 +173,7 @@ test("missing the middle portal forfeits the magnet", () => {
   assert.equal(r.magnet, 0);
   assert.equal(reset().flag, 0);
 });
-import { award, objectives } from "../../badges.js";
+import { award, objectives } from "../../src/gameplay/badges.js";
 test("badges pay once and alternate on replay", () => {
   const r = reset();
   r.best = 8;

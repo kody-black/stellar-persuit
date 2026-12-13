@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { endpoint } from "../../../ranking/client.js";
+import { endpoint } from "../../../src/services/client.js";
 const origin = "https://kody-black.github.io/stellar-persuit/";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bends, curvature, lineLoss } from "../../corners.js";
-import { reset, tick, route, finish } from "../../ride.js";
+import { bends, curvature, lineLoss } from "../../src/gameplay/corners.js";
+import { reset, tick, route, finish } from "../../src/gameplay/ride.js";
 const go = { pedal: true, turn: 0 };
 for (const { at, side } of bends)
   test("inside line keeps speed at " + at, () => {

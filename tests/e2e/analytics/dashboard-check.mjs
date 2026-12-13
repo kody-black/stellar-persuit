@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { endpoint } from "../../../ranking/client.js";
+import { endpoint } from "../../../src/services/client.js";
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 try {
   const page = await browser.newPage();

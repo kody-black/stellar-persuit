@@ -1,4 +1,4 @@
-import { legPose } from "../../pose.js";
+import { legPose } from "../../src/rendering/character/pose.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 test("knees stay forward and segments keep their lengths through a revolution", () => {
@@ -12,7 +12,7 @@ test("knees stay forward and segments keep their lengths through a revolution", 
       assert.ok(knee[2] < hip[2]);
     }
 });
-import { posture } from "../../pose.js";
+import { posture } from "../../src/rendering/character/pose.js";
 test("standing climbs and landings preserve reach across the pedal cycle", () => {
   for (let i = 0; i < 360; i++)
     for (const side of [-1, 1])

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { networkTag, limiter } from "../../../ranking/network.js";
+import { networkTag, limiter } from "../../../server/ranking/network.js";
 const headers = (ip, proxy = "1.1.1.1") => ({
   "x-forwarded-for": ip + ", " + proxy,
   "x-real-ip": proxy,

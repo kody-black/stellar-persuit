@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reset, tick, finish } from "../../../ride.js";
-import { advance } from "../../../timing.js";
+import { reset, tick, finish } from "../../../src/gameplay/ride.js";
+import { advance } from "../../../src/core/timing.js";
 import { jumpAt } from "../../helpers/ridge-input.mjs";
-import { recorder, createToken } from "../../../ranking/client.js";
-import { replay } from "../../../ranking/replay.js";
+import { recorder, createToken } from "../../../src/services/client.js";
+import { replay } from "../../../server/ranking/replay.js";
 test("anonymous credentials are distinct", () => {
   assert.match(createToken(), /^[0-9a-f]{64}$/);
   assert.notEqual(createToken(), createToken());

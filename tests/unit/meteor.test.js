@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reset } from "../../ride.js";
-import { reward } from "../../rewards.js";
+import { reset } from "../../src/gameplay/ride.js";
+import { reward } from "../../src/gameplay/rewards.js";
 test("skills add charge while sprint energy and streak are capped separately", () => {
   const r = reset();
   r.combo = 9;
@@ -15,8 +15,8 @@ test("skills add charge while sprint energy and streak are capped separately", (
   assert.equal(r.meter, 44);
   assert.equal(reset().meter, 0);
 });
-import { tick } from "../../ride.js";
-import { starX } from "../../slalom.js";
+import { tick } from "../../src/gameplay/ride.js";
+import { starX } from "../../src/world/slalom.js";
 test("six second burst doubles gameplay, preserves sprint and excludes badges", () => {
   const r = reset();
   r.meter = 100;
@@ -47,7 +47,7 @@ test("impact ends burst and a fresh ride has no charge", () => {
   assert.equal(r.meteor, 0);
   assert.equal(reset().meter, 0);
 });
-import { intensity, accents } from "../../accents.js";
+import { intensity, accents } from "../../src/audio/accents.js";
 test("music motif loops every eight bars and recedes before the summit", () => {
   const data = new Float32Array(22050 * 19.2);
   accents({
@@ -69,8 +69,8 @@ test("music motif loops every eight bars and recedes before the summit", () => {
   r.d = 3300;
   assert.equal(intensity(r), 0);
 });
-import { rewards, obstacles } from "../../course.js";
-import { flags } from "../../slalom.js";
+import { rewards, obstacles } from "../../src/world/course.js";
+import { flags } from "../../src/world/slalom.js";
 test("last 90 metres are clear, with no late burst or score targets", () => {
   const r = reset();
   r.d = 3301;

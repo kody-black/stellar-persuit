@@ -1,4 +1,4 @@
-import { reset, tick, finish } from "../../ride.js";
+import { reset, tick, finish } from "../../src/gameplay/ride.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 test("all layouts and branch combinations have a collision-free low sensitivity line", () => {
@@ -47,8 +47,8 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
             assert.equal(r.d, finish);
           }
 });
-import { jumps } from "../../jumps.js";
-import { barriers } from "../../ridge.js";
+import { jumps } from "../../src/gameplay/jumps.js";
+import { barriers } from "../../src/world/ridge.js";
 test("each shortcut clears its barrier at cruise and sprint", () => {
   for (const pad of jumps.filter((p) => p.vault)) {
     for (const v of [25, 36]) {
@@ -85,7 +85,7 @@ test("full sprint weaves through every gap at lowest sensitivity", () => {
   }
 });
 import { jumpAt } from "../helpers/ridge-input.mjs";
-import { impactCost } from "../../rewards.js";
+import { impactCost } from "../../src/gameplay/rewards.js";
 test("repeated crashes lower the score and the ride still reaches the finish", () => {
   const r = reset();
   r.score = 5000;

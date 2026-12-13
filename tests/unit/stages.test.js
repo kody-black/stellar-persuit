@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stages, stage, patterns } from "../../stages.js";
+import { stages, stage, patterns } from "../../src/world/stages.js";
 test("stage transitions and immutable ordered patterns", () => {
   for (const [d, name] of stages) assert.equal(stage(d), name);
   const events = [
@@ -12,8 +12,8 @@ test("stage transitions and immutable ordered patterns", () => {
   assert.equal(events[0][0], 400);
   assert.deepEqual(structuredClone(result), result);
 });
-import { damage } from "../../stages.js";
-import { impactCost } from "../../rewards.js";
+import { damage } from "../../src/world/stages.js";
+import { impactCost } from "../../src/gameplay/rewards.js";
 test("one collision deducts points until the rider recovers", () => {
   const piece = reset().patterns.find((p) => p.kind === "log");
   const r = { ...reset(), d: piece.at - 0.2, x: piece.x, v: 25, score: 1000 };
@@ -23,7 +23,7 @@ test("one collision deducts points until the rider recovers", () => {
   tick(r, { pedal: true, turn: 0 }, 1 / 60);
   assert.equal(r.score, 1000 - impactCost);
 });
-import { reset, tick } from "../../ride.js";
+import { reset, tick } from "../../src/gameplay/ride.js";
 test("rough surfaces reduce speed once, airborne riders avoid them and logs can be vaulted", () => {
   for (const p of reset().patterns)
     for (const height of [0, 1.25]) {
@@ -33,13 +33,13 @@ test("rough surfaces reduce speed once, airborne riders avoid them and logs can 
       else assert.ok(r.v < 24);
     }
 });
-import { lateral } from "../../stages.js";
+import { lateral } from "../../src/world/stages.js";
 test("a rock settles eight metres before impact on the same line", () => {
   const p = reset().patterns.find((p) => p.kind === "slide");
   assert.ok(lateral(p, p.at - 70) > 4);
   assert.equal(lateral(p, p.at - 8), lateral(p, p.at));
 });
-import { edge } from "../../edges.js";
+import { edge } from "../../src/world/edges.js";
 test("eroded cliff rail guides the tyre continuously and leaves the right open", () => {
   const r = { ...reset(), d: 2235, x: -3.5, v: 36, boost: 4 };
   while (r.d < 2311) {
@@ -70,7 +70,7 @@ test("broken span supports a launch or right detour, missed landing costs once",
       if (x < 0 && start === 1970) assert.ok(r.height > 0);
     }
 });
-import { windOffset } from "../../weather.js";
+import { windOffset } from "../../src/world/weather.js";
 test("crosswind is spatial and bounded", () => {
   assert.ok(windOffset(1210) < -0.9);
   for (const v of [25, 36]) {
@@ -79,7 +79,7 @@ test("crosswind is spatial and bounded", () => {
     assert.ok(r.x < -0.95 && r.x >= -1);
   }
 });
-import { beatPosition, ringLight } from "../../pulse.js";
+import { beatPosition, ringLight } from "../../src/audio/pulse.js";
 test("vault wave follows the track loop, with constant low motion lighting", () => {
   assert.equal(beatPosition(76.8, 76.8), 128);
   assert.ok(ringLight(0, 0, false) > ringLight(0, 3, false));

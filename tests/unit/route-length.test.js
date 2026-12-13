@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metres, kmh, remaining, summit } from "../../route-length.js";
-import { cruise, sprint } from "../../ride.js";
+import { metres, kmh, remaining, summit } from "../../src/world/route-length.js";
+import { cruise, sprint } from "../../src/gameplay/ride.js";
 
 test("bike computer uses one scale for speed, elapsed time and distance", () => {
   assert.equal(kmh(0), 0);

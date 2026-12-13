@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tick, reset, finish } from "../../../ride.js";
+import { tick, reset, finish } from "../../../src/gameplay/ride.js";
 import { jumpAt } from "../../helpers/ridge-input.mjs";
-import { valid } from "../../../analytics/server.js";
-import { endpoint } from "../../../ranking/client.js";
+import { valid } from "../../../server/analytics/server.js";
+import { endpoint } from "../../../src/services/client.js";
 test("one page, restart, pause, real full ride and rank acknowledgement", () => {
   const calls = [],
     listeners = {},

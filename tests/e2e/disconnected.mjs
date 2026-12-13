@@ -1,5 +1,5 @@
 import { saveFinish } from "./photo-check.mjs";
-import { barriers } from "../../ridge.js";
+import { barriers } from "../../src/world/ridge.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";

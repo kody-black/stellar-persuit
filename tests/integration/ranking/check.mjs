@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-const schema = readFileSync("ranking/schema.sql", "utf8");
-const test = readFileSync("ranking/check.sql", "utf8");
+const schema = readFileSync("server/ranking/schema.sql", "utf8");
+const test = readFileSync("server/ranking/check.sql", "utf8");
 const digest = createHash("sha256").update("fixture").digest("hex");
 console.log(
   test

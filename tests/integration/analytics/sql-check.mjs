@@ -6,7 +6,7 @@ const { PGlite } = await import(process.env.PGLITE || "@electric-sql/pglite");
 const db = new PGlite();
 try {
   const sql = ["schema", "report"]
-    .map((f) => readFileSync("analytics/" + f + ".sql", "utf8"))
+    .map((f) => readFileSync("server/analytics/" + f + ".sql", "utf8"))
     .join("\n")
     .replaceAll(
       "__DIGEST__",

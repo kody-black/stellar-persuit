@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tick, reset } from "../../ride.js";
+import { tick, reset } from "../../src/gameplay/ride.js";
 test("sprint taps are finer without sacrificing sustained reach", () => {
   function tap(v) {
     const r = { ...reset(), v, boost: v === 36 ? 2 : 0 };
@@ -62,7 +62,7 @@ test("centred gate extends sprint once without duplicating gate points", () => {
     assert.equal(r.score, 250);
   }
 });
-import { intensity } from "../../accents.js";
+import { intensity } from "../../src/audio/accents.js";
 test("meteor music tapers with distance and with remaining duration", () => {
   const level = (d, meteor = 3) => intensity({ d, meteor });
   assert.ok(level(3270) < level(1600));

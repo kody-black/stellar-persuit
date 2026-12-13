@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { arrivalShot } from "../../arrival.js";
+import { arrivalShot } from "../../src/rendering/camera/arrival.js";
 test("finish matches incoming speed and passes above rider before results", () => {
   for (const speed of [0, 25, 36]) {
     let last = arrivalShot(0, speed);

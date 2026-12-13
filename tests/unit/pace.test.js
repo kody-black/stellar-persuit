@@ -1,8 +1,8 @@
 import { jumpAt } from "../helpers/ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reset, tick, finish } from "../../ride.js";
-import { bestRun, finishTime, clock, compare } from "../../pace.js";
+import { reset, tick, finish } from "../../src/gameplay/ride.js";
+import { bestRun, finishTime, clock, compare } from "../../src/gameplay/pace.js";
 test("waiting at the start costs no time, stopping later does", () => {
   const r = reset();
   const wait = { turn: 0, pedal: false };

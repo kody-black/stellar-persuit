@@ -1,8 +1,8 @@
 import { jumpAt } from "../helpers/ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reset, tick, finish } from "../../ride.js";
-import { nextSeed } from "../../journey.js";
+import { reset, tick, finish } from "../../src/gameplay/ride.js";
+import { nextSeed } from "../../src/world/journey.js";
 test("all six course orders repeat, rotate and finish", () => {
   const seen = new Set();
   for (let i = 0; i < 6; i++) {
@@ -18,7 +18,7 @@ test("all six course orders repeat, rotate and finish", () => {
   }
   assert.equal(seen.size, 6);
 });
-import { climate, clearNight } from "../../weather.js";
+import { climate, clearNight } from "../../src/world/weather.js";
 test("local rain, lake mist and gusts fade before starfall", () => {
   for (let i = 0; i < 6; i++) {
     const { course } = reset(1, i);
@@ -38,7 +38,7 @@ test("local rain, lake mist and gusts fade before starfall", () => {
     }
   }
 });
-import { catchComet } from "../../events.js";
+import { catchComet } from "../../src/world/events.js";
 test("comets repeat with course and grant optional reward once", () => {
   for (let seed = 0; seed < 6; seed++) {
     const r = reset(1, seed),
@@ -54,7 +54,7 @@ test("comets repeat with course and grant optional reward once", () => {
     assert.ok(magnetic ? r.magnet === 3 : r.energy >= 3);
   }
 });
-import { segment, sceneLength } from "../../journey.js";
+import { segment, sceneLength } from "../../src/world/journey.js";
 test("every scenic stretch lasts 120m and is visited once in every order", () => {
   const seen = new Set();
   for (let seed = 0; seed < 6; seed++) {

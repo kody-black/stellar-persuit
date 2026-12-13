@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { valid } from "../../../analytics/server.js";
+import { valid } from "../../../server/analytics/server.js";
 test("bounded snapshots and read credentials", () => {
   const id = crypto.randomUUID(),
     e = {

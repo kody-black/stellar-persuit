@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { elevation, grade, center } from "../../mountain.js";
-import { tick, reset, forks } from "../../ride.js";
+import { elevation, grade, center } from "../../src/world/mountain.js";
+import { tick, reset, forks } from "../../src/gameplay/ride.js";
 test("road interpolation stays within two millimetres at crests", () => {
   for (let d = 0; d < 3500; d++) {
     assert.ok(Math.abs(grade(d)) < 0.21);
@@ -58,8 +58,8 @@ for (const [i, f] of forks.entries())
       assert.equal(double, lane < 0);
       assert.equal(r.gates, lane > 0 ? 2 : 0);
     });
-import { split, branchLength, rewards, obstacles, route } from "../../ride.js";
-import { jumps } from "../../jumps.js";
+import { split, branchLength, rewards, obstacles, route } from "../../src/gameplay/ride.js";
+import { jumps } from "../../src/gameplay/jumps.js";
 test("separate roads meet smoothly and every target belongs to its physical road", () => {
   for (const f of forks) {
     let separate = 0;

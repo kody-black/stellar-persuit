@@ -1,7 +1,7 @@
-import { tick, reset, finish } from "../../../ride.js";
+import { tick, reset, finish } from "../../../src/gameplay/ride.js";
 import { jumpAt } from "../../helpers/ridge-input.mjs";
-import { recorder, endpoint, createToken } from "../../../ranking/client.js";
-import { replay } from "../../../ranking/replay.js";
+import { recorder, endpoint, createToken } from "../../../src/services/client.js";
+import { replay } from "../../../server/ranking/replay.js";
 import assert from "node:assert/strict";
 const scores = [];
 let run;

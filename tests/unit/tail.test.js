@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Scene } from "three";
-import { meteorTail } from "../../tail.js";
-import { quiet } from "../../route-length.js";
+import { meteorTail } from "../../src/rendering/character/tail.js";
+import { quiet } from "../../src/world/route-length.js";
 
 test("流星尾迹保留后轮历史，转向腾空只移动前端，重开与减弱动效清除历史", () => {
   const scene = new Scene();

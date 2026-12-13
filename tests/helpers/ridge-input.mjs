@@ -1,5 +1,5 @@
 // Use jump presses on approach so finish-camera tests exercise real collision checks.
-import { barriers as ridge } from "../../ridge.js";
+import { barriers as ridge } from "../../src/world/ridge.js";
 const barriers = [
   [492],
   [648],

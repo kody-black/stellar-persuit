@@ -1,4 +1,4 @@
-import { tick, reset, finish } from "../../ride.js";
+import { tick, reset, finish } from "../../src/gameplay/ride.js";
 import { jumpAt } from "../helpers/ridge-input.mjs";
 import assert from "node:assert/strict";
 for (const play of ["coast", "jump", "auto"]) {

@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
-import { endpoint } from "../../ranking/client.js";
+import { endpoint } from "../../src/services/client.js";
 import assert from "node:assert/strict";
-import { replay } from "../../ranking/replay.js";
+import { replay } from "../../server/ranking/replay.js";
 import { jumping } from "../helpers/ridge-input.mjs";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",

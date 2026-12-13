@@ -12,3 +12,19 @@
 ## 重构约束
 
 tests/fixtures/v1.jsonl 来自基准提交的 recorder，每行对应一种种子和镜像组合。以 60 Hz 踩踏，使用测试辅助 jumpAt 产生跳跃，碰撞正常生效。保留基准分数与百分之一秒用时，禁止用当前实现自动覆盖。
+
+## 代码导航
+
+| 目录 | 责任 |
+| --- | --- |
+| src/core、src/main.js | 帧调度、诊断、子系统装配 |
+| src/gameplay、src/world | 浏览器和云端共用的模拟、榜单规则、路线和天气 |
+| src/rendering | character 人车、environment 地景、camera 镜头、effects 天空和终点 |
+| src/audio、src/input、src/ui | 声音、输入、页面和 HUD |
+| src/services | 排行榜界面、请求与操作录制 |
+| server/ranking、server/analytics | 云函数、SQL、校验与部署准备，见[云端说明](../server/analytics/README.md) |
+| public | 保持原有资源网址、统计脚本和管理页 |
+| tests | unit 单元测试、integration 集成检查、e2e 浏览器检查、helpers 辅助输入、fixtures 固定回放 |
+| scripts、tools | 构建、离线包、发布验证和音乐生成 |
+
+从仓库根目录执行命令。npm run dev 提供开发站点，npm run build -- --base=./ 构建相对路径静态站点。先运行 node scripts/check-size.mjs，再按需运行 node scripts/offline.mjs，后者会额外写入单文件，不应随 Pages 上传。
