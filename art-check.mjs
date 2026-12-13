@@ -43,7 +43,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   for (const at of points) {
     const state = await go(Number(at));
     assert.equal(state.seed, 0);
-    assert.equal(state.failed, false);
+    assert.equal(state.mode, "ride");
     assert.ok(Number.isFinite(state.score));
     assert.ok(state.d >= Number(at));
     console.log(at, state.calls, state.triangles, state.score);
