@@ -1,3 +1,4 @@
+import { roadside, crag } from "./verge.js";
 import { pavement } from "./pavement.js";
 import { scenery, ribbon } from "./scenery.js";
 import { slots } from "./journey.js";
@@ -155,16 +156,17 @@ export function landscape(scene) {
   });
   const grass = basic({
     map: texture(512, 128, (g, w, h) => {
-      g.fillStyle = "#101f23";
+      const tips = g.createLinearGradient(0, 0, 0, h);
+      tips.addColorStop(0, "#908559");
+      tips.addColorStop(0.55, "#405444");
+      tips.addColorStop(1, "#243a31");
+      g.fillStyle = tips;
       for (let i = 0; i < 850; i++) {
         let x = rand() * w;
         g.beginPath();
-        g.moveTo(x - 4, h);
-        g.lineTo(
-          x + rand() * 35 - 18,
-          h - rand() * h * Math.sin((Math.PI * x) / w),
-        );
-        g.lineTo(x + 6, h);
+        g.moveTo(x - 1, h);
+        g.lineTo(x + rand() * 35 - 18, h - rand() * h);
+        g.lineTo(x + 1.5, h);
         g.fill();
       }
     }),
@@ -253,8 +255,12 @@ export function landscape(scene) {
   }
   const deck = basic({ color: 0x293643, side: T.DoubleSide }),
     guide = basic({ color: 0x8cfaff });
-  const stone = new T.DodecahedronGeometry(1, 0),
-    rock = new T.MeshStandardMaterial({ color: 0x425069, flatShading: true });
+  const plant = roadside(shoulder),
+    stone = crag(),
+    rock = new T.MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+    });
   const junctions = [];
   const shore = [],
     drawScenery = scenery(scene, grove);
@@ -388,9 +394,9 @@ export function landscape(scene) {
         let m = new T.InstancedMesh(new T.PlaneGeometry(), mat, count);
         for (let i = 0; i < count; i++) {
           const d = start + rand() * 40,
-            dist = blade ? 4.9 + rand() * 3 : 8 + rand() * 46;
+            dist = blade ? 4.25 + rand() * 6 : 13 + rand() * 41;
           let h = blade
-            ? 0.18 + rand() * 0.4
+            ? 0.14 + rand() * 0.46
             : (4 + rand() * 14) *
               (d < 150
                 ? 0.35
@@ -416,6 +422,9 @@ export function landscape(scene) {
       if (!bridge && !cliff) {
         foliage(48, grove, false);
         foliage(55, grass, true);
+        const trees = plant(start, s);
+        group.add(trees);
+        if (region >= 0 && s === 1) shore.push([region, trees]);
       }
       strip(s, 0.14, 0.59, basic({ color: 0x455260 }), s * 4.26);
       strip(
