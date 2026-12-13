@@ -14,7 +14,16 @@ export const stages = [
 export function stage(d) {
   return stages.findLast(([start]) => d >= start)[1];
 }
-export function patterns(seed, mirror, events = []) {
+export function patterns(
+  seed,
+  mirror,
+  events = [
+    [314, "water", -1.85, 1.5],
+    [858, "log", -2.1, 1.72],
+    [1038, "gravel", 2.55, 1.3],
+    [1420, "log", 2.1, 1.72],
+  ],
+) {
   return events
     .slice()
     .sort((a, b) => a[0] - b[0])

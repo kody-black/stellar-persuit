@@ -25,11 +25,16 @@ export const cruise = 25,
   sprint = 36;
 export function reset(mirror = 1, seed = 0) {
   const course = journey(seed);
+  const pieces = patterns(seed, mirror);
   return {
     mirror,
     seed,
     course,
-    patterns: patterns(seed, mirror),
+    patterns: pieces,
+    hazards: [
+      ...hazards,
+      ...pieces.map((p) => [p.at, p.x, false, undefined, p]),
+    ],
     comet: comet(seed, mirror),
     caught: false,
     pickups: rewards.map((item) => line(course, item)),
@@ -48,6 +53,7 @@ export function reset(mirror = 1, seed = 0) {
     lean: 0,
     hit: 0,
     strikes: 0,
+    skid: 0,
     safeFrom: 0,
     failed: false,
     choices: [],
@@ -109,6 +115,7 @@ export function tick(r, input, dt) {
     "spark",
     "flagFlash",
     "hit",
+    "skid",
     "flash",
     "boost",
     "close",
@@ -145,7 +152,9 @@ export function tick(r, input, dt) {
     : input.turn * r.lean < 0
       ? 19
       : 13 - speed * 2.4;
-  r.lean += (input.turn - r.lean) * (1 - Math.exp(-response * dt));
+  r.lean +=
+    (input.turn - r.lean) *
+    (1 - Math.exp(-response * dt * (r.skid ? 0.68 : 1)));
   r.x = clamp(
     r.x +
       r.lean *
@@ -220,15 +229,24 @@ export function tick(r, input, dt) {
   }
   catchComet(r, before);
   catchWind(r, before, input.brake);
-  for (const item of hazards) {
-    const [at, , odd, lane] = item;
+  for (const item of r.hazards) {
+    const [at, , odd, lane, piece] = item;
     if (!active(r, lane, at) || !crossed(at)) continue;
     const rock = at === rockAt;
     const gap =
       Math.abs(
         (rock ? rockX(at, r.mirror) : obstacleX(item, r.elapsed)) - r.x,
-      ) - (rock ? 0.92 : odd ? 1.22 : 0.25 + 1.3 * barrierScale(at));
-    if (!odd && gap < 0 && r.height >= 1.12) {
+      ) -
+      (piece?.width ??
+        (rock ? 0.92 : odd ? 1.22 : 0.25 + 1.3 * barrierScale(at)));
+    if (piece?.kind === "water" || piece?.kind === "gravel") {
+      if (gap < 0 && !r.height) {
+        r.v *= piece.kind === "water" ? 0.82 : 0.68;
+        r.skid = 0.55;
+      }
+      continue;
+    }
+    if (!odd && gap < 0 && r.height >= (piece?.kind === "log" ? 0.74 : 1.12)) {
       r.vault = true;
       trick(r, "越障");
       r.clears++;

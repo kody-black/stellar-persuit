@@ -29,3 +29,13 @@ test("intro protection, invulnerability and recovery every 300 clean metres", ()
   recover(r);
   assert.equal(r.strikes, 0);
 });
+import { reset, tick } from "./ride.js";
+test("rough surfaces reduce speed once, airborne riders avoid them and logs can be vaulted", () => {
+  for (const p of reset().patterns)
+    for (const height of [0, 1.25]) {
+      const r = { ...reset(), d: p.at - 0.1, x: p.x, height, v: 25 };
+      tick(r, { turn: 0, pedal: true }, 1 / 60);
+      if (height) assert.ok(r.v >= 25 && !r.hit && !r.skid);
+      else assert.ok(r.v < 24);
+    }
+});

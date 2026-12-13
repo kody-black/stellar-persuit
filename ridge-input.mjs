@@ -1,6 +1,6 @@
 // Use jump presses on approach so finish-camera tests exercise real collision checks.
 import { barriers as ridge } from "./ridge.js";
-const barriers = [[492], [648], [965], [1480], ...ridge];
+const barriers = [[492], [648], [858], [965], [1420], [1480], ...ridge];
 export function jumpAt(r) {
   return (
     barriers.some(([at]) => at - r.d <= 14 && at - r.d > 10) &&

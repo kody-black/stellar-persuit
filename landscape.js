@@ -1,3 +1,4 @@
+import { terrainEvents } from "./terrain-events.js";
 import { barrierScale } from "./ridge.js";
 import { roadside, crag } from "./verge.js";
 import { pavement } from "./pavement.js";
@@ -636,6 +637,7 @@ export function landscape(scene) {
     });
     group.add(batch);
   }
+  const hazardsView = terrainEvents(scene);
   const drawEvents = roadEvents(scene, halo);
   const drawRewards = collectibles(scene, halo);
   const caution = basic({
@@ -705,6 +707,7 @@ export function landscape(scene) {
   return (r, t, rain, bike, night) => {
     wetRoad(rain, bike, night);
     drawEvents(r);
+    hazardsView(r);
     for (const [group, f] of junctions)
       group.visible = r.d > f - 210 && r.d < f + branchLength + 12;
     drawScenery(r, t);
