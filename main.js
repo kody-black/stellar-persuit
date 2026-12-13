@@ -1,3 +1,4 @@
+import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
 const scale = resolution();
 import { rideHud } from "./hud.js";
@@ -190,10 +191,8 @@ function weather(rain, night, shot, drift) {
   }
   if (clearNight(night, rain)) shower(ctx, time, shot);
 }
-const haze = new T.Color(0x829cb2),
-  dusk = new T.Color(0xf5ac79),
-  valleyFog = new T.Color(0x446896),
-  nightFog = new T.Color(0x28365f);
+renderer.toneMapping = T.AgXToneMapping;
+const illuminate = lighting({ mist, sun, skyLight, renderer });
 function render() {
   const shot =
     mode === "end"
@@ -207,16 +206,9 @@ function render() {
   const d = r.d + (shot?.coast ?? 0);
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
-  mist.density = density;
+  illuminate(r, d, night, rain, density);
   drawSky(night);
   document.body.style.backgroundColor = "#102136";
-  mist.color
-    .copy(haze)
-    .lerp(dusk, (1 - rain) * 0.62)
-    .lerp(valleyFog, clamp((d - 790) / 140))
-    .lerp(nightFog, night);
-  skyLight.intensity = 1.8 - night * 0.83;
-  sun.intensity = 3.3 + 1.2 * (1 - rain) - night * 3.6;
   positionView({
     r,
     shot,

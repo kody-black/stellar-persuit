@@ -28,7 +28,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   });
 
   await page.goto("http://127.0.0.1:5173");
-  await page.waitForSelector("#sky img:last-child.ready");
+  await page.waitForFunction(()=>document.querySelectorAll("#sky img.ready").length===2);
   await page.tap("#start");
   const go = (d, n = 8000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, n]);
@@ -39,6 +39,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     assert.ok(state.d >= Number(at));
     console.log(at, state.calls, state.triangles, state.score);
     assert.ok(state.calls < 440);
+    if(Number(at)>760)await page.waitForTimeout(600)
     await page.screenshot({
       path: "/tmp/art" + label + "-" + at + ".jpg",
       quality: 92,

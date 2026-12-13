@@ -84,6 +84,7 @@ const glow = texture(128, 128, (g) => {
 export function halo(parent, x, y, z, w, h, color = 0xffffff) {
   const m = new T.Sprite(
     new T.SpriteMaterial({
+      toneMapped: false,
       map: glow,
       color,
       blending: T.AdditiveBlending,
@@ -98,7 +99,8 @@ export function halo(parent, x, y, z, w, h, color = 0xffffff) {
   return m;
 }
 export function landscape(scene) {
-  const basic = (props) => new T.MeshBasicMaterial(props);
+  const basic = (props) =>
+    new T.MeshBasicMaterial({ toneMapped: false, ...props });
   const road = texture(768, 768, asphalt);
   road.wrapT = T.RepeatWrapping;
   const asphaltMat = new T.MeshPhongMaterial({
