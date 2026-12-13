@@ -1,86 +1,42 @@
-import { meteorTail } from "./rendering/character/tail.js";
+import { createFrame } from "./core/loop.js";
+import { createScene } from "./rendering/scene.js";
+import { showMode } from "./ui/mode.js";
+import { bestRun } from "./gameplay/pace.js";
 import { leaderboard } from "./services/ui.js";
 import { sharing } from "./ui/share.js";
 import { quiet } from "./world/route-length.js";
-import { wildlife } from "./rendering/environment/wildlife.js";
-import { lighting } from "./rendering/effects/lighting.js";
 import { resolution } from "./rendering/resolution.js";
-const scale = resolution();
 import { rideHud } from "./ui/hud.js";
 import { rideView, chase } from "./rendering/camera/view.js";
-import { advance } from "./core/timing.js";
 import { diagnostics } from "./core/diagnostics.js";
-const sample = diagnostics();
 import { climate, clearNight } from "./world/weather.js";
 import { nextSeed } from "./world/journey.js";
 import { arrivalShot } from "./rendering/camera/arrival.js";
-import { bestRun, finishTime } from "./gameplay/pace.js";
-import { objectives } from "./gameplay/badges.js";
-
 import { soundtrack } from "./audio/music.js";
-
 import { display } from "./ui/display.js";
 import { shower, savePhoto } from "./rendering/effects/finale.js";
-import { chime, results, flourish, sweep } from "./ui/feedback.js";
+import { chime, flourish, sweep } from "./ui/feedback.js";
 import { controls, touch } from "./input/controls.js";
 import { createSky } from "./rendering/effects/sky.js";
-const drawSky = createSky();
-import * as T from "three";
 import { reset, tick, finish, clamp } from "./gameplay/ride.js";
-import { cyclist } from "./rendering/character/rider.js";
-import { landscape, halo } from "./rendering/environment/landscape.js";
+import { settings } from "./ui/settings.js";
+const scale = resolution();
+const sample = diagnostics();
+
+const drawSky = createSky();
 const $ = (s) => document.querySelector(s);
-const renderer = new T.WebGLRenderer({
-  canvas: $("#world"),
-  antialias: true,
-  alpha: true,
-});
-const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(52, 1, 0.05, 175);
-const mist = new T.FogExp2(0x819daf, 0.017);
-scene.fog = mist;
-const sun = new T.DirectionalLight(0xffd0a0, 3),
-  skyLight = new T.HemisphereLight(0xe0f5ff, 0x8596bb, 1.85);
-sun.position.set(3, 2, -10);
-scene.add(sun, skyLight);
-const drawTerrain = landscape(scene),
-  { bike, pedal } = cyclist();
-scene.add(bike);
-const tail = meteorTail(scene);
-const sceneryEvents = wildlife(scene);
-const light = new T.PointLight(0xff3215, 1, 2);
-bike.add(light);
-light.position.set(0, 0.58, 0.63);
-halo(bike, 0, 0.83, 0.36, 0.68, 0.46, 0xff3512);
-const contact = document.createElement("canvas");
-contact.width = 128;
-contact.height = 256;
-const brush = contact.getContext("2d");
-for (const [y, w, h] of [
-  [128, 62, 126],
-  [76, 20, 47],
-  [180, 20, 47],
-]) {
-  brush.save();
-  brush.translate(64, y);
-  brush.scale(w, h);
-  const falloff = brush.createRadialGradient(0, 0, 0, 0, 0, 1);
-  falloff.addColorStop(0, "#030818");
-  falloff.addColorStop(1, "#03081800");
-  brush.fillStyle = falloff;
-  brush.fillRect(-1, -1, 2, 2);
-  brush.restore();
-}
-const shadow = new T.Mesh(
-  new T.PlaneGeometry(1.42, 2.7),
-  new T.MeshBasicMaterial({
-    map: new T.CanvasTexture(contact),
-    transparent: true,
-    depthWrite: false,
-  }),
-);
-shadow.rotation.x = -Math.PI / 2;
-scene.add(shadow);
+const {
+  renderer,
+  scene,
+  camera,
+  drawTerrain,
+  bike,
+  pedal,
+  tail,
+  sceneryEvents,
+  shadow,
+  illuminate,
+} = createScene($("#world"));
 const ctx = $("#weather").getContext("2d");
 let quality = 1,
   dirty = true;
@@ -126,37 +82,16 @@ const input = controls(
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
-  window.usageStats?.mode(next, r);
+  window.usageStats?.mode(mode, r);
   music.change(mode);
   dirty = true;
   input.clear();
-  document.body.classList.remove("revealing");
-  if (mode !== "end") {
-    renderer.domElement.style.opacity = "";
-    $("#sky").style.removeProperty("--lift");
-  }
+  showMode(mode, r, reference, renderer, touch);
   if (mode === "end") {
     arrival = time;
-    document.body.classList.add("revealing");
-    results(r, finishTime(r, reference));
     ranks?.finish(r);
-
     chime(music.audio, 659);
-  } else $("#stats").textContent = next === "pause" ? objectives(r) : "";
-  if (mode === "ride") return;
-  const end = mode === "end";
-  $("h1").textContent = end ? "如约而至" : "旅途暂停";
-  $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
-  if (mode === "home") {
-    $("h1").textContent = "追星之旅";
-    $("#eyebrow").textContent = "GEMINIDS · 12.14";
-    $("#tag").textContent = "骑过漫长的雨夜，追逐双子座流星雨。";
-    $("#stats").textContent = "";
-    $("#start span").textContent = "开始骑行";
-    return;
   }
-  $("#tag").textContent = end ? "" : touch ? "" : "Esc 继续";
-  $("#start span").textContent = end ? "再骑一次" : "继续骑行";
 }
 function freshRide(layout) {
   ranks?.reset();
@@ -188,7 +123,6 @@ $("#start").onclick = play;
 $("#pause").onclick = () => setMode("pause");
 display(touch, input.clear, resize);
 const music = soundtrack($("#sound"));
-import { settings } from "./ui/settings.js";
 sharing(
   () => mode,
   setMode,
@@ -262,8 +196,6 @@ function weather(rain, night, shot, drift) {
   }
   if (clearNight(night, rain)) shower(ctx, time, shot);
 }
-renderer.toneMapping = T.AgXToneMapping;
-const illuminate = lighting({ mist, sun, skyLight, renderer });
 function render() {
   const shot =
     mode === "end"
@@ -314,24 +246,22 @@ function render() {
   }
 }
 window.boot.done("course");
-let last = performance.now();
-let firstFrame = true;
-function frame(now) {
-  let dt = clamp((now - last) / 1000, 0, 0.25);
-  last = now;
-  if (touch && mode === "ride") {
-    const next = scale(dt);
-    if (next !== quality) {
-      quality = next;
-      resize();
+const runFrame = createFrame({
+  simulate,
+  render,
+  ready: () => window.boot.done("firstFrame"),
+  adapt(dt) {
+    if (touch && mode === "ride") {
+      const next = scale(dt);
+      if (next !== quality) {
+        quality = next;
+        resize();
+      }
     }
-  }
-  advance(dt, simulate);
-  render();
-  if (firstFrame) {
-    firstFrame = false;
-    requestAnimationFrame(() => window.boot.done("firstFrame"));
-  }
+  },
+});
+function frame(now) {
+  runFrame(now);
   sample?.(r, renderer);
   requestAnimationFrame(frame);
 }
