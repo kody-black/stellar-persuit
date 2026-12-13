@@ -79,7 +79,12 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(result.strikes, 0);
   await go(2700, 320);
   await page.waitForSelector("#start");
-  assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
+  assert.deepEqual(
+    await page
+      .locator(".ride-actions button:visible")
+      .evaluateAll((nodes) => nodes.map((node) => node.id)),
+    ["start", "save"],
+  );
   await page.tap("#start");
   assert.notEqual((await go(0)).seed, first.seed);
   assert.deepEqual(errors, []);

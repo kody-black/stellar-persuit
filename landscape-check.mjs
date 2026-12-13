@@ -95,7 +95,7 @@ try {
   assert.equal((await ride(2640)).mode, "end");
   await page.waitForSelector("#save");
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelector("#save")).opacity === "1",
+    () => getComputedStyle(document.querySelector("main")).opacity === "1",
   );
   await page.screenshot({ path: "/tmp/land-end.jpg" });
   await checkDownload(page, "landscape-check");

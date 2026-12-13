@@ -1,3 +1,4 @@
+import { checkDownload } from "./photo-check.mjs";
 import { jumping } from "./ridge-input.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
@@ -62,6 +63,9 @@ window.stepShot=(seconds)=>{
     assert.equal(await opacity("#sky img:first-of-type"), "0");
     assert.equal(await opacity("#night-backup"), "1");
     await page.screenshot({ path: "/tmp/backup" + width + ".jpg" });
+    await page.evaluate(() => window.stepShot(1));
+    await page.waitForSelector("#save");
+    await checkDownload(page, "backup-" + width);
     unblock();
     if (width === 844) await page.waitForSelector("#sky img:last-child.ready");
     assert.equal(await opacity("#sky img:first-of-type"), "0");

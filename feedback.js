@@ -46,9 +46,7 @@ export function hud(r, touch, auto) {
         : r.energy === 5
           ? auto
             ? "自动冲刺就绪"
-            : touch
-              ? "轻触冲刺"
-              : "Shift 冲刺"
+            : "Shift 冲刺"
           : "星尘 " + r.energy + " / 5";
 }
 export function chime(audio, pitch, delay = 0) {

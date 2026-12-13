@@ -112,7 +112,7 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   );
   await page.waitForSelector("#save");
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelector("#save")).opacity === "1",
+    () => getComputedStyle(document.querySelector("main")).opacity === "1",
   );
   await page.waitForSelector("[data-playing=finale]");
   await shot("end");

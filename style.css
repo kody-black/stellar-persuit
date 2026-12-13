@@ -903,3 +903,6 @@ body:not([data-mode="pause"], [data-mode="failed"]) #retry {
     margin-top: 12px;
   }
 }
+[data-mode="end"] header {
+  justify-content: flex-end;
+}
