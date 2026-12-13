@@ -53,3 +53,26 @@ test("comets repeat with course and grant optional reward once", () => {
     assert.ok(magnetic ? r.magnet === 3 : r.energy >= 3);
   }
 });
+import { segment, sceneLength } from "./journey.js";
+test("every scenic stretch lasts 120m and is visited once in every order", () => {
+  const seen = new Set();
+  for (let seed = 0; seed < 6; seed++) {
+    const { course } = reset(1, seed);
+    const sections = [];
+    for (let d = 0; d < finish; d++) {
+      const part = segment(course, d);
+      if (!part) continue;
+      if (sections.at(-1)?.kind !== part.kind)
+        sections.push({ kind: part.kind, length: 0 });
+      sections.at(-1).length++;
+    }
+    assert.equal(sceneLength, 120);
+    assert.deepEqual(
+      sections.map((s) => s.length),
+      [120, 120, 120],
+    );
+    assert.deepEqual(sections.map((s) => s.kind).sort(), [0, 1, 2]);
+    seen.add(sections.map((s) => s.kind).join());
+  }
+  assert.equal(seen.size, 6);
+});

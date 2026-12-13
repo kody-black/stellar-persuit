@@ -1,7 +1,7 @@
 import { roadside, crag } from "./verge.js";
 import { pavement } from "./pavement.js";
 import { scenery, ribbon } from "./scenery.js";
-import { slots } from "./journey.js";
+import { slots, sceneLength } from "./journey.js";
 import { roadEvents } from "./event-art.js";
 import { bends } from "./corners.js";
 import { suspension } from "./bridge.js";
@@ -345,7 +345,9 @@ export function landscape(scene) {
     const lights = [],
       groves = [];
     chunks.push([group, start, groves]);
-    const region = slots.findIndex((d) => start >= d && start < d + 80);
+    const region = slots.findIndex(
+      (d) => start >= d && start < d + sceneLength,
+    );
     function strip(side, width, y, mat, offset = 0, height = 0) {
       const v = [],
         uv = [],

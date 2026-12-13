@@ -1,3 +1,4 @@
+import { sceneLength } from "./journey.js";
 import { Color, MathUtils } from "three";
 const { smoothstep } = MathUtils;
 export function lighting({ mist, sun, skyLight, renderer }) {
@@ -10,7 +11,7 @@ export function lighting({ mist, sun, skyLight, renderer }) {
     const start = r.course.find((s) => s.kind === 0).start;
     const shade =
       smoothstep(d, start - 8, start + 8) *
-      (1 - smoothstep(d, start + 69, start + 86));
+      (1 - smoothstep(d, start + sceneLength - 11, start + sceneLength + 6));
     const warmth = smoothstep(d, 100, 490) * (1 - night) * (1 - 0.7 * rain);
     mist.density = density + 0.004 * shade;
     mist.color

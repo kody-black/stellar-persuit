@@ -1,5 +1,5 @@
 import * as T from "three";
-import { slots } from "./journey.js";
+import { slots, sceneLength } from "./journey.js";
 import { center, elevation } from "./mountain.js";
 
 // Sweep pairs of vertices along the grade, batching panels by colour.
@@ -17,7 +17,7 @@ export function ribbon(group, color, rows) {
 function tunnel(group, start) {
   for (let j = 0; j < 16; j++) {
     const rows = [];
-    for (let d = start; d <= start + 80; d += 2)
+    for (let d = start; d <= start + sceneLength; d += 2)
       for (const k of [j, j + 1]) {
         const a = (k * Math.PI) / 16;
         rows.push(
@@ -38,7 +38,7 @@ function tunnel(group, start) {
       rows,
     );
   }
-  for (let d = start; d <= start + 80; d += 8) {
+  for (let d = start; d <= start + sceneLength; d += 8) {
     const rows = [];
     for (let i = 0; i <= 24; i++)
       for (const radius of [5.37, 5.75]) {
@@ -53,16 +53,17 @@ function tunnel(group, start) {
   }
 }
 function lake(group, start) {
-  const water = Math.min(elevation(start), elevation(start + 80)) - 0.15;
+  const water =
+    Math.min(elevation(start), elevation(start + sceneLength)) - 0.15;
   const bank = [],
     surface = [];
-  for (let d = start; d <= start + 80; d++) {
+  for (let d = start; d <= start + sceneLength; d++) {
     const x = center(d);
     bank.push(x + 4.5, elevation(d) - 0.04, -d, x + 7, water, -d);
     surface.push(x + 7, water, -d, x + 80, water, -d);
   }
   ribbon(group, 0x485760, bank);
-  for (const d of [start, start + 80]) {
+  for (const d of [start, start + sceneLength]) {
     const x = center(d);
     ribbon(group, 0x465968, [
       x + 4.5,
@@ -88,7 +89,7 @@ function lake(group, start) {
   const o = new T.Object3D();
   o.rotation.x = -Math.PI / 2;
   for (let i = 0; i < glints.count; i++) {
-    const d = start + ((i * 3.713) % 80);
+    const d = start + ((i * 3.713) % sceneLength);
     o.position.set(center(d) + 8 + ((i * 7.32) % 34), water + 0.02, -d);
     o.scale.set(0.3 + ((i * 0.729) % 2), 0.04 + ((i * 0.372) % 0.18), 1);
     o.updateMatrix();
@@ -97,9 +98,13 @@ function lake(group, start) {
   group.add(glints);
 }
 function forest(group, start, grove) {
-  const trees = new T.InstancedMesh(new T.PlaneGeometry(), grove, 160),
+  const trees = new T.InstancedMesh(
+      new T.PlaneGeometry(),
+      grove,
+      sceneLength * 2,
+    ),
     dots = [];
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < trees.count; i++) {
     const d = start + i * 0.5,
       s = i % 2 ? 1 : -1,
       h = 10 + 5 * Math.sin(i * 57);
@@ -148,7 +153,9 @@ export function scenery(scene, grove) {
       groups.forEach(
         (g, k) =>
           (g.visible =
-            r.course[i].kind === k && start - r.d < 155 && r.d - start < 92),
+            r.course[i].kind === k &&
+            start - r.d < 155 &&
+            r.d - start < sceneLength + 12),
       );
       lights.position.y = 0.22 * Math.sin(t * 1.7);
     });

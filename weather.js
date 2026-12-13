@@ -1,3 +1,4 @@
+import { sceneLength } from "./journey.js";
 // Blend local conditions by position so sprinting and retries stay in sync.
 function fade(x) {
   const u = Math.max(0, Math.min(1, x));
@@ -7,7 +8,8 @@ export function climate(course, d) {
   let rain = fade(1 - d / 470),
     fog = 0;
   for (const { kind, start } of course) {
-    const strength = fade((d - start + 8) / 15) * fade((start + 88 - d) / 15);
+    const strength =
+      fade((d - start + 8) / 15) * fade((start + sceneLength + 8 - d) / 15);
     if (kind === 0) rain *= 1 - strength;
     if (kind === 1) fog = strength;
     if (kind === 2) rain = Math.max(rain, 0.38 * strength);

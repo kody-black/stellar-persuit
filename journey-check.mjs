@@ -1,3 +1,4 @@
+import { names, sceneLength } from "./journey.js";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -27,6 +28,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
 
   await page.goto("http://127.0.0.1:5173");
   await page.waitForSelector("#sky img:last-child.ready");
+  assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
   await page.tap("#start");
   const go = (d, n = 8000) =>
     page.evaluate(([d, n]) => window.rideUntil(d, n), [d, n]);
@@ -34,12 +36,14 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     page.screenshot({ path: "/tmp/journey-" + name + ".jpg" });
   const first = await go(0);
   for (const { kind, start } of first.course) {
-    if (start === 680) {
+    if (start === first.course[1].start) {
       await go(294);
       await shot("comet");
     }
     await go(start + 14);
     await shot(kind);
+    await go(start + sceneLength - 10);
+    assert.equal(await page.innerText("#area"), names[kind]);
     console.log(kind, start, await page.innerText("#area"));
   }
   await go(1200);
@@ -51,6 +55,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal((await go(0)).seed, first.seed);
   await go(1800);
   await go(1900, 320);
+  assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
   await page.tap("#start");
   assert.notEqual((await go(0)).seed, first.seed);
   assert.deepEqual(errors, []);
