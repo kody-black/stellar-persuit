@@ -19,7 +19,7 @@ export function patterns(
   mirror,
   events = [
     [314, "water", -1.85, 1.5],
-    [713, "slide", 1.55, 1.13],
+    [690, "slide", 1.55, 1.13],
     [858, "log", -2.1, 1.72],
     [1038, "gravel", 2.55, 1.3],
     [1420, "log", 2.1, 1.72],
@@ -55,4 +55,12 @@ export function lateral(p, d) {
   if (p.kind !== "slide") return p.x;
   const u = Math.max(0, Math.min(1, (p.at - d - 8) / 62));
   return p.x + Math.sign(p.x) * u * u * 6;
+}
+// Bend only the approach stars, leaving a clean exit between combinations.
+export function safeLine(item, pieces) {
+  if (item.gate || item.lane) return item;
+  const p = pieces.find((p) => p.at >= item.at && p.at - item.at <= 38);
+  if (!p) return item;
+  const t = Math.min(1, (38 - (p.at - item.at)) / 24);
+  return { ...item, x: item.x * (1 - t) - Math.sign(p.x) * 2 * t };
 }

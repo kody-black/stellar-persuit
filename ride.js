@@ -1,4 +1,4 @@
-import { patterns, recover, damage, lateral } from "./stages.js";
+import { patterns, recover, damage, lateral, safeLine } from "./stages.js";
 import { barrierScale } from "./ridge.js";
 import { reward, ignite } from "./rewards.js";
 import {
@@ -37,7 +37,7 @@ export function reset(mirror = 1, seed = 0) {
     ],
     comet: comet(seed, mirror),
     caught: false,
-    pickups: rewards.map((item) => line(course, item)),
+    pickups: rewards.map((item) => safeLine(line(course, item), pieces)),
     badges: [],
     notice: 0,
     medal: "",
