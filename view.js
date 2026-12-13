@@ -60,7 +60,9 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
       ? 0
       : pace * (shot ? Math.exp(-2 * (time - arrival)) : 1);
     const pull = 0.52 * speed;
-    const kick = reduced.matches ? 0 : compression * (r.perfect ? 0.055 : 0.1);
+    const kick = reduced.matches
+      ? 0
+      : compression * (r.perfect ? 0.065 : 0.125);
     const fov = (camera.aspect < 0.85 ? 66 : 52) + speed * 7;
     if (camera.fov !== fov) {
       camera.fov = fov;
@@ -73,7 +75,7 @@ export function rideView({ bike, shadow, pedal, camera, reduced }) {
         (home ? 1.5 : 5.6 + pull) * Math.tan(heading),
       elevation(d - 6 - pull) +
         (home ? 2.03 : camera.aspect < 0.85 ? 2.35 : 2.06) +
-        r.height * 0.36 -
+        r.height * 0.29 -
         kick,
       -d + (home ? 6.36 : 6.1 + pull),
     );

@@ -86,6 +86,7 @@ export function reset(mirror = 1, seed = 0) {
     close: 0,
     passes: 0,
     buffer: 0,
+    jumpQueue: 0,
   };
 }
 export function tick(r, input, dt) {
@@ -106,8 +107,11 @@ export function tick(r, input, dt) {
     "close",
     "land",
     "buffer",
+    "jumpQueue",
   ])
     r[key] = Math.max(0, r[key] - dt);
+  if (input.jump && !r.height && !r.vertical) r.jumpQueue = 0.14;
+  if (input.brake || r.hit) r.jumpQueue = 0;
   if (input.boost) r.buffer = 0.36;
   if (input.brake) r.buffer = 0;
   const auto = input.auto && input.pedal && !input.brake && !r.hit;
@@ -144,7 +148,7 @@ export function tick(r, input, dt) {
     3.5,
   );
   if (
-    input.jump &&
+    r.jumpQueue &&
     !r.vertical &&
     !r.height &&
     !r.land &&
@@ -153,6 +157,7 @@ export function tick(r, input, dt) {
     r.v >= 12 &&
     finish - r.d > 42
   ) {
+    r.jumpQueue = 0;
     r.manual = true;
     r.vertical = 5.4;
   }
@@ -175,6 +180,7 @@ export function tick(r, input, dt) {
       r.v >= 12 &&
       !input.brake
     ) {
+      r.jumpQueue = 0;
       r.launch = pad.pair || 0;
       r.vertical = 4.65;
     }

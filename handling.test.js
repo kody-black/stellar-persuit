@@ -9,3 +9,16 @@ test("sprint taps are finer without sacrificing sustained reach", () => {
   }
   assert.ok(tap(36) < tap(25));
 });
+test("ground tap survives last 100ms of landing recovery once; brake cancels", () => {
+  for (const brake of [false, true]) {
+    const r = { ...reset(), v: 25, land: 0.1 };
+    for (let i = 0; i < 10; i++)
+      tick(
+        r,
+        { pedal: true, jump: i === 0, turn: 0, brake: brake && i === 1 },
+        1 / 60,
+      );
+    assert.equal(r.height > 0, !brake);
+    assert.equal(r.jumpQueue, 0);
+  }
+});

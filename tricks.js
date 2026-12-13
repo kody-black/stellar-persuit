@@ -16,7 +16,7 @@ export function landingWindow(r) {
   return (
     (!r.manual || r.vault) &&
     r.vertical < 0 &&
-    r.height <= 1.18 &&
+    r.height <= 1.32 &&
     !r.hit &&
     !r.attempted
   );
