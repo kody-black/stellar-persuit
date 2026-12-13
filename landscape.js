@@ -1,3 +1,4 @@
+import { cloudbank } from "./cloudbank.js";
 import { inset, breach, overGap } from "./edges.js";
 import { terrainEvents } from "./terrain-events.js";
 import { barrierScale } from "./ridge.js";
@@ -673,6 +674,7 @@ export function landscape(scene) {
     });
     group.add(batch);
   }
+  const clouds = cloudbank(scene, texture);
   const hazardsView = terrainEvents(scene);
   const drawEvents = roadEvents(scene, halo);
   const drawRewards = collectibles(scene, halo);
@@ -744,6 +746,7 @@ export function landscape(scene) {
     wetRoad(rain, bike, night);
     drawEvents(r);
     hazardsView(r);
+    clouds(r.d);
     for (const [group, f] of junctions)
       group.visible = r.d > f - 210 && r.d < f + branchLength + 12;
     drawScenery(r, t);
