@@ -14,6 +14,7 @@ try {
     active: 20 - (i % 10),
     fresh: 15,
     uv: 32,
+    ips: i ? null : 27,
     runs: 40,
     finished: 30,
     seconds: 3600,
@@ -59,6 +60,7 @@ try {
   await page.waitForSelector("main");
   assert.equal(await page.locator("#chart button").count(), 7);
   assert.match(await page.innerText("#cards"), /75.0%/);
+  assert.match(await page.innerText("#more"), /独立公网 IP（估算）\s*27/);
   for (const [width, height] of [
     [1280, 720],
     [844, 390],

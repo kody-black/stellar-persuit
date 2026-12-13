@@ -276,7 +276,8 @@
         </div>
         <div>开发者 · GitHub @kody-black</div>
         <div>核心开发 · Codex、Cursor</div>
-        <div hidden><label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="usage">匿名使用统计</label><small>记录随机设备标识、来源、加载与游玩情况。明细保留 30 天，关闭后停止发送。</small></div>
+        <small>排行榜与统计接口使用 IP 摘要限频，业务库不保存原始 IP。</small>
+        <div hidden><label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="usage">匿名使用统计</label><small>记录随机标识、来源、加载与游玩情况，明细保留 30 天。公网 IP 按日生成摘要去重，次日归档时清除。关闭后停止统计。</small></div>
       </div>
     </div>
     <div id="loading">

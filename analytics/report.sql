@@ -29,7 +29,8 @@ language sql stable set search_path='' as $$
     coalesce(sum(hits),0) as hits,coalesce(sum(jumps),0) as jumps,coalesce(sum(stars),0) as stars
   from stellar_stats.visits where day=d
  )
- select to_jsonb(players)||to_jsonb(counts)||jsonb_build_object('day',d,'cohort',
+ select to_jsonb(players)||to_jsonb(counts)||jsonb_build_object('day',d,
+  'ips',(select nullif(count(*),0) from stellar_stats.networks where day=d),'cohort',
   (select count(*) from stellar_stats.players where first_day=d-1))
  from players,counts
 $$;
@@ -44,6 +45,7 @@ begin
   union select d-1
  ) days where not exists(select from stellar_stats.daily where day=x)
  on conflict do nothing;
+ delete from stellar_stats.networks where day<d;
  delete from stellar_stats.visits where day<d-29;
 end $$;
 create or replace function stellar_stats.report(d date) returns jsonb

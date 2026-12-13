@@ -1,3 +1,4 @@
+import { networkTag, limiter } from "./network.js";
 import { valid } from "../analytics/server.js";
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
@@ -5,6 +6,7 @@ import { rank } from "./db.js";
 import { nickname, maxBytes } from "./rules.js";
 import { sensitive } from "./sensitive.js";
 import { replay } from "./replay.js";
+const networkLimited = limiter();
 const origin = "https://kody-black.github.io";
 const recent = new Map();
 function limited(id) {
@@ -46,6 +48,16 @@ createServer(async (req, res) => {
   }
   if (!body || typeof body !== "object" || Array.isArray(body))
     return send(400, { error: "format" });
+  const network = networkTag(req.headers, process.env.RANK_PROOF);
+  const kind =
+    "metrics" in body
+      ? body.metrics?.code !== undefined
+        ? "admin"
+        : "collect"
+      : "run" in body
+        ? "submit"
+        : "read";
+  if (networkLimited(network, kind)) return send(429, { error: "slow" });
   if ("metrics" in body) {
     const data = body.metrics;
     if (Date.now() - windowStart > 60000) {
@@ -56,7 +68,7 @@ createServer(async (req, res) => {
     if (JSON.stringify(body).length > 4096 || !valid(data))
       return send(400, { error: "format" });
     try {
-      const answer = await rank(data, true);
+      const answer = await rank({ ...data, network }, true);
       return send(answer.error ? 403 : 200, answer);
     } catch {
       return send(503, { error: "offline" });

@@ -11,6 +11,11 @@ create table if not exists stellar_stats.players(visitor text primary key, first
 create table if not exists stellar_stats.daily(day date primary key, metrics jsonb not null);
 create table if not exists stellar_stats.access(singleton bool primary key check(singleton), code text not null);
 insert into stellar_stats.access values(true,replace(gen_random_uuid()::text,'-','')) on conflict do nothing;
+-- No association with visitor ids, runs or leaderboard tokens.
+create table if not exists stellar_stats.networks(
+ day date not null, digest text not null check(digest ~ '^[0-9a-f]{64}$'),
+ primary key(day,digest)
+);
 revoke all on all tables in schema stellar_stats from public,anon,authenticated;
 
 create or replace function public.stellar_metrics(proof text,result jsonb)
@@ -28,6 +33,9 @@ begin
    return '{"error":"denied"}'::jsonb;
   end if;
   return stellar_stats.report(d);
+ end if;
+ if result#>>'{network,day}'=to_char(d,'YYYY-MM-DD') and result#>>'{network,hash}' ~ '^[0-9a-f]{64}$' then
+  insert into stellar_stats.networks values(d,result#>>'{network,hash}') on conflict do nothing;
  end if;
  v:=encode(sha256(convert_to(result->>'visitor','UTF8')),'hex');
  for e in select value from jsonb_array_elements(result->'events') loop

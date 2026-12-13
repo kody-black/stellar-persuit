@@ -33,13 +33,21 @@ try {
     jumps: 0,
     stars: 0,
   });
+  await assert.rejects(db.query("select * from stellar_stats.networks"));
+  const network = {
+    day: await q(
+      "select to_char(now() at time zone 'Asia/Shanghai','YYYY-MM-DD') as v",
+    ),
+    hash: "a".repeat(64),
+  };
   const post = (...events) =>
-    call({ visitor, mobile: true, source: "xhs", events });
+    call({ visitor, network, mobile: true, source: "xhs", events });
   const run = e(6, 110),
     page = e(1);
   await post(page, run);
   await post(page, { ...run, stage: 3, seconds: 30 }, e(2, 10));
   let [day] = (await call({ code })).days;
+  assert.equal(day.ips, 1);
   assert.deepEqual(
     [
       day.pv,
@@ -54,11 +62,16 @@ try {
     [1, 1, 1, 1, 2, 1, 120, 1],
   );
   await db.exec(
-    "reset role;update stellar_stats.visits set day=day-1;update stellar_stats.players set first_day=first_day-1;delete from stellar_stats.daily",
+    "reset role;update stellar_stats.networks set day=day-1;update stellar_stats.visits set day=day-1;update stellar_stats.players set first_day=first_day-1;delete from stellar_stats.daily",
   );
   await post(e(2));
   const days = (await call({ code })).days;
   assert.equal(days.length, 30);
+  assert.equal(days[1].ips, 1);
+  assert.equal(
+    Number(await q("select count(*) as v from stellar_stats.networks")),
+    1,
+  );
   assert.deepEqual(
     [days[0].fresh, days[0].cohort, days[0].retained, days[1].finished],
     [0, 1, 1, 1],
