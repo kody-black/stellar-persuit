@@ -22,3 +22,13 @@ test("ground tap survives last 100ms of landing recovery once; brake cancels", (
     assert.equal(r.jumpQueue, 0);
   }
 });
+test("new forest and bridge lines leave a safe exit at full speed", () => {
+  for (const [at, x] of [
+    [368, -2],
+    [1082, -1],
+  ]) {
+    const r = { ...reset(), d: at - 22, v: 36, x, boost: 2 };
+    while (r.d < at + 1) tick(r, { pedal: true, turn: 0, level: 1 }, 1 / 60);
+    assert.equal(r.hit, 0);
+  }
+});
