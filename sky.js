@@ -123,7 +123,7 @@ function foothills() {
   return (d, night, rain, reduced) => {
     strip.style.opacity =
       (0.64 - 0.25 * night - 0.16 * rain) *
-      Math.min(1, Math.max(0, (1740 - d) / 160));
+      Math.min(1, Math.max(0, (2580 - d) / 160));
     strip.style.transform = reduced
       ? "none"
       : "translateX(" + -center(d) * 0.084 + "%)";

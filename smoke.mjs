@@ -101,9 +101,9 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   await shot("night");
   await rideTo(1420);
   await shot("cliff");
-  const end = await advance(50);
+  const end = await advance(75);
   assert.equal(end.mode, "end");
-  assert.equal(end.d, 1800);
+  assert.equal(end.d, 2640);
   assert.deepEqual(await horizon(), initial);
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("#world")).opacity === "0",
@@ -140,7 +140,7 @@ window.goTo=(d)=>{for(let i=0;i<9000&&r.d<d;i++)simulate(1/60);render();return {
   assert.equal(retry.d, 0);
   await page.keyboard.up("w");
   await page.keyboard.down("w");
-  await rideTo(1800);
+  await rideTo(2640);
   await page.keyboard.up("w");
   await page.click("#start");
   assert.equal((await advance(1)).mirror, 1);

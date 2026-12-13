@@ -60,7 +60,7 @@ test("fast traversal does not skip pickups, gates or obstacles", () => {
     assert.equal(r.d, finish);
     assert.ok(r.gates >= 2);
     assert.ok(r.stars >= 15);
-    assert.ok(r.elapsed < 85);
+    assert.ok(r.elapsed < 110);
     assert.equal(r.boost, 0);
   }
 });

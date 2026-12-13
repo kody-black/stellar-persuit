@@ -18,7 +18,7 @@ test("all layouts and branch combinations have a collision-free low sensitivity 
             [1083, 0],
             [1291, second < 0 ? -2.65 : 1.85],
             [1601, -2.1],
-            [1800, 0],
+            [2640, 0],
           ];
           let i = 0;
           while (r.d < finish && r.elapsed < 110) {

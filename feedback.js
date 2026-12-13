@@ -1,3 +1,4 @@
+import { quiet } from "./route-length.js";
 const $ = (id) => document.getElementById(id);
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 export function results(r, time) {
@@ -96,7 +97,7 @@ function sparks(ctx, r, w, h) {
   ctx.restore();
 }
 export function trails(ctx, r) {
-  if (r.d >= 1710) return;
+  if (r.d >= quiet) return;
   if (motion.matches) return;
   const { width: w, height: h } = ctx.canvas;
   if (r.spark) sparks(ctx, r, w, h);

@@ -65,7 +65,7 @@ test("centred gate extends sprint once without duplicating gate points", () => {
 import { intensity } from "./accents.js";
 test("meteor music tapers with distance and with remaining duration", () => {
   const level = (d, meteor = 3) => intensity({ d, meteor });
-  assert.ok(level(1680) < level(1600));
+  assert.ok(level(2520) < level(1600));
   assert.ok(level(1600, 0.2) < level(1600));
-  assert.equal(level(1710), 0);
+  assert.equal(level(2550), 0);
 });

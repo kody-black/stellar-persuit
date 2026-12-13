@@ -90,7 +90,7 @@ try {
   );
   await ride(971);
   await page.screenshot({ path: "/tmp/land-ride.jpg" });
-  assert.equal((await ride(1800)).mode, "end");
+  assert.equal((await ride(2640)).mode, "end");
   await page.waitForSelector("#watch");
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector("#watch")).opacity === "1",

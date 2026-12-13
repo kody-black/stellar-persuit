@@ -53,7 +53,7 @@ window.stepShot=(seconds)=>{
       const frame = await step(n);
       assert.equal(frame.elapsed, start.elapsed);
       assert.equal(frame.score, start.score);
-      assert.equal(frame.d, 1800);
+      assert.equal(frame.d, 2640);
       if (n) {
         assert.ok(frame.z < previous.z);
         assert.ok(frame.pitch > previous.pitch);

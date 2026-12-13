@@ -230,7 +230,8 @@ export function landscape(scene) {
       uv = [],
       colors = [],
       indices = [];
-    const approach = start === 1120 || start === 1560;
+    const approach =
+      start === 1120 || start === 1560 || start === 2160 || start === 2400;
     for (let j = approach ? -40 : 0; j <= 40; j += 2) {
       const d = start + Math.max(j, 0);
       for (let x = -80; x <= 80; x += 2) {
@@ -338,7 +339,7 @@ export function landscape(scene) {
     fog: false,
     toneMapped: false,
   });
-  for (let start = -40; start < 2000; start += 40) {
+  for (let start = -40; start < 2840; start += 40) {
     let group = new T.Group();
 
     scene.add(group);
@@ -369,7 +370,7 @@ export function landscape(scene) {
         const values = [];
         for (let j = 0; j <= 40; j++) {
           const pools = [1, -1].map((s) => {
-            if (bridge || cliff || region >= 0 || start >= 1680) return 0;
+            if (bridge || cliff || region >= 0 || start >= 2520) return 0;
             const dx = path(start + j, side) - path(start + j, s);
             return Math.exp(
               -(((j - (s === 1 ? 12 : 32)) / 6) ** 2) - (dx * dx) / 24,
@@ -385,10 +386,12 @@ export function landscape(scene) {
       return mesh;
     }
 
-    const bridge = start >= 960 && start < 1120,
-      cliff = start >= 1360 && start < 1560;
+    const bridge =
+        (start >= 960 && start < 1120) || (start >= 1920 && start < 2160),
+      cliff =
+        (start >= 1360 && start < 1560) || (start >= 2240 && start < 2400);
 
-    if (bridge || start === 1120) span(group, start, halo);
+    if (bridge || start === 1120 || start === 2160) span(group, start, halo);
     if (bridge || cliff) {
       strip(0, 9.6, -0.03, deck);
       for (const side of [-1, 1]) {
@@ -428,7 +431,7 @@ export function landscape(scene) {
             : (4 + rand() * 14) *
               (d < 150
                 ? 0.35
-                : d > 1670
+                : d > 2510
                   ? 0.09
                   : d > 610 && d < 970 && s > 0
                     ? 0.12
@@ -480,7 +483,7 @@ export function landscape(scene) {
         );
         if (j % 10 === 0) lights.push(x, elevation(d) + 0.66, -d + 0.11);
       }
-      if (bridge || cliff || region >= 0 || start >= 1680) continue;
+      if (bridge || cliff || region >= 0 || start >= 2520) continue;
       let d = start + (s === 1 ? 12 : 32),
         x = path(d, s) + s * 4.8;
       block(group, 0x1b2731, x, elevation(d) + 2.9, -d, 0.094, 5.85, 0.094);
@@ -551,7 +554,7 @@ export function landscape(scene) {
   const rib = new T.TorusGeometry(5.6, 0.185, 6, 32, Math.PI);
   const trim = new T.TorusGeometry(5.42, 0.044, 6, 32, Math.PI);
   for (const [group, start] of chunks) {
-    if (start !== 920) continue;
+    if (start !== 920 && start !== 1880 && start !== 2160) continue;
     for (let j = 0; j < 40; j += 10) {
       const d = start + j;
       for (const [geometry, material] of [

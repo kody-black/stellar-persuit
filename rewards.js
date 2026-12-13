@@ -1,3 +1,4 @@
+import { quiet } from "./route-length.js";
 // Points, meteor charge and sprint energy are resolved in one transaction.
 const table = {
   star: [100, 2, 1],
@@ -32,7 +33,7 @@ export function reward(r, type) {
 // Resolve after all crossings in a step, so the activating move is paid once.
 export const duration = 6;
 export function ignite(r, brake) {
-  if (r.hit || brake || r.meteor || r.meter < 100 || r.d >= 1710) return;
+  if (r.hit || brake || r.meteor || r.meter < 100 || r.d >= quiet) return;
   r.meter = 0;
   r.meteor = duration;
   r.bursts++;

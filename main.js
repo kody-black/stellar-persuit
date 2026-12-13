@@ -1,3 +1,4 @@
+import { quiet } from "./route-length.js";
 import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
 import { resolution } from "./resolution.js";
@@ -139,7 +140,7 @@ function setMode(next) {
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
   $("#tag").textContent = end
-    ? "双子座流星雨 · 观星峰  1,800 m"
+    ? "双子座流星雨 · 观星峰  2,640 m"
     : touch
       ? "轻触下方按钮继续"
       : "Esc 继续 · R 重新开始";
@@ -192,7 +193,7 @@ function simulate(dt) {
   } else if (r.courses > courses) chime(music.audio, 1568);
   else if (r.flag > flag && r.flagHit) chime(music.audio, 1046);
   else if (!vertical && r.vertical > 0) chime(music.audio, 784);
-  else if (r.boost > boost && r.d < 1710) sweep(music.audio);
+  else if (r.boost > boost && r.d < quiet) sweep(music.audio);
   else if (r.stars > stars)
     chime(
       music.audio,

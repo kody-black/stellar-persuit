@@ -36,7 +36,7 @@ test("no corner drag on takeoff, in flight, on straights or forks", () => {
 });
 test("hands-off steering still finishes", () => {
   const r = reset();
-  for (let i = 0; i < 6000 && r.d < finish; i++) tick(r, go, 1 / 60);
+  for (let i = 0; i < 8000 && r.d < finish; i++) tick(r, go, 1 / 60);
   assert.equal(r.d, finish);
   assert.equal(r.x, 0);
 });

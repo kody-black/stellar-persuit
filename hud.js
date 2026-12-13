@@ -1,3 +1,4 @@
+import { quiet } from "./route-length.js";
 import { duration } from "./rewards.js";
 import { guidance } from "./guidance.js";
 
@@ -10,7 +11,7 @@ export function rideHud(r, touch, auto, ctx, reference) {
   const d = r.d;
   hud(r, touch, auto);
   const meter = $("#meteor");
-  meter.hidden = d >= 1710 && !r.meteor;
+  meter.hidden = d >= quiet && !r.meteor;
   meter.classList.toggle("active", !!r.meteor);
   meter.firstElementChild.textContent = r.meteor ? "流星 ×2" : "流星";
   meter.style.setProperty(
@@ -27,7 +28,20 @@ export function rideHud(r, touch, auto, ctx, reference) {
   const count = r.splits.length;
   $("#area").textContent =
     names[segment(r.course, d)?.kind] ??
-    ["雾松山谷", "暮光风场", "蓝调高地", "观星峰"][count];
+    [
+      "雾松山谷",
+      "暮光风场",
+      "蓝调高地",
+      d < 1720
+        ? "星光山口"
+        : d < 1920
+          ? "银杉速降"
+          : d < 2160
+            ? "星河长桥"
+            : d < 2500
+              ? "月影山脊"
+              : "观星峰",
+    ][count];
   const lastSplit = r.splits.at(-1);
   const splitVisible = count && r.elapsed - lastSplit < 3.5;
   $("#timer").textContent = splitVisible

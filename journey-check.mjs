@@ -53,8 +53,8 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal((await go(1740)).flag, 9);
   await page.keyboard.press("r");
   assert.equal((await go(0)).seed, first.seed);
-  await go(1800);
-  await go(1900, 320);
+  await go(2640);
+  await go(2700, 320);
   assert.equal(await page.locator(".ride-actions button:visible").count(), 1);
   await page.tap("#start");
   assert.notEqual((await go(0)).seed, first.seed);

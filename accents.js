@@ -1,3 +1,4 @@
+import { quiet } from "./route-length.js";
 // Eight bars from the harmony of After the Rain (tools/score.py), 100 BPM.
 const voicings = [
   [64, 59, 56],
@@ -35,11 +36,11 @@ export function accents(ctx) {
   return buffer;
 }
 export function intensity(r) {
-  if (r.d >= 1710) return 0;
+  if (r.d >= quiet) return 0;
   const level = r.meteor
     ? 0.075 * Math.min(1, r.meteor / 0.8)
     : r.chainTime && r.streak >= 2
       ? 0.024
       : 0;
-  return level * Math.min(1, (1710 - r.d) / 45);
+  return level * Math.min(1, (quiet - r.d) / 45);
 }

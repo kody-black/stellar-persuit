@@ -8,7 +8,12 @@ export function suspension() {
     metalness: 0.45,
     roughness: 0.55,
   });
-  const pearl = new T.MeshBasicMaterial({ color: 0xffd69d });
+  const warm = new T.MeshBasicMaterial({ color: 0xffd69d });
+  const ice = new T.MeshBasicMaterial({ color: 0x72e7ff, toneMapped: false });
+  const violet = new T.MeshBasicMaterial({
+    color: 0xb992ff,
+    toneMapped: false,
+  });
   const wire = new T.MeshBasicMaterial({ color: 0x92c4d2 });
   const unit = new T.BoxGeometry();
   const point = (d, s, y) =>
@@ -17,6 +22,24 @@ export function suspension() {
     1.2 + 13 * Math.pow(Math.abs(((d - 960) % 80) - 40) / 40, 2);
   return (group, start, halo) => {
     const parts = [];
+    const pearl = start >= 1920 ? ice : warm;
+    if (start >= 1920 && start < 2160)
+      for (const side of [-1, 1])
+        for (let i = 0; i < 40; i += 4) {
+          const d = start + i;
+          beam(
+            point(d, side * 0.91, 0.76),
+            point(d + 4, side * 0.91, 0.76),
+            0.084,
+            i % 8 ? ice : violet,
+          );
+          beam(
+            point(d, side, cable(d)),
+            point(d, side, cable(d) + 0.4),
+            0.23,
+            violet,
+          );
+        }
     function beam(a, b, w, mat) {
       const mesh = new T.Mesh(unit, mat);
       mesh.position.lerpVectors(a, b, 0.5);
@@ -42,7 +65,7 @@ export function suspension() {
           3,
         );
       }
-      if (start === 1120) continue;
+      if (start === 1120 || start === 2160) continue;
       for (let d = start; d < start + 40; d += 4) {
         beam(
           point(d, s, cable(d)),
@@ -57,8 +80,8 @@ export function suspension() {
       beam(point(start, -1, 12), point(start, 1, 12), 0.54, steel);
       beam(point(start, -1, 11.68), point(start, 1, 11.68), 0.07, pearl);
     }
-    // Batch by material so each visible 40 m span costs at most three calls.
-    for (const mat of [steel, wire, pearl]) {
+    // Batch by material so each visible 40 m span costs at most four calls.
+    for (const mat of [steel, wire, pearl, violet]) {
       const list = parts.filter((p) => p.material === mat);
       if (!list.length) continue;
       const batch = new T.InstancedMesh(unit, mat, list.length);
