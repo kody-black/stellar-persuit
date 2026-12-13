@@ -1360,3 +1360,18 @@ body:not([data-mode="home"], [data-mode="end"]) #trophy,
 .rank-card:has(#joinBoard:not([hidden])) #rankList:not(:empty) {
   min-height: 44px;
 }
+
+#credits .license {
+  position: relative;
+  color: #a8e4ff;
+  font-size: 14px;
+  line-height: 22px;
+  text-decoration: none;
+  padding-right: 22px;
+}
+#credits .license::after {
+  content: "↗";
+  position: absolute;
+  right: 0;
+  top: 11px;
+}
