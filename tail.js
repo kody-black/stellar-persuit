@@ -1,82 +1,47 @@
 import * as T from "three";
-// One soft wake on the ground behind the rear wheel. Brightness sits in the
-// middle of the ribbon and the edges fall off, so it reads as light rather
-// than a solid fin. The strip faces the ground and must draw both sides.
+// Shared geometry in bike space keeps the tail attached in turns and in flight.
 export function meteorTail(bike) {
-  const segments = 26;
-  const across = [
-    { t: -1, glow: 0 },
-    { t: -0.55, glow: 0.28 },
-    { t: -0.22, glow: 0.72 },
-    { t: 0, glow: 1 },
-    { t: 0.22, glow: 0.72 },
-    { t: 0.55, glow: 0.28 },
-    { t: 1, glow: 0 },
-  ];
-  const columns = across.length;
-  const positions = new Float32Array((segments + 1) * columns * 3);
-  const colors = new Float32Array((segments + 1) * columns * 3);
-  const indices = [];
-  for (let i = 0; i < segments; i++) {
-    for (let c = 0; c < columns - 1; c++) {
-      const n = i * columns + c;
-      const next = n + columns;
-      indices.push(n, n + 1, next, next, n + 1, next + 1);
+  const vertices = [],
+    colors = [],
+    indices = [];
+  for (const side of [-1, 1])
+    for (let k = 0; k < 3; k++) {
+      const tint = new T.Color([0xffc272, 0x94faff, 0xa59bff][k]);
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24,
+          n = vertices.length / 3;
+        for (const edge of [-1, 1]) {
+          vertices.push(
+            side * (0.055 + u * (0.27 + k * 0.18) + edge * (1 - u) * 0.036),
+            0.79 - u * 0.53 + 0.1 * Math.sin(u * 5 + k),
+            0.46 + u * (4.25 - k * 0.52),
+          );
+          const f = (1 - u) ** 1.3;
+          colors.push(tint.r * f, tint.g * f, tint.b * f);
+        }
+        if (i) indices.push(n - 2, n - 1, n, n, n - 1, n + 1);
+      }
     }
-  }
   const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new T.BufferAttribute(colors, 3));
+  geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   const mesh = new T.Mesh(
     geometry,
     new T.MeshBasicMaterial({
       vertexColors: true,
+      side: T.DoubleSide,
       transparent: true,
       depthWrite: false,
-      depthTest: true,
-      side: T.DoubleSide,
       blending: T.AdditiveBlending,
-      toneMapped: false,
     }),
   );
-  mesh.renderOrder = 2;
-  mesh.frustumCulled = false;
   bike.add(mesh);
-  const position = geometry.attributes.position;
-  const color = geometry.attributes.color;
-  const warm = [1.75, 1.28, 0.58];
-  const cool = [0.42, 0.78, 1.35];
-  return (strength, elapsed, fade) => {
-    mesh.visible = strength > 0.02 && fade > 0;
+  return (seconds, elapsed, fade) => {
+    mesh.visible = seconds > 0 && fade > 0;
     if (!mesh.visible) return;
-    let vertex = 0;
-    const travel = elapsed * 1.1;
-    const reach = 0.78 + 0.22 * strength;
-    for (let i = 0; i <= segments; i++) {
-      const u = i / segments;
-      const sway = Math.sin(travel * 1.25 - u * 2.8) * 0.02 * u;
-      const y = 0.1 + 0.26 * (1 - u) ** 1.25;
-      const z = 0.5 + u * reach;
-      const open = (0.05 + 0.2 * u ** 0.75) * (0.84 + 0.16 * strength);
-      const along =
-        Math.sin(Math.PI * u) ** 0.55 *
-        Math.exp(-0.35 * u) *
-        (0.94 + 0.06 * Math.sin(travel * 2.8 - u * 5));
-      for (const column of across) {
-        const warmth = 1 - Math.abs(column.t);
-        const falloff = along * column.glow * warmth ** 0.35 * strength * fade;
-        position.setXYZ(vertex, sway + column.t * open, y, z);
-        color.setXYZ(
-          vertex,
-          (cool[0] + (warm[0] - cool[0]) * warmth) * falloff,
-          (cool[1] + (warm[1] - cool[1]) * warmth) * falloff,
-          (cool[2] + (warm[2] - cool[2]) * warmth) * falloff,
-        );
-        vertex++;
-      }
-    }
-    position.needsUpdate = true;
-    color.needsUpdate = true;
+    const pulse = 0.5 + 0.5 * Math.cos((elapsed * 2 * Math.PI) / 0.6);
+    mesh.scale.set(1 + 0.13 * pulse, 1, 0.94 + 0.1 * pulse);
+    mesh.material.opacity = fade * Math.min(1, seconds * 2, (6 - seconds) * 5);
   };
 }

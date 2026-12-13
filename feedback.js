@@ -92,20 +92,34 @@ export function trails(ctx, r) {
   if (motion.matches) return;
   const { width: w, height: h } = ctx.canvas;
   if (r.spark) sparks(ctx, r, w, h);
-  if (r.hit) {
+  if (r.boost || r.meteor || r.hit) {
     ctx.save();
-    const wash = ctx.createRadialGradient(
-      w * 0.5,
-      h * 0.62,
-      h * 0.18,
-      w * 0.5,
-      h * 0.55,
-      h * 0.7,
+    ctx.translate(w / 2, h * 0.52);
+    const a = r.hit ? "255,95,45" : r.meteor ? "167,129,255" : "89,234,255";
+    const tint = ctx.createRadialGradient(
+      0,
+      0,
+      0,
+      0,
+      0,
+      Math.hypot(w, h) * 0.55,
     );
-    wash.addColorStop(0, "transparent");
-    wash.addColorStop(1, "rgba(255,120,70,0.2)");
-    ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, w, h);
+    tint.addColorStop(0.44, "transparent");
+    tint.addColorStop(1, "rgba(" + a + ",.42)");
+    ctx.fillStyle = tint;
+    ctx.fillRect(-w / 2, -h * 0.52, w, h);
+    if (r.boost || r.meteor) {
+      ctx.strokeStyle = "#d9ffff90";
+      ctx.beginPath();
+      for (let i = 0; i < 42; i++) {
+        const u = 0.34 + ((r.d * 0.046 + i * 0.763) % 1) * 0.45;
+        const x = w * Math.cos(i * 2.4),
+          y = h * Math.sin(i * 2.4);
+        ctx.moveTo(x * u, y * u);
+        ctx.lineTo(x * (u + 0.085), y * (u + 0.085));
+      }
+      ctx.stroke();
+    }
     ctx.restore();
   }
   if (r.flash) {
