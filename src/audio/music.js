@@ -11,34 +11,12 @@ export function soundtrack(button) {
     enabled = true,
     mode = "home",
     pending = 0;
-  const buffers = new Map();
   try {
     enabled = localStorage.getItem("stellar-sound") !== "off";
   } catch {}
   function refresh() {
     button.setAttribute("aria-pressed", String(enabled));
     button.setAttribute("aria-label", enabled ? "静音" : "开启音乐");
-  }
-  function load(key) {
-    if (!buffers.has(key)) {
-      const stored = window.boot.audio.get(key);
-      window.boot.audio.delete(key);
-      const data = (
-        stored
-          ? Promise.resolve(stored)
-          : fetch(button.dataset[key]).then((response) => {
-              if (!response.ok) throw Error("Soundtrack unavailable");
-              return response.arrayBuffer();
-            })
-      )
-        .then((bytes) => ctx.decodeAudioData(bytes))
-        .catch((error) => {
-          buffers.delete(key);
-          throw error;
-        });
-      buffers.set(key, data);
-    }
-    return buffers.get(key);
   }
   async function sync(id) {
     if (!ready || !enabled || mode === "pause" || document.hidden) {
@@ -53,7 +31,7 @@ export function soundtrack(button) {
     environment ??= ambience(ctx);
     if (home) environment(null);
     if (current?.key === key) return;
-    const buffer = await load(home ? "finale" : key);
+    const buffer = await window.boot.track(home ? "finale" : key);
     if (id !== pending) return;
     if (key === "ride") motif ??= accents(ctx);
     const now = ctx.currentTime,

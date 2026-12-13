@@ -100,12 +100,12 @@ try {
   assert.equal(requests, 1);
   assert.equal(
     await timeout.evaluate(() => window.boot.audio.has("ride")),
-    false,
+    true,
   );
   blocked.resolve();
   await timeout.tap("#start");
   await timeout.waitForSelector('[data-playing="ride"]', { state: "attached" });
-  assert.equal(requests, 2);
+  assert.equal(requests, 1);
   console.log("Progress, input gate, audio reuse, retry and fallback passed");
 } finally {
   await browser.close();

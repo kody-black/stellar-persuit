@@ -22,6 +22,7 @@ try {
     p.on("pageerror", (e) => errors.push(e.message));
     await p.route("**/*", async (route) => {
       const req = route.request();
+      if (req.url().includes(".tcloudbaseapp.com/")) return route.abort();
       if (req.url() === endpoint) {
         const data = req.postDataJSON().metrics;
         assert.ok(!("source" in data));

@@ -2,6 +2,7 @@ import { createServer, preview } from "vite";
 
 // Check the production build first. The camera test instruments the source
 // module to advance the simulation without changing the player's inputs.
+await import("../tests/e2e/media-check.mjs");
 const host = "127.0.0.1";
 const site = await preview({ preview: { host, port: 5196 } });
 try {

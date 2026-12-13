@@ -5,3 +5,9 @@
 默认域名没有对 Pages 返回跨域读取许可。loader.html 在自己的域名下载固定文件，仅向指定的 Pages 窗口传输二进制。不传递玩家身份或访问凭据。主页面检查窗口、域名和文件摘要。浏览器不支持时直接读同源资源。
 
 更换素材时使用新目录，保留旧目录供缓存页面回退。把 loader.html 和 public 下对应的四个文件放入独立暂存目录，用 tcb hosting deploy <暂存目录> media/<新版本> -e <环境ID> --verify 发布。核实文件后更新前端版本路径和 SHA-256，再发布 Pages。不要把整个仓库部署到静态托管。
+
+## 检查
+
+运行 npm run build -- --base=./ 后执行 node tests/e2e/media-check.mjs。默认本地模拟两个站点，LIVE_MEDIA=1 使用实际 CloudBase 素材。仅替换测试浏览器的入口页面，不上报统计。用浏览器缓存、阻断托管、禁用声音三种路径检查请求数量，并检查画布可读和音频时长。测试随 npm run test:browser 运行。
+
+素材清单位于 src/core/media.js，由 Vite 内联。浏览器有 Cache Storage 时复用已校验文件。连接加载页超过 3.5 秒、单项传输超过 12 秒或摘要不符时使用 Pages 副本。游戏进度门限仍为 6 秒，与传输超时独立。关闭自动播放或音频不可用不会阻止骑行。

@@ -22,15 +22,15 @@
     </script>
     <div id="sky" aria-hidden="true">
       <img
-        src="./dusk.webp"
+        data-src="./dusk.webp"
         data-fallback="./dusk.png"
         alt=""
         fetchpriority="high"
       /><img
-        src="./night.webp"
+        data-src="./night.webp"
         data-fallback="./night.png"
         alt=""
-        fetchpriority="high"
+        fetchpriority="low"
       />
     </div>
     <canvas id="world"></canvas><canvas id="weather"></canvas>
@@ -293,6 +293,8 @@
     <script>
       // Run before the deferred 3D module graph arrives, including in the offline file.
       window.boot = (() => {
+        /* media-bootstrap */
+        const cloud = mediaSource();
         const get = (id) => document.getElementById(id);
         const bar = get("loading").querySelector('[role="progressbar"]');
         const pending = new Set(["skies", "tracks", "course", "firstFrame"]);
@@ -363,35 +365,58 @@
         }
 
         const images = [...document.querySelectorAll("#sky img")];
-        const timeout = setTimeout(() => done("skies"), 6000);
-        Promise.all(images.map(prepare)).then(() => {
-          clearTimeout(timeout);
-          done("skies");
-        });
+        async function sky(image) {
+          const path = image.dataset.src;
+          const bytes = cloud && (await cloud(path).catch(() => null));
+          image.src = bytes
+            ? URL.createObjectURL(new Blob([bytes], { type: "image/webp" }))
+            : path;
+          await prepare(image);
+        }
+        function gate(stage, tasks) {
+          // Release the UI on slow networks without cancelling the requests.
+          const timer = setTimeout(() => done(stage), 6000);
+          Promise.allSettled(tasks).then(() => {
+            clearTimeout(timer);
+            done(stage);
+          });
+        }
         const audio = new Map();
+        let decoder;
+        async function decode(key) {
+          const path = get("sound").dataset[key];
+          let bytes = cloud && (await cloud(path).catch(() => null));
+          if (!bytes) {
+            const response = await fetch(path, {
+              priority: key === "finale" ? "high" : "auto",
+            });
+            if (!response.ok) throw Error("Music unavailable");
+            bytes = await response.arrayBuffer();
+          }
+          decoder ??= new OfflineAudioContext(1, 1, 44100);
+          return decoder.decodeAudioData(bytes);
+        }
+        function track(key) {
+          if (!audio.has(key)) {
+            audio.set(
+              key,
+              decode(key).catch((error) => {
+                audio.delete(key);
+                throw error;
+              }),
+            );
+          }
+          return audio.get(key);
+        }
         let muted = false;
         try {
           muted = localStorage.getItem("stellar-sound") === "off";
         } catch {}
-        async function download(key) {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 6000);
-          try {
-            const response = await fetch(get("sound").dataset[key], {
-              signal: controller.signal,
-            });
-            if (!response.ok) throw Error("Music unavailable");
-            audio.set(key, await response.arrayBuffer());
-          } finally {
-            clearTimeout(timer);
-          }
-        }
+        const dusk = sky(images[0]);
         if (muted) done("tracks");
-        else
-          Promise.allSettled(["ride", "finale"].map(download)).then(() =>
-            done("tracks"),
-          );
-        return { done, audio };
+        else gate("tracks", [track("finale"), track("ride")]);
+        gate("skies", [dusk, sky(images[1])]);
+        return { done, track, audio };
       })();
     </script>
     <script async src="/telemetry.js"></script>
