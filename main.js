@@ -114,7 +114,7 @@ let r = reset(1, nextSeed()),
   reference = bestRun(r.mirror, r.seed),
   time = 0,
   mode = "home";
-leaderboard();
+const ranks = leaderboard();
 const input = controls(
   () => r,
   () => mode === "ride",
@@ -138,6 +138,7 @@ function setMode(next) {
     arrival = time;
     document.body.classList.add("revealing");
     results(r, finishTime(r, reference));
+    ranks?.finish(r);
 
     chime(music.audio, 659);
   } else $("#stats").textContent = next === "pause" ? objectives(r) : "";
@@ -159,6 +160,7 @@ function setMode(next) {
 }
 function freshRide(layout) {
   entry = null;
+  ranks?.reset();
   const seed = layout === r.mirror ? r.seed : nextSeed(r.seed);
   r = reset(layout, seed);
   reference = bestRun(layout, r.seed);
@@ -213,7 +215,9 @@ function simulate(dt) {
   if (mode !== "ride") return;
   const { v, stars, boost, hit, spark, courses, flag, vertical } = r;
   const action = input.read();
-  tick(r, Object.assign(action, preferences), dt);
+  Object.assign(action, preferences);
+  ranks?.step(action, dt);
+  tick(r, action, dt);
   if (stops.some((at) => r.d >= at && (!entry || entry.d < at)))
     entry = structuredClone(r);
   if (r.failed) {

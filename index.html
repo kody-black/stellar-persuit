@@ -148,6 +148,23 @@
           <b id="rankTitle">全球排行</b><small>TOP 100</small
           ><button id="rankClose" aria-label="关闭排行榜">×</button>
         </div>
+        <form id="joinBoard" hidden>
+          <div class="join-row">
+            <input
+              id="riderName"
+              type="text"
+              placeholder="昵称 · 2–12 位"
+              aria-label="排行榜昵称"
+              maxlength="24"
+              autocomplete="off"
+              required
+            /><button>提交成绩</button>
+          </div>
+          <small>公开昵称、分数与用时，上传本局操作核验</small>
+        </form>
+        <label id="autoRank" hidden
+          ><input type="checkbox" id="sendBest" />完赛自动提交</label
+        >
         <div id="rankList" tabindex="0"></div>
         <div id="rankState" role="status"></div>
         <button id="rankRetry" hidden>重试</button>
