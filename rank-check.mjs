@@ -106,15 +106,12 @@ try {
   await page.tap("#joinBoard button");
   await page.waitForSelector(".mine");
   await page.tap("#rankClose");
-  assert.match(await page.innerText("#stats"), /全球第 1 名/);
+  assert.match(await page.innerText("#stats"), /^[\d,]+ 分\n\d+:\d\d\.\d\d$/);
   await page.tap("#start");
   assert.equal(await page.evaluate(() => window.complete()), "end");
-  await page
-    .getByText(/全球第 1 名/)
-    .first()
-    .waitFor();
-  assert.equal(writes, 3);
   await page.tap("#trophy");
+  await page.getByText(/个人最佳 · 第 1 名/).waitFor();
+  assert.equal(writes, 3);
   await page.uncheck("#sendBest");
   await page.tap("#rankClose");
   await page.tap("#start");

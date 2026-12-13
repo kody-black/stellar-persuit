@@ -16,14 +16,13 @@ export function rideHud(r, touch, auto, ctx, reference) {
   const meter = $("#meteor");
   meter.hidden = d >= quiet && !r.meteor;
   meter.classList.toggle("active", !!r.meteor);
-  meter.firstElementChild.textContent = r.meteor ? "流星 ×2" : "流星";
   meter.style.setProperty(
     "--progress",
     (r.meteor ? (r.meteor / duration) * 100 : r.meter) + "%",
   );
   $("#streak").textContent =
     !r.notice && r.chainTime && r.streak > 1
-      ? r.move + " ×" + r.streak + (r.streak > 1 ? " · +" + r.chainBonus : "")
+      ? r.move + " · " + r.streak + " 连技"
       : "";
 
   $("#medal").textContent = r.notice ? r.medal : "";

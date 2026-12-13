@@ -121,7 +121,8 @@ try {
   assert.equal(await page.getAttribute("body", "data-mode"), "ride");
   assert.equal(await page.evaluate(() => window.complete()), "end");
   await page.waitForSelector("#invite");
-  assert.match(await page.innerText("#stats"), /竞速 \+/);
+  const result = await page.innerText("#stats");
+  assert.match(result, /^[\d,]+ 分\n\d+:\d\d\.\d\d$/);
   await page.waitForSelector("#riderName");
   assert.match(await page.innerText("#joinBoard"), /公开昵称、分数与用时/);
   assert.match(await page.innerText("#autoRank"), /完赛自动提交/);
@@ -176,7 +177,7 @@ try {
   assert.ok(Number(best) > 0);
   assert.equal(JSON.stringify(writes[1]).includes("stellar-best"), false);
   assert.ok(await page.isHidden("#invite"));
-  assert.match(await page.innerText("#stats"), /全球第 1 名/);
+  assert.equal(await page.innerText("#stats"), result);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForSelector("#trophy");

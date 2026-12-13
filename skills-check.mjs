@@ -74,7 +74,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.ok(notes[1][1] > notes[0][1]);
   const burst = await go(310);
   assert.ok(burst.meteor > 0);
-  assert.equal(await page.innerText("#meteor span"), "流星 ×2");
+  assert.equal(await page.innerText("#meteor.active span"), "流星");
   await shot("meteor");
   await page.waitForFunction(() => window.accent?.value > 0.04);
   await page.tap("#pause");

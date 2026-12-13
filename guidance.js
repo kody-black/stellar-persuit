@@ -9,8 +9,8 @@ export function guidance(r, touch) {
   if (r.d > 1125 && r.d < 1280)
     return windOffset(r.d + 5) < windOffset(r.d) ? "横风 ←" : "横风 →";
   const fork = forks.find((f) => f > r.d && f - r.d <= 52);
-  if (fork) return r.x < 0 ? "← 双跳得分 · 风门 →" : "← 双跳 · 风门提速 →";
+  if (fork) return "← 双跳 · 风门 →";
   if (r.d > 978 && r.d < gusts.at(-1)) return "跟随青色风带";
-  if (!touch && !r.v && !r.elapsed) return "按住 W 或鼠标前进";
+  if (!touch && !r.v && !r.elapsed) return "按住 W 前进";
   return "";
 }

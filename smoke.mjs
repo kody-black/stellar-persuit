@@ -76,8 +76,15 @@ window.goTo=(d)=>{for(let i=0;i<12000&&r.d<d;i++)simulate(1/60);render();return 
   await page.mouse.move(420, 350);
   await page.mouse.down();
   await page.mouse.move(320, 350);
-  assert.ok((await advance(2)).x < 0);
+  const dragged = await advance(2);
+  assert.equal(dragged.x, fresh.x);
+  assert.equal(dragged.d, 0);
   await page.mouse.up();
+  await page.keyboard.down("a");
+  await page.keyboard.down("w");
+  assert.ok((await advance(2)).x < 0);
+  await page.keyboard.up("a");
+  await page.keyboard.up("w");
   await page.keyboard.press("Escape");
   const paused = await advance(0);
   assert.equal(paused.mode, "pause");
@@ -120,7 +127,7 @@ window.goTo=(d)=>{for(let i=0;i<12000&&r.d<d;i++)simulate(1/60);render();return 
   );
   await page.waitForSelector("[data-playing=finale]");
   await shot("end");
-  assert.match(await page.innerText("#stats"), /个人最快/);
+  assert.match(await page.innerText("#stats"), /^[\d,]+ 分\n\d+:\d\d\.\d\d$/);
   await saveFinish(page, "smoke", "#scored");
   assert.ok(await page.locator("main").isVisible());
   await page.keyboard.up("w");

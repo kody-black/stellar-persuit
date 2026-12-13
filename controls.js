@@ -60,7 +60,7 @@ export function controls(getRide, active, pause, play, retry) {
   });
   addEventListener("orientationchange", clear);
   addEventListener("pointerdown", (e) => {
-    if (!active()) return;
+    if (!active() || e.pointerType !== "touch") return;
     const button = e.target.closest("button");
     if (button && !button.dataset.action) return;
     const origin = point(e);
@@ -75,7 +75,6 @@ export function controls(getRide, active, pause, play, retry) {
       start: getRide().x,
       delta: 0,
       swiped: false,
-      touch: e.pointerType === "touch",
     });
     e.target.setPointerCapture(e.pointerId);
   });
@@ -85,15 +84,13 @@ export function controls(getRide, active, pause, play, retry) {
     const { x, y } = point(e);
     const dx = x - f.origin.x,
       dy = y - f.origin.y;
-    if (f.touch && !f.swiped && dy < -34 && -dy > Math.abs(dx) * 1.2) {
+    if (!f.swiped && dy < -34 && -dy > Math.abs(dx) * 1.2) {
       queued = true;
       f.swiped = true;
     }
     if (f.action || f.swiped) return;
     const scale = Math.min(30, document.body.clientWidth / 18);
-    f.delta = f.touch
-      ? clamp(dx, (-3.5 - f.start) * scale, (3.5 - f.start) * scale)
-      : clamp(dx, -85, 85);
+    f.delta = clamp(dx, (-3.5 - f.start) * scale, (3.5 - f.start) * scale);
     f.origin.x += dx - f.delta;
   });
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
@@ -124,9 +121,7 @@ export function controls(getRide, active, pause, play, retry) {
         }
         dragging = true;
         const scale = Math.min(30, document.body.clientWidth / 18);
-        steer = f.touch
-          ? (f.start + f.delta / scale - getRide().x) * 1.65
-          : f.delta / 85;
+        steer = (f.start + f.delta / scale - getRide().x) * 1.65;
       }
       const key =
         Number(down("KeyD", "ArrowRight")) - Number(down("KeyA", "ArrowLeft"));

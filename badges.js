@@ -32,7 +32,7 @@ export function award(r, dt) {
     if (r[key] < n || r.badges.includes(key)) continue;
     r.badges.push(key);
     r.notice = 1.6;
-    r.medal = "✦ " + name + " +500";
+    r.medal = "✦ " + name;
     reward(r, "badge");
   }
 }

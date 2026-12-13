@@ -43,11 +43,6 @@ export function finishTime(r, best) {
     } catch {
       return clock(time);
     }
-    return (
-      clock(time) +
-      " · 个人最快" +
-      (best ? "  " + compare(time, best.at(-1)) : "")
-    );
   }
-  return clock(time) + " · " + compare(time, best.at(-1));
+  return clock(time);
 }

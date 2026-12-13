@@ -72,7 +72,6 @@ export function leaderboard() {
     pending = false,
     submitted = false,
     epoch = 0,
-    base = "",
     failure = "",
     retryWrite = false;
   const invite = $("invite"), auto = $("autoRank");
@@ -113,10 +112,8 @@ export function leaderboard() {
       const target = i < 0 ? rows[99] : rows[i - 1];
       if (target) {
         const gap = total(target) - total(rows[i] ?? run);
-        standing += ` · 距${i < 0 ? "百强" : "上一名"}${gap > 0 ? `差 ${gap} 分` : "同分，比较用时与先后"}`;
+        if (gap > 0) standing += ` · 距${i < 0 ? "百强" : "上一名"}差 ${gap} 分`;
       }
-      const current = i >= 0 && rows[i].score === run.score && rows[i].cs === run.cs;
-      $("stats").textContent = base + "\n" + (current ? standing.replace("个人最佳 · 第", "全球第") : standing);
     }
     status.textContent =
       failure ||
@@ -162,9 +159,6 @@ export function leaderboard() {
           auto: check.checked,
         };
         if (!remember(profile)) failure = "仅本次有效，浏览器无法保存身份";
-        if (i >= 0 && rows[i].score === run.score && rows[i].cs === run.cs) {
-          $("stats").textContent = base + " · 全球第 " + (i + 1) + " 名";
-        }
       }
     } catch (error) {
       if (current !== epoch) return;
@@ -249,7 +243,6 @@ export function leaderboard() {
       pending = false;
       failure = "";
       run = log.finish(r);
-      base = $("stats").textContent;
       field.value = profile.name || "";
       const saved = identity();
       if (saved.token === profile.token && saved.name) {

@@ -5,18 +5,15 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 export function results(r, time) {
   const bonus = speedBonus(Math.round(r.elapsed * 100));
   const points = r.score + bonus;
-  let record = "";
   try {
     const key = "stellar-best-v181";
     const best = Number(localStorage.getItem(key) || 0);
     if (points > best) localStorage.setItem(key, points);
-    record = points > best ? " · 新纪录" : "";
   } catch {}
-  $("stats").textContent =
-    `${points.toLocaleString()} 分${record}\n星尘与技巧 ${r.score.toLocaleString()} · 竞速 +${bonus.toLocaleString()}\n${time}`;
+  $("stats").textContent = `${points.toLocaleString()} 分\n${time}`;
 }
 export function hud(r, touch, auto) {
-  $("score").textContent = "✦ " + r.score.toLocaleString();
+  $("score").textContent = "✦ " + r.stars;
   $("combo").textContent = r.magnet
     ? "磁吸 " + r.magnet.toFixed(1) + " s"
     : r.combo > 1
