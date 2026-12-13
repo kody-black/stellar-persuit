@@ -48,6 +48,24 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   console.log(next.calls, next.d);
   await page.screenshot({ path: "/tmp/art84-ghost.jpg" });
   assert.equal((await go(1740)).ghost, false);
+  await page.reload();
+  await page.tap("#archive");
+  assert.match(await page.innerText("#tag"), /1 次完赛/);
+  await page.screenshot({ path: "/tmp/art85-home.jpg" });
+  await page.tap("#daily");
+  const first = await go(10);
+  await page.keyboard.press("r");
+  assert.equal((await go(10)).seed, first.seed);
+  await go(1800);
+  await go(1900, 320);
+  assert.match(await page.innerText("#tag"), /今日最佳/);
+  await page.reload();
+  await page.tap("#archive");
+  assert.match(await page.innerText("#tag"), /2 次完赛/);
+  await page.tap("#daily");
+  const second = await go(10);
+  assert.equal(first.seed, second.seed);
+  assert.equal(first.mirror, second.mirror);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

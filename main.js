@@ -1,3 +1,6 @@
+import { today, logbook } from "./logbook.js";
+const journal = logbook();
+let daily = null;
 import { trace, rival } from "./ghost.js";
 import { wildlife } from "./wildlife.js";
 import { lighting } from "./lighting.js";
@@ -134,6 +137,7 @@ function setMode(next) {
     arrival = time;
     document.body.classList.add("revealing");
     replay.save();
+    r.dailyResult = journal.finish(r, daily);
     results(r, finishTime(r, reference));
     $("#stats").textContent += "\n" + objectives(r);
     chime(music.audio, 659);
@@ -143,15 +147,18 @@ function setMode(next) {
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
   $("#tag").textContent = end
-    ? "双子座流星雨 · 观星峰  1,800 m"
+    ? r.dailyResult || "双子座流星雨 · 观星峰  1,800 m"
     : touch
       ? "轻触下方按钮继续"
       : "Esc 继续 · R 重新开始";
   $("#start span").textContent = end ? "下一挑战" : "继续骑行";
   $("#retry").textContent = end ? "同线重试" : "重新开始";
 }
-function freshRide(layout) {
-  r = reset(layout, layout === r.mirror ? r.seed : nextSeed(r.seed));
+function freshRide(
+  layout,
+  seed = layout === r.mirror ? r.seed : nextSeed(r.seed),
+) {
+  r = reset(layout, seed);
   reference = bestRun(layout, r.seed);
   replay = trace(r, reference);
   pace = follow = phase = tuck = arrival = 0;
@@ -163,8 +170,10 @@ function retry() {
 }
 $("#retry").onclick = retry;
 function play() {
-  if (mode === "end") freshRide(-r.mirror);
-  else setMode("ride");
+  if (mode === "end") {
+    daily = null;
+    freshRide(-r.mirror);
+  } else setMode("ride");
 }
 $("#start").onclick = play;
 $("#pause").onclick = () => setMode("pause");
@@ -291,3 +300,15 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+const homeTag = $("#tag").textContent;
+$("#daily").onclick = () => {
+  daily = today();
+  freshRide(daily.mirror, daily.seed);
+};
+$("#archive").onclick = () => {
+  const open = $("#archive").getAttribute("aria-pressed") !== "true";
+  $("#archive").setAttribute("aria-pressed", open);
+  const [overview, records] = journal.summary();
+  $("#tag").textContent = open ? overview : homeTag;
+  $("#stats").textContent = open ? records : objectives(r);
+};

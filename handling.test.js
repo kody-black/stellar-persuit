@@ -97,3 +97,20 @@ test("only complete personal bests replay and different layouts stay isolated", 
     delete globalThis.localStorage;
   }
 });
+import { today, logbook } from "./logbook.js";
+test("calendar repeats by local date; only completions enter offline journal", () => {
+  const days = new Set();
+  for (let i = 1; i <= 12; i++) {
+    const d = today(new Date(2026, 11, i));
+    assert.deepEqual(d, today(new Date(2026, 11, i, 23, 59)));
+    days.add(d.seed + ":" + d.mirror);
+  }
+  assert.equal(days.size, 12);
+  const book = logbook(),
+    r = reset();
+  book.finish(r, today());
+  assert.match(book.summary()[0], /0 次完赛/);
+  while (r.d < 1800) tick(r, { pedal: true, turn: 0 }, 1 / 60);
+  assert.match(book.finish(r, today()), /今日最佳/);
+  assert.match(book.summary()[0], /1.8 km/);
+});
