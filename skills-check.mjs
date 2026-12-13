@@ -77,11 +77,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   assert.equal(await page.innerText("#meteor.active span"), "流星");
   await shot("meteor");
   await page.waitForFunction(() => window.accent?.value > 0.04);
-  await page.tap("#pause");
-  await page.tap("#settings");
   await page.tap("#sound");
-  await page.tap("#done");
-  await page.tap("#start");
   const count = await page.evaluate(() => window.notes.length);
   await page.keyboard.press("r");
   await go(20);

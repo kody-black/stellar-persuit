@@ -105,18 +105,18 @@ export function trails(ctx, r) {
       Math.hypot(w, h) * 0.55,
     );
     tint.addColorStop(0.44, "transparent");
-    tint.addColorStop(1, "rgba(" + a + ",.42)");
+    tint.addColorStop(1, "rgba(" + a + (r.hit ? ",.42)" : ",.19)"));
     ctx.fillStyle = tint;
     ctx.fillRect(-w / 2, -h * 0.52, w, h);
-    if (r.boost || r.meteor) {
-      ctx.strokeStyle = "#d9ffff90";
+    if (r.boost && !r.meteor) {
+      ctx.strokeStyle = "#d9ffff58";
       ctx.beginPath();
-      for (let i = 0; i < 42; i++) {
-        const u = 0.34 + ((r.d * 0.046 + i * 0.763) % 1) * 0.45;
+      for (let i = 0; i < 22; i++) {
+        const u = 0.43 + ((r.d * 0.046 + i * 0.763) % 1) * 0.45;
         const x = w * Math.cos(i * 2.4),
           y = h * Math.sin(i * 2.4);
         ctx.moveTo(x * u, y * u);
-        ctx.lineTo(x * (u + 0.085), y * (u + 0.085));
+        ctx.lineTo(x * (u + 0.055), y * (u + 0.055));
       }
       ctx.stroke();
     }

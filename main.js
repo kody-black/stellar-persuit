@@ -1,3 +1,4 @@
+import { meteorTail } from "./tail.js";
 import { leaderboard } from "./ranking/ui.js";
 import { sharing } from "./share.js";
 import { quiet } from "./route-length.js";
@@ -45,6 +46,7 @@ scene.add(sun, skyLight);
 const drawTerrain = landscape(scene),
   { bike, pedal } = cyclist();
 scene.add(bike);
+const tail = meteorTail(scene);
 const sceneryEvents = wildlife(scene);
 const light = new T.PointLight(0xff3215, 1, 2);
 bike.add(light);
@@ -214,6 +216,7 @@ function simulate(dt) {
   Object.assign(action, preferences);
   ranks?.step(action, dt);
   tick(r, action, dt);
+  tail.sample(r, reduced.matches);
   follow += (r.x - follow) * (1 - Math.exp(-10 * dt));
   pace = chase(pace, r, dt);
   if (!r.vertical && !action.brake && (r.meteor || r.boost || action.pedal))
@@ -276,6 +279,7 @@ function render() {
   sceneryEvents(r, reduced.matches);
   drawSky(night, d, rain, reduced.matches);
   document.body.style.backgroundColor = "#102136";
+  tail.draw(r, reduced.matches);
   positionView({
     r,
     shot,
