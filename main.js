@@ -5,7 +5,7 @@ import { rideView, chase } from "./view.js";
 import { advance } from "./timing.js";
 import { diagnostics } from "./diagnostics.js";
 const sample = diagnostics();
-import { climate } from "./weather.js";
+import { climate, clearNight } from "./weather.js";
 import { nextSeed } from "./journey.js";
 import { arrivalShot } from "./arrival.js";
 import { bestRun, finishTime } from "./pace.js";
@@ -188,7 +188,7 @@ function weather(rain, night, shot, drift) {
     }
     ctx.stroke();
   }
-  if (night > 0.7) shower(ctx, time, shot);
+  if (clearNight(night, rain)) shower(ctx, time, shot);
 }
 const haze = new T.Color(0x829cb2),
   dusk = new T.Color(0xf5ac79),

@@ -17,7 +17,7 @@ test("all six course orders repeat, rotate and finish", () => {
   }
   assert.equal(seen.size, 6);
 });
-import { climate } from "./weather.js";
+import { climate, clearNight } from "./weather.js";
 test("local rain, lake mist and gusts fade before starfall", () => {
   for (let i = 0; i < 6; i++) {
     const { course } = reset(1, i);
@@ -29,6 +29,8 @@ test("local rain, lake mist and gusts fade before starfall", () => {
     }
     for (let d = 1; d <= finish; d++) {
       const c = climate(course, d);
+      const night = Math.max(0, Math.min(1, (d - 760) / 610));
+      assert.equal(clearNight(night, c.rain), d >= 1370);
       assert.ok(Math.abs(c.rain - climate(course, d - 1).rain) < 0.08);
       if (d >= 1350)
         assert.deepEqual(c, { rain: 0, density: 0.017, drift: 0.16 });

@@ -19,3 +19,5 @@ export function climate(course, d) {
     drift: 0.16 + 0.55 * gust,
   };
 }
+
+export const clearNight = (night, rain) => night === 1 && rain === 0;
