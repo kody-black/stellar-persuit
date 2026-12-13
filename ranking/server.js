@@ -1,3 +1,4 @@
+import { valid } from "../analytics/server.js";
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { rank } from "./db.js";
@@ -13,6 +14,8 @@ function limited(id) {
   recent.set(id, now);
   return false;
 }
+let windowStart = 0,
+  writes = 0;
 createServer(async (req, res) => {
   const send = (code, data) => {
     res.writeHead(code, {
@@ -43,6 +46,22 @@ createServer(async (req, res) => {
   }
   if (!body || typeof body !== "object" || Array.isArray(body))
     return send(400, { error: "format" });
+  if ("metrics" in body) {
+    const data = body.metrics;
+    if (Date.now() - windowStart > 60000) {
+      windowStart = Date.now();
+      writes = 0;
+    }
+    if (++writes > 1200) return send(429, { error: "slow" });
+    if (JSON.stringify(body).length > 4096 || !valid(data))
+      return send(400, { error: "format" });
+    try {
+      const answer = await rank(data, true);
+      return send(answer.error ? 403 : 200, answer);
+    } catch {
+      return send(503, { error: "offline" });
+    }
+  }
   const { token, run } = body;
   if (
     token !== undefined &&

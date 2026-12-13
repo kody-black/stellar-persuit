@@ -1,10 +1,11 @@
-export async function rank(result) {
+export async function rank(result, metrics = false) {
   const { RANK_ENV, RANK_PROOF, RANK_KEY } = process.env;
   if (!RANK_KEY || !RANK_PROOF || !RANK_ENV) throw Error("Missing settings");
   const response = await fetch(
     "https://" +
       RANK_ENV +
-      ".api.tcloudbasegateway.com/v1/rdb/rest/rpc/stellar_rank",
+      ".api.tcloudbasegateway.com/v1/rdb/rest/rpc/" +
+      (metrics ? "stellar_metrics" : "stellar_rank"),
     {
       method: "POST",
       headers: {
