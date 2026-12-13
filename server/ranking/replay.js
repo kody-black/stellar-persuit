@@ -1,5 +1,10 @@
 import { tick, finish, reset } from "../../src/gameplay/ride.js";
-import { maxSteps, version } from "../../src/gameplay/rules.js";
+import {
+  maxSteps,
+  version,
+  maxMask,
+  decodeAction,
+} from "../../src/gameplay/protocol.js";
 export function replay(run) {
   if (
     run?.version !== version ||
@@ -23,7 +28,7 @@ export function replay(run) {
       Math.abs(turn) > 1 ||
       !Number.isInteger(bits) ||
       bits < 0 ||
-      bits > 31 ||
+      bits > maxMask ||
       !Number.isInteger(level) ||
       level < 1 ||
       level > 5 ||
@@ -32,15 +37,7 @@ export function replay(run) {
       (steps += count) > maxSteps
     )
       return null;
-    const action = {
-      turn,
-      level,
-      pedal: !!(bits & 1),
-      brake: !!(bits & 2),
-      boost: !!(bits & 4),
-      jump: !!(bits & 8),
-      auto: !!(bits & 16),
-    };
+    const action = decodeAction(turn, level, bits);
     for (let i = 0; i < count; i++) {
       if (r.d >= finish) return null;
       tick(r, action, dt);

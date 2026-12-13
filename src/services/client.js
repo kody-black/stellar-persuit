@@ -1,4 +1,9 @@
-import { maxSteps, maxBytes, version } from "../gameplay/rules.js";
+import {
+  maxSteps,
+  maxBytes,
+  version,
+  encodeButtons,
+} from "../gameplay/protocol.js";
 export const endpoint =
   "https://stellar-persuit-d2frxw6of236b868-1309831678.ap-shanghai.app.tcloudbase.com/stellar-rank";
 const key = "stellar-ranking-v1";
@@ -32,12 +37,7 @@ export function recorder() {
     },
     step(a, dt) {
       if (++count > maxSteps) return;
-      const mask =
-        +!!a.pedal |
-        (+!!a.brake << 1) |
-        (+!!a.boost << 2) |
-        (+!!a.jump << 3) |
-        (+!!a.auto << 4);
+      const mask = encodeButtons(a);
       const last = frames.at(-1);
       if (
         last &&

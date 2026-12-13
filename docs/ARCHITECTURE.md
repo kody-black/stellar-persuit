@@ -28,3 +28,10 @@ tests/fixtures/v1.jsonl 来自基准提交的 recorder，每行对应一种种�
 | scripts、tools | 构建、离线包、发布验证和音乐生成 |
 
 从仓库根目录执行命令。npm run dev 提供开发站点，npm run build -- --base=./ 构建相对路径静态站点。先运行 node scripts/check-size.mjs，再按需运行 node scripts/offline.mjs，后者会额外写入单文件，不应随 Pages 上传。
+
+## 回放兼容与发布
+
+- src/gameplay/protocol.js 定义版本、按键位和容量上限。src/services/client.js 录制，server/ranking/replay.js 校验并用同一套 tick 重算。v1 的每帧依次为步长、转向、按键位、灵敏度、重复次数。榜单按 scoring.js 算总分。
+- 运行 node --test tests/unit/ranking/compatibility.test.js 对照旧版本操作。12 条样本只覆盖固定操作，改赛道、物理、计分和其他输入时还须补专项用例。
+- 兼容性变化时保留旧样本，新增版本和对应样本。先让云端按版本分别校验新旧输入，再发布新客户端。无兼容验证器时暂停发布，不得把旧记录按新规则解读。回退先恢复旧前端，保留服务器对已加载页面的支持。
+- 推送 main 仅自动部署 Pages。云函数打包和 SQL 更新见云端说明。当前仍为 v1 单版本，云函数拒绝未知版本。
