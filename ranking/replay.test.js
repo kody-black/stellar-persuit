@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { reset, tick, finish } from "../ride.js";
+import { advance } from "../timing.js";
 import { jumpAt } from "../ridge-input.mjs";
 import { recorder, createToken } from "./client.js";
 import { replay } from "./replay.js";
@@ -36,4 +37,31 @@ test("cloud replay matches a local finish after several collisions", () => {
   ])
     assert.equal(replay({ ...run, frames: [frame] }), null);
   assert.equal(replay({ ...run, frames: run.frames.slice(0, -1) }), null);
+});
+test("browser-sized frames still verify after collisions", () => {
+  const log = recorder();
+  const r = reset(1, 2);
+  const piece = r.patterns.find((p) => p.kind === "log");
+  let clock = 0;
+  while (r.d < finish && clock < 180) {
+    const frame = clock < 8 ? 0.05 : 1 / 60;
+    const steer = r.d > piece.at - 1 && r.d < piece.at ? 0 : 0.4;
+    advance(frame, (dt) => {
+      const action = {
+        pedal: true,
+        turn: steer,
+        jump: false,
+        brake: false,
+        boost: false,
+        auto: false,
+        level: 3,
+      };
+      log.step(action, dt);
+      tick(r, action, dt);
+    });
+    clock += frame;
+  }
+  assert.equal(r.d, finish);
+  const run = JSON.parse(JSON.stringify(log.finish(r)));
+  assert.deepEqual(replay(run), { score: run.score, cs: run.cs });
 });
