@@ -41,7 +41,7 @@ export function soundtrack(button) {
   }
   async function sync() {
     const id = ++pending;
-    if (!enabled || mode === "pause" || document.hidden) {
+    if (!enabled || mode === "pause" || mode === "home" || document.hidden) {
       if (ctx?.state === "running") await ctx.suspend();
       return;
     }

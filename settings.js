@@ -20,11 +20,18 @@ export function settings(mode, setMode) {
     } catch {}
   }
   let resume = false;
-  const background = [...document.body.children].filter((el) => el !== panel);
+  const background = [...document.body.children].filter(
+    (el) => el !== panel && el.tagName !== "HEADER",
+  );
+  function showSheet(id) {
+    for (const sheet of panel.querySelectorAll(":scope > .sheet"))
+      sheet.hidden = sheet.id !== id;
+    panel.querySelector(`#${id} button`)?.focus();
+  }
   $("settings").onclick = () => {
     resume = mode() === "ride";
     if (resume) setMode("pause");
-    panel.querySelector(".settings-title").append($("sound"));
+    showSheet("prefs");
     panel.hidden = false;
     background.forEach((el) => (el.inert = true));
     levels[prefs.level - 1].focus();
@@ -33,25 +40,21 @@ export function settings(mode, setMode) {
   $("defaults").onclick = () => update(3, false);
   $("auto").onclick = () => update(prefs.level, !prefs.auto);
   function close() {
-    $("full").before($("sound"));
     panel.hidden = true;
     background.forEach((el) => (el.inert = false));
     $("settings").focus();
     if (resume && !document.hidden) setMode("ride");
   }
   $("done").onclick = close;
-  function guide(open) {
-    panel.firstElementChild.hidden = open;
-    $("guide").hidden = !open;
-    $(open ? "back" : "help").focus();
-  }
-  $("help").onclick = () => guide(true);
-  $("back").onclick = () => guide(false);
+  $("help").onclick = () => showSheet("guide");
+  $("about").onclick = () => showSheet("credits");
+  for (const button of panel.querySelectorAll(".sheet-back"))
+    button.onclick = () => showSheet("prefs");
   panel.onkeydown = (e) => {
     if (e.key === "Escape") {
       e.stopPropagation();
-      if ($("guide").hidden) close();
-      else guide(false);
+      if ($("prefs").hidden) showSheet("prefs");
+      else close();
     }
   };
   update(prefs.level, prefs.auto);

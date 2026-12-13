@@ -49,7 +49,9 @@ try {
   await ride(510);
   await tap("#pause");
   await page.screenshot({ path: "/tmp/touch-pause.jpg" });
-  await tap("#retry");
+  await tap("#home");
+  assert.equal((await ride(0)).mode, "home");
+  await tap("#start");
   const fresh = await ride(0);
   assert.ok(fresh.d < 32);
   assert.deepEqual(fresh.choices, []);

@@ -120,6 +120,7 @@ const input = controls(
   },
   play,
   retry,
+  goHome,
 );
 function setMode(next) {
   mode = document.body.dataset.mode = next;
@@ -143,7 +144,15 @@ function setMode(next) {
   const end = mode === "end";
   $("h1").textContent = end ? "如约而至" : "旅途暂停";
   $("#eyebrow").textContent = end ? "GEMINIDS · 12.14" : "PAUSED";
-  $("#tag").textContent = end ? "" : touch ? "" : "Esc 继续 · R 重新开始";
+  if (mode === "home") {
+    $("h1").textContent = "追星之旅";
+    $("#eyebrow").textContent = "GEMINIDS · 12.14";
+    $("#tag").textContent = "骑过漫长的雨夜，追逐双子座流星雨。";
+    $("#stats").textContent = "";
+    $("#start span").textContent = "开始骑行";
+    return;
+  }
+  $("#tag").textContent = end ? "" : touch ? "" : "Esc 继续";
   $("#start span").textContent = end ? "再骑一次" : "继续骑行";
 }
 function freshRide(layout) {
@@ -158,7 +167,14 @@ function freshRide(layout) {
 function retry() {
   freshRide(r.mirror);
 }
-$("#retry").onclick = retry;
+function goHome() {
+  ranks?.reset();
+  r = reset(r.mirror, r.seed);
+  reference = bestRun(r.mirror, r.seed);
+  pace = follow = phase = tuck = arrival = 0;
+  setMode("home");
+}
+$("#home").onclick = goHome;
 function play() {
   if ($("#start").disabled) return;
   if (mode === "end") {

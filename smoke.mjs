@@ -68,11 +68,13 @@ window.goTo=(d)=>{for(let i=0;i<12000&&r.d<d;i++)simulate(1/60);render();return 
   await page.click("#done");
   await page.keyboard.up("w");
   await shot("pause");
-  await page.click("#retry");
+  await page.click("#home");
   const fresh = await advance(1);
   assert.equal(fresh.d, 0);
   assert.equal(fresh.score, 0);
-  assert.equal(fresh.mode, "ride");
+  assert.equal(fresh.mode, "home");
+  await page.click("#start");
+  assert.equal((await advance(0)).mode, "ride");
   await page.mouse.move(420, 350);
   await page.mouse.down();
   await page.mouse.move(320, 350);

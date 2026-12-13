@@ -77,9 +77,6 @@
             <circle cx="9.5" cy="17" r="2.5" />
           </svg>
         </button>
-        <button id="pause" aria-label="暂停">
-          <svg><path d="M9 5v14m6-14v14" stroke-width="3" /></svg>
-        </button>
         <button
           id="sound"
           data-ride="./after-rain.mp3"
@@ -92,6 +89,9 @@
             <path id="wave" d="M16 9q3 3 0 6M19 6q6 6 0 12" />
             <path id="mute" d="M17 10l5 5m0-5-5 5" />
           </svg>
+        </button>
+        <button id="pause" aria-label="暂停">
+          <svg><path d="M9 5v14m6-14v14" stroke-width="3" /></svg>
         </button>
         <button id="full" aria-label="全屏">
           <svg><path d="M4 10V5h5m6 0h5v5m0 4v5h-5m-6 0H4v-5" /></svg>
@@ -121,7 +121,7 @@
           <svg viewBox="0 0 20 20">
             <path d="M4 2L18 10 4 18Z" fill="currentColor" /></svg
           ><span>开始骑行</span></button
-        ><button id="retry">重新开始</button>
+        ><button id="home">返回首页</button>
         <button
           id="trophy"
           aria-label="全球排行榜"
@@ -245,7 +245,7 @@
       aria-label="骑行设置"
       hidden
     >
-      <div class="sheet">
+      <div class="sheet" id="prefs">
         <div class="settings-title"><b>骑行设置</b></div>
         <div>转向灵敏度 <span id="feel"></span></div>
         <div id="levels" role="group" aria-label="转向灵敏度">
@@ -256,14 +256,24 @@
         <div class="actions">
           <button id="defaults">恢复默认</button><button id="done">完成</button>
         </div>
-        <button id="help">帮助</button>
+        <div class="sheet-links">
+          <button id="help">帮助</button><button id="about">关于</button>
+        </div>
       </div>
       <div class="sheet" id="guide" hidden>
-        <div class="settings-title"><b>骑行指南</b><button id="back">返回</button></div>
+        <div class="settings-title">
+          <b>骑行指南</b><button class="sheet-back">返回</button>
+        </div>
         <div>手机 · 自动前进。按住左右箭头转向，点跳跃越过矮路障。</div>
         <div>电脑 · W 加速，S 刹车，A / D 转向，J 跳跃，Esc 暂停。</div>
         <div>集满 5 颗星尘后，点冲刺、上划或按 Shift。也可在设置中开启自动冲刺。</div>
-        <small>开发者 · GitHub @kody-black</small>
+      </div>
+      <div class="sheet" id="credits" hidden>
+        <div class="settings-title">
+          <b>关于</b><button class="sheet-back">返回</button>
+        </div>
+        <div>开发者 · GitHub @kody-black</div>
+        <div>合作开发 · Codex、Cursor</div>
       </div>
     </div>
     <div id="loading">

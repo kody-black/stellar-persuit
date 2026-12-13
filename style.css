@@ -748,7 +748,7 @@ body.rotated {
   align-items: flex-end;
   gap: 14px;
 }
-#retry {
+#home {
   border: 1px solid #ffffff80;
   background: #0d2038ba;
   border-radius: 32px;
@@ -756,11 +756,11 @@ body.rotated {
   height: 58px;
   font: bold 16px sans-serif;
 }
-body:not([data-mode="pause"]) #retry {
+body:not([data-mode="pause"], [data-mode="end"]) #home {
   display: none;
 }
 @container (max-height:550px) or (max-width:700px) {
-  .ride-actions :is(#start, #retry) {
+  .ride-actions :is(#start, #home) {
     height: 46px;
     padding: 0 18px;
     font-size: 15px;
@@ -872,8 +872,7 @@ body:not([data-mode="pause"]) #retry {
 }
 
 #tag:empty,
-[data-mode="end"] .brand,
-[data-mode="end"] #settings {
+[data-mode="end"] .brand {
   display: none;
 }
 [data-mode="end"] #stats {
@@ -1045,9 +1044,8 @@ body:not([data-mode="home"]) #loading {
   display: none;
 }
 
-/* Keep the two in-ride actions stable, even if fullscreen isn't available. */
-body:not([data-mode="end"]) nav #sound,
-[data-mode="ride"] nav :is(#share, #settings) {
+/* Share stays for the title, pause and finish. Riding keeps sound beside settings. */
+[data-mode="ride"] nav #share {
   display: none;
 }
 [data-mode="ride"] nav {
@@ -1140,22 +1138,31 @@ body:not([data-mode="end"]) nav #sound,
 body:not([data-mode="end"]) #invite, body.revealing #invite {
   display: none;
 }
-.sheet[hidden], .rank-line[hidden] { display:none }
-#guide { line-height:1.55; touch-action:pan-y; font-size:14px }
-#guide small { color:var(--gold) }
-#help {
-  justify-self: start;
-  justify-content: flex-start;
-  min-width: 44px;
-  padding: 0 10px;
+.sheet[hidden],
+.rank-line[hidden] {
+  display: none;
+}
+.sheet-links {
+  display: flex;
+  gap: 8px;
+}
+.sheet-links button {
   background: none;
   color: #d5e4f4;
 }
-#back {
-  flex: none;
+.settings-title .sheet-back {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 44px;
   padding: 0 12px;
   background: none;
   color: var(--gold);
+}
+#guide,
+#credits {
+  line-height: 1.55;
+  touch-action: pan-y;
+  font-size: 14px;
 }
 #auto { justify-content:space-between }
 #pages:not([hidden]) { display:flex; align-items:center; margin-left:auto }
