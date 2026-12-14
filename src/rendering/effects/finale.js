@@ -34,6 +34,26 @@ function glow(ctx, x, y, r) {
   ctx.fillStyle = gradient;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
+// Mirror the same 350 / 480 vertical compression as the shoreline panorama.
+function reflection(ctx, x, y, tx, ty, w, h, t, warm) {
+  const shore = 730 / 1080;
+  ctx.fillStyle = warm ? "#ffbc77" : "#88caff";
+  const alpha = ctx.globalAlpha;
+  for (let j = 0; j < 24; j++) {
+    const u = j / 24;
+    const v = shore + ((shore - (y + (ty - y) * u) / h) * 350) / 480;
+    if (v > 1) break;
+    const ripple = Math.sin(j * 74 + t * 1.7);
+    const length = w * (0.003 + 0.009 * Math.abs(ripple));
+    ctx.globalAlpha = alpha * (1 - u) * (0.27 + 0.14 * ripple);
+    ctx.fillRect(
+      x + (tx - x) * u + w * 0.008 * ripple - length / 2,
+      h * v,
+      length,
+      Math.max(1, h * 0.0016),
+    );
+  }
+}
 export function shower(ctx, time, shot) {
   const { width: w, height: h } = ctx.canvas,
     ending = !!shot;
@@ -71,6 +91,16 @@ export function shower(ctx, time, shot) {
     twins.forEach((p, i) => {
       const [x, y] = point(p);
       glow(ctx, x, y, ((i < 2 ? 16 : 7) * h) / 850 + 0.7 * Math.sin(t + i));
+      if (i < 2) {
+        const r = h * (0.013 + 0.002 * Math.sin(t + i));
+        ctx.strokeStyle = i ? "#cff7ff99" : "#ffe7b599";
+        ctx.beginPath();
+        ctx.moveTo(x - r, y);
+        ctx.lineTo(x + r, y);
+        ctx.moveTo(x, y - r * 1.45);
+        ctx.lineTo(x, y + r * 1.45);
+        ctx.stroke();
+      }
       ctx.fillStyle = i === 0 ? "#ffd998" : "white";
       ctx.beginPath();
       ctx.arc(
@@ -115,6 +145,10 @@ export function shower(ctx, time, shot) {
     ctx.stroke();
     ctx.globalAlpha *= 3.4;
     glow(ctx, x, y, Math.max(4, h / 120) * (i % 4 ? 1 : 1.6));
+    if (ending && x > 0.13 * w && x < 0.87 * w && skyFade > 0) {
+      ctx.globalAlpha *= reveal;
+      reflection(ctx, x, y, tx, ty, w, h, t, i % 5 === 0);
+    }
   }
   ctx.restore();
 }
