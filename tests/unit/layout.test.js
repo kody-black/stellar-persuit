@@ -49,3 +49,15 @@ test("both hazard arrangements guide riders onto the clear shoulder", () => {
     );
   }
 });
+test("event gates and moving obstacles share the safe line", () => {
+  for (let i = 0; i < 32; i++) {
+    const r = reset(1, 6 * (1 + i));
+    assert.ok(r.pickups.find(p=>p.at===1030).x*r.patterns.find(p=>p.kind==="gravel").x<0);
+    for (const at of [670, 1410]) {
+      const gate = r.pickups.find((p) => p.gate && p.at === at);
+      const p = r.patterns.find((p) => p.at > at);
+      assert.ok(p.x * gate.x < 0);
+      if (at === 670) assert.ok(r.rockSide * gate.x > 0);
+    }
+  }
+});

@@ -97,6 +97,7 @@ export function collectibles(scene, halo) {
     objects.forEach((g, i) => {
       const { at, lane, gate } = rewards[i];
       g.visible = at > r.d && at - r.d < 98;
+      if (g.visible && gate) g.position.x = path(at, lane || 1) + r.pickups[i].x;
       if (g.visible && !gate) {
         g.position.x = path(at, lane) + pickupX(r, r.pickups[i]);
         g.position.y = elevation(at) + 1.08 + 0.13 * Math.sin(t * 3 + i);

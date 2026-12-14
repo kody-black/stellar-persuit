@@ -9,7 +9,7 @@ export const windX = (d, mirror) => mirror * (1.6 - (d - gusts[0]) * 0.07);
 export function catchWind(r, before, brake) {
   for (const at of gusts) {
     if (before >= at || r.d < at) continue;
-    if (brake || Math.abs(r.x - windX(at, r.mirror)) > 1.2) {
+    if (brake || Math.abs(r.x - windX(at, r.windSide)) > 1.2) {
       r.wind = 0;
       continue;
     }

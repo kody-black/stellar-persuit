@@ -1,4 +1,4 @@
-import { layout, trail } from "../world/layout.js";
+import { eventLine, layout, trail } from "../world/layout.js";
 import { climate, windOffset } from "../world/weather.js";
 import { edge, breach, overGap } from "../world/edges.js";
 import { patterns, damage, lateral, safeLine } from "../world/stages.js";
@@ -40,6 +40,8 @@ export function reset(mirror = 1, seed = 0) {
     mirror,
     seed,
     course,
+    rockSide: bits >= 0 ? (bits & 16 ? 1 : -1) : mirror,
+    windSide: bits >= 0 ? (bits & 8 ? -1 : 1) : mirror,
     patterns: pieces,
     hazards: [
       ...hazards,
@@ -48,7 +50,7 @@ export function reset(mirror = 1, seed = 0) {
     comet: comet(order, mirror),
     caught: false,
     pickups: rewards.map((item) =>
-      safeLine(trail(line(course, item), bits), pieces),
+      safeLine(eventLine(trail(line(course, item), bits), bits), pieces),
     ),
     badges: [],
     notice: 0,
@@ -263,7 +265,7 @@ export function tick(r, input, dt) {
         (piece
           ? lateral(piece, at)
           : rock
-            ? rockX(at, r.mirror)
+            ? rockX(at, r.rockSide)
             : obstacleX(item, r.elapsed)) - r.x,
       ) -
       (piece?.width ??

@@ -23,3 +23,13 @@ export function trail(item, bits) {
   }
   return item;
 }
+
+// Match the gate to the clear side of the following obstacle.
+export function eventLine(item, bits) {
+  if (bits < 0) return item;
+  if (item.at === 1410 && item.gate && bits & 4) return { ...item, x: -item.x };
+  if (item.at === 670 && item.gate) return { ...item, x: bits & 16 ? 2 : -2 };
+  if (item.at >= 1000 && item.at <= 1040 && bits & 8)
+    return { ...item, x: -item.x };
+  return item;
+}

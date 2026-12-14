@@ -84,7 +84,7 @@ export function roadEvents(scene, halo) {
     star.rotation.z = reduced.matches ? 0 : 0.14 * Math.sin(r.elapsed * 3);
     rock.visible = r.d > rockAt - 84 && r.d < rockAt + 5;
     if (rock.visible) {
-      const offset = rockX(r.d, r.mirror);
+      const offset = rockX(r.d, r.rockSide);
       rock.position.set(
         center(rockAt) + offset,
         elevation(rockAt) + 0.52,
@@ -107,7 +107,7 @@ export function roadEvents(scene, halo) {
       g.rotation.order = "YXZ";
       g.rotation.y = -Math.atan((center(at + 1) - center(at - 1)) / 2);
       g.position.set(
-        center(at) + windX(at, r.mirror),
+        center(at) + windX(at, r.windSide),
         elevation(at) + 0.08,
         -at,
       );

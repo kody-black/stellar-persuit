@@ -37,7 +37,12 @@ export function patterns(
     .map(([at, kind, x, width]) => ({
       at,
       kind,
-      x: bits >= 0 && bits & 4 && (kind === "water" || at === 1420) ? -x : x,
+      x:
+        bits >= 0 &&
+        bits & (kind === "slide" ? 16 : kind === "gravel" ? 8 : 4) &&
+        at !== 858
+          ? -x
+          : x,
       width,
     }));
 }
