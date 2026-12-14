@@ -11,7 +11,7 @@ export function createScene(canvas) {
     alpha: true,
   });
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(52, 1, 0.05, 175);
+    camera = new T.PerspectiveCamera(52, 1, 0.05, 280);
   const mist = new T.FogExp2(0x819daf, 0.017);
   scene.fog = mist;
   const sun = new T.DirectionalLight(0xffd0a0, 3),

@@ -1,3 +1,4 @@
+import { visibility } from "./rendering/visibility.js";
 import { createFrame } from "./core/loop.js";
 import { createScene } from "./rendering/scene.js";
 import { showMode } from "./ui/mode.js";
@@ -39,6 +40,7 @@ const {
 } = createScene($("#world"));
 const ctx = $("#weather").getContext("2d");
 let quality = scale(0),
+  viewQuality = quality,
   dirty = true;
 function resize() {
   dirty = true;
@@ -215,7 +217,8 @@ function render() {
   const d = r.d + (shot?.coast ?? 0);
   const night = clamp((d - 760) / 610),
     { rain, density, drift } = climate(r.course, d);
-  illuminate(r, d, night, rain, density);
+  const { fog, distance } = visibility(density, rain, viewQuality);
+  illuminate(r, d, night, rain, fog);
   sceneryEvents(r, reduced.matches);
   drawSky(night, d, rain, reduced.matches);
   document.body.style.backgroundColor = "#102136";
@@ -240,6 +243,7 @@ function render() {
       night,
       music.beat(r.elapsed),
       reduced.matches,
+      distance,
     );
   if (dirty || mode === "ride" || shot?.opacity > 0) {
     renderer.render(scene, camera);
@@ -259,6 +263,7 @@ const runFrame = createFrame({
   adapt(dt) {
     if (mode === "ride") {
       const next = scale(dt);
+      viewQuality += (next - viewQuality) * (1 - Math.exp(-dt * 2));
       if (next !== quality) {
         quality = next;
         resize();

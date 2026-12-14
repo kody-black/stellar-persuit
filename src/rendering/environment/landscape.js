@@ -355,7 +355,10 @@ export function landscape(scene) {
     scene.add(group);
     const lights = [],
       groves = [];
-    chunks.push([group, start, groves]);
+    // Only the terrain, pavement and forest outline extend past the play field.
+    const horizon = new T.Group();
+    scene.add(horizon);
+    chunks.push([group, start, groves, horizon]);
     const region = slots.findIndex(
       (d) => start >= d && start < d + sceneLength,
     );
@@ -409,7 +412,9 @@ export function landscape(scene) {
       }
       geo.computeVertexNormals();
       const mesh = new T.Mesh(geo, mat);
-      group.add(mesh);
+      const surface =
+        mat === earth || mat === asphaltMat || (mat === deck && width > 8);
+      (surface ? horizon : group).add(mesh);
       return mesh;
     }
 
@@ -469,7 +474,7 @@ export function landscape(scene) {
         group.add(ridge);
       }
     } else {
-      if (start >= 1120) hillside(group, start);
+      if (start >= 1120) hillside(horizon, start);
       else if (region >= 0) {
         strip(0, 85, -0.06, earth, -37.5);
         shore.push([region, strip(0, 75, -0.06, earth, 42.5)]);
@@ -504,7 +509,7 @@ export function landscape(scene) {
           );
           m.setMatrixAt(i, matrix);
         }
-        group.add(m);
+        (blade ? group : horizon).add(m);
         if (region >= 0 && s === 1) shore.push([region, m]);
       };
       if (!bridge && !cliff) {
@@ -768,7 +773,7 @@ export function landscape(scene) {
     }
     return { at, x, group, odd, lane };
   });
-  return (r, t, rain, bike, night, beat, reduced) => {
+  return (r, t, rain, bike, night, beat, reduced, distance) => {
     wetRoad(rain, bike, night);
     drawEvents(r);
     hazardsView(r);
@@ -782,7 +787,8 @@ export function landscape(scene) {
       mast.visible = d > r.d - 10 && d < r.d + 155;
       hub.rotation.z = t * 0.45 + d;
     }
-    for (const [g, d, groves] of chunks) {
+    for (const [g, d, groves, horizon] of chunks) {
+      horizon.visible = d >= r.d - 50 && d < r.d + distance;
       g.visible = d >= r.d - 50 && d < r.d + 160;
       if (g.visible)
         for (const grove of groves) grove.userData.detail(d - r.d < 75);
