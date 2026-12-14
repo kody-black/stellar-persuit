@@ -48,14 +48,25 @@ export function cloudbank(scene, texture) {
       );
       layer.setMatrixAt(i, matrix);
     }
+    // Keep full bounds even when the initial draw only contains nearby clouds.
+    layer.computeBoundingSphere();
     const valley = new T.Group();
     valley.add(layer);
     ranges(valley, from, to);
     scene.add(valley);
-    banks.push({ layer: valley, from, to });
+    banks.push({ valley, layer, from, to });
   }
   return (d) => {
-    for (const { layer, from, to } of banks)
-      layer.visible = d >= from - 145 && d < to + 12;
+    for (const { valley, layer, from, to } of banks) {
+      valley.visible = d >= from - 145 && d < to + 12;
+      if (!valley.visible) continue;
+      // Instances are ordered in left/right pairs every five metres.
+      layer.count =
+        2 *
+        Math.min(
+          layer.instanceMatrix.count / 2,
+          Math.ceil((d + 180 - from) / 5),
+        );
+    }
   };
 }
