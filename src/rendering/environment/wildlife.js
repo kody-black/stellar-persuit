@@ -36,7 +36,7 @@ export function wildlife(scene) {
   return (r, reduced) => {
     for (const mesh of [birds, leaves]) {
       const flock = mesh === birds;
-      const at = (flock ? 355 : 827) + r.seed * 5;
+      const at = (flock ? 355 : 827) + (r.seed % 6) * 5;
       const u = (r.d - at + 100) / 100;
       mesh.visible = !reduced && u > 0 && u < 1;
       if (!mesh.visible) continue;

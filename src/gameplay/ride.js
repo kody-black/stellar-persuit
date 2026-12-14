@@ -1,3 +1,4 @@
+import { layout, trail } from "../world/layout.js";
 import { climate, windOffset } from "../world/weather.js";
 import { edge, breach, overGap } from "../world/edges.js";
 import { patterns, damage, lateral, safeLine } from "../world/stages.js";
@@ -14,7 +15,13 @@ import {
 } from "../world/course.js";
 export * from "../world/course.js";
 import { journey, line } from "../world/journey.js";
-import { rockAt, rockX, comet, catchComet, catchWind } from "../world/events.js";
+import {
+  rockAt,
+  rockX,
+  comet,
+  catchComet,
+  catchWind,
+} from "../world/events.js";
 import { brace, trick, breakChain } from "./tricks.js";
 import { carve, lineLoss } from "./corners.js";
 import { grade } from "../world/mountain.js";
@@ -26,7 +33,8 @@ export const finish = checkpoints.at(-1);
 export const cruise = 25,
   sprint = 36;
 export function reset(mirror = 1, seed = 0) {
-  const course = journey(seed);
+  const { order, bits } = layout(seed);
+  const course = journey(order);
   const pieces = patterns(seed, mirror);
   return {
     mirror,
@@ -37,9 +45,11 @@ export function reset(mirror = 1, seed = 0) {
       ...hazards,
       ...pieces.map((p) => [p.at, p.x, false, undefined, p]),
     ],
-    comet: comet(seed, mirror),
+    comet: comet(order, mirror),
     caught: false,
-    pickups: rewards.map((item) => safeLine(line(course, item), pieces)),
+    pickups: rewards.map((item) =>
+      safeLine(trail(line(course, item), bits), pieces),
+    ),
     badges: [],
     notice: 0,
     medal: "",

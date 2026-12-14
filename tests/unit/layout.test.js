@@ -23,3 +23,15 @@ test("every combination has a distinct seed", () => {
     774,
   );
 });
+test("four star routes preserve reward timing and value", () => {
+  const key = (r) => r.pickups.map(({ at, lane, gate }) => [at, lane, gate]);
+  const variants = new Set();
+  for (let i = 1; i <= 4; i++) {
+    const r = reset(1, i * 6);
+    assert.deepEqual(key(r), key(reset()));
+    variants.add(
+      JSON.stringify(r.pickups.filter((p) => p.at >= 1520 && p.at <= 1560)),
+    );
+  }
+  assert.equal(variants.size, 4);
+});
