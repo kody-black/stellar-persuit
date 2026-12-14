@@ -48,6 +48,7 @@ export function reset(mirror = 1, seed = 0) {
     course,
     rockSide: bits >= 0 ? (bits & 16 ? 1 : -1) : mirror,
     windSide: bits >= 0 ? (bits & 8 ? -1 : 1) : mirror,
+    gustSide: bits >= 0 && bits & 8 ? -1 : 1,
     patterns: pieces,
     pads: jumps.map((p) => ridgeItem(p, bits)),
     hazards: [
@@ -184,8 +185,8 @@ export function tick(r, input, dt) {
     (1 - Math.exp(-response * dt * (1 - wet * 0.08) * (r.skid ? 0.68 : 1)));
   r.x = clamp(
     r.x +
-      windOffset(nextD) -
-      windOffset(r.d) +
+      windOffset(nextD, r.gustSide) -
+      windOffset(r.d, r.gustSide) +
       r.lean *
         dt *
         Math.min([4.1, 4.9, 5.7, 6.5, 7.4][input.level - 1] ?? 5.7, r.v),

@@ -1,3 +1,4 @@
+import { guidance } from "../../src/ui/guidance.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -75,5 +76,15 @@ test("ridge sequences keep ramps on vault side and stars on passing side", () =>
       const pad = r.pads.find((p) => p.at === at - 16);
       if (pad) assert.ok(x * pad.x > 0);
     }
+  }
+});
+test("crosswind guidance reverses with lateral force and preserves legacy direction", () => {
+  for (const [seed, arrow] of [
+    [0, "←"],
+    [6, "←"],
+    [54, "→"],
+  ]) {
+    const r = reset(-1, seed);
+    assert.ok(guidance({ ...r, d: 1160 }, false).endsWith(arrow));
   }
 });

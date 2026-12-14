@@ -25,7 +25,7 @@ export function climate(course, d) {
 export const clearNight = (night, rain) => night === 1 && rain === 0;
 
 // Integrate the gust in road space. Stopping cannot push a rider into a rail.
-export function windOffset(d) {
+export function windOffset(d, side = 1) {
   const u = Math.min(1, Math.max(0, (d - 1138) / 144));
-  return -0.98 * Math.sin(Math.PI * u) ** 2;
+  return side * -0.98 * Math.sin(Math.PI * u) ** 2;
 }
