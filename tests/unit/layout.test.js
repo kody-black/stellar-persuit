@@ -30,8 +30,22 @@ test("four star routes preserve reward timing and value", () => {
     const r = reset(1, i * 6);
     assert.deepEqual(key(r), key(reset()));
     variants.add(
-      JSON.stringify(r.pickups.filter((p) => p.at >= 1520 && p.at <= 1560)),
+      JSON.stringify(r.pickups.filter((p) => p.at >= 1350 && p.at <= 1390)),
     );
   }
   assert.equal(variants.size, 4);
+});
+test("both hazard arrangements guide riders onto the clear shoulder", () => {
+  for (const seed of [6, 30]) {
+    const r = reset(1, seed);
+    for (const at of [314, 1420]) {
+      const p = r.patterns.find((p) => p.at === at);
+      const star = r.pickups.find((s) => s.at === at - (at === 314 ? 4 : 6));
+      assert.ok(Math.abs(star.x - p.x) > p.width);
+    }
+    assert.deepEqual(
+      r.pickups.filter((p) => p.at >= 1520 && p.at <= 1560),
+      reset().pickups.filter((p) => p.at >= 1520 && p.at <= 1560),
+    );
+  }
 });

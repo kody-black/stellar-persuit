@@ -1,3 +1,4 @@
+import { layout } from "./layout.js";
 // Keep the generated run pure data so checkpoint snapshots retain the layout.
 export const stages = [
   [0, "雾松山谷"],
@@ -29,10 +30,16 @@ export function patterns(
     [1420, "log", 2.1, 1.72],
   ],
 ) {
+  const { bits } = layout(seed);
   return events
     .slice()
     .sort((a, b) => a[0] - b[0])
-    .map(([at, kind, x, width]) => ({ at, kind, x, width }));
+    .map(([at, kind, x, width]) => ({
+      at,
+      kind,
+      x: bits >= 0 && bits & 4 && (kind === "water" || at === 1420) ? -x : x,
+      width,
+    }));
 }
 export function damage(r) {
   return !r.hit;
