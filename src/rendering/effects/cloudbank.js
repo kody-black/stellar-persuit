@@ -1,3 +1,4 @@
+import { ranges } from "../environment/ranges.js";
 import * as T from "three";
 import { center, elevation } from "../../world/mountain.js";
 // Soft cloud banks stay below the deck, leaving the obstacle silhouettes clear.
@@ -47,8 +48,11 @@ export function cloudbank(scene, texture) {
       );
       layer.setMatrixAt(i, matrix);
     }
-    scene.add(layer);
-    banks.push({ layer, from, to });
+    const valley = new T.Group();
+    valley.add(layer);
+    ranges(valley, from, to);
+    scene.add(valley);
+    banks.push({ layer: valley, from, to });
   }
   return (d) => {
     for (const { layer, from, to } of banks)

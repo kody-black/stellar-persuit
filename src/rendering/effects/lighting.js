@@ -20,6 +20,10 @@ export function lighting({ mist, sun, skyLight, renderer }) {
       .copy(cloud)
       .lerp(evening, 0.78 * warmth)
       .lerp(blue, smoothstep(d, 770, 1050))
+      .lerp(
+        blue,
+        Math.min(0.64, Math.max(0, (density - 0.012) * 90)) * (1 - rain),
+      )
       .lerp(stars, night)
       .lerp(tunnel, shade * 0.85);
     skyLight.color

@@ -1,3 +1,4 @@
+import { ranges, softenHaze } from "./ranges.js";
 import { portal, ringLight } from "../../audio/pulse.js";
 import * as T from "three";
 import { slots, sceneLength } from "../../world/journey.js";
@@ -90,10 +91,28 @@ function lake(group, start) {
       -d,
     ]);
   }
+  ranges(group, start, start + sceneLength, water);
   ribbon(group, 0x408bad, surface);
+  const lakeMesh = group.children.at(-1);
+  softenHaze(lakeMesh.material);
+  const colors = [];
+  for (let d = start; d <= start + sceneLength; d++) {
+    const sun = Math.max(0, Math.sin((d - start) * 0.11)) ** 6;
+    colors.push(0.42, 0.67, 0.78, 1.35 + sun, 1.17 + 0.26 * sun, 1);
+  }
+  lakeMesh.geometry.setAttribute(
+    "color",
+    new T.Float32BufferAttribute(colors, 3),
+  );
+  lakeMesh.material.vertexColors = true;
   const glints = new T.InstancedMesh(
     new T.PlaneGeometry(),
-    new T.MeshBasicMaterial({ color: 0xb2faff }),
+    new T.MeshBasicMaterial({
+      color: 0xffdfad,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+    }),
     950,
   );
   const o = new T.Object3D();
@@ -106,6 +125,7 @@ function lake(group, start) {
     glints.setMatrixAt(i, o.matrix);
   }
   group.add(glints);
+  return glints;
 }
 function forest(group, start, grove) {
   const trees = new T.InstancedMesh(
@@ -154,9 +174,9 @@ export function scenery(scene, grove) {
     const groups = [new T.Group(), new T.Group(), new T.Group()];
     scene.add(...groups);
     tunnel(groups[0], start);
-    lake(groups[1], start);
+    const glints = lake(groups[1], start);
     const lights = forest(groups[2], start, grove);
-    return { groups, lights, start };
+    return { groups, lights, glints, start };
   });
   const vault = new T.Group();
   const rings = tunnel(vault, portal, true);
@@ -187,7 +207,7 @@ export function scenery(scene, grove) {
       rings.forEach((m, i) =>
         m.color.copy(violet).lerp(ice, ringLight(beat, i, reduced)),
       );
-    sets.forEach(({ groups, lights, start }, i) => {
+    sets.forEach(({ groups, lights, glints, start }, i) => {
       groups.forEach(
         (g, k) =>
           (g.visible =
@@ -195,6 +215,7 @@ export function scenery(scene, grove) {
             start - r.d < 155 &&
             r.d - start < sceneLength + 12),
       );
+      glints.position.z = reduced ? 0 : 0.13 * Math.sin(t * 0.85);
       lights.position.y = 0.22 * Math.sin(t * 1.7);
     });
   };
