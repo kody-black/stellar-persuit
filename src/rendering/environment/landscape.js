@@ -677,6 +677,8 @@ export function landscape(scene) {
       halo(group, center(d), elevation(d) + 5.38, -d + 0.1, 2.4, 1.1, 0x62e9ff);
     }
   }
+  let padsLayout;
+  const pads = [];
   for (const { at, x, lane = 1, pair } of jumps) {
     const [parent] = chunks.find(([, start]) => at >= start && at < start + 40);
     const yaw = -Math.atan((path(at, lane) - path(at - 6, lane)) / 6);
@@ -702,6 +704,7 @@ export function landscape(scene) {
       0,
       1,
     );
+    pads.push(pad);
     parent.add(pad);
     block(pad, 0x392a50, 0, 0, 0, 2.48, 0.04, 6);
     for (const side of [-1, 1]) {
@@ -779,7 +782,7 @@ export function landscape(scene) {
     }),
   });
   const face = new T.PlaneGeometry(1.75, 1.5);
-  const items = obstacles.map(([at, x, odd, lane]) => {
+  const items = obstacles.map(([at, , odd, lane], index) => {
     const group = new T.Group();
     group.userData.target = at;
     group.scale.x = barrierScale(at);
@@ -810,7 +813,7 @@ export function landscape(scene) {
         );
       for (let s of [-1, 1]) halo(group, s, 1.1, 0, 1.7, 1.7);
     }
-    return { at, x, group, odd, lane };
+    return { at, index, group, odd, lane };
   });
   return (r, t, rain, bike, night, beat, reduced, distance) => {
     wetRoad(rain, bike, night);
@@ -835,12 +838,19 @@ export function landscape(scene) {
         for (const grove of groves) grove.userData.detail(near);
       }
     }
-    for (const { at, x, group, odd, lane } of items) {
+    if (padsLayout !== r.pads) {
+      padsLayout = r.pads;
+      padsLayout.forEach(({ at, x, lane = 1 }, i) => {
+        pads[i].matrix.elements[12] = path(at - 3, lane) + x;
+        pads[i].matrixWorldNeedsUpdate = true;
+      });
+    }
+    for (const { at, index, group, odd, lane } of items) {
       group.visible = at > r.d - 2 && at < r.d + 140;
       if (!group.visible) continue;
       const side = lane || 1;
       group.position.set(
-        path(at, side) + obstacleX([at, x, odd], r.elapsed),
+        path(at, side) + obstacleX(r.hazards[index], r.elapsed),
         elevation(at),
         -at,
       );

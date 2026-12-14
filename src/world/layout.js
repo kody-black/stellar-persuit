@@ -33,3 +33,12 @@ export function eventLine(item, bits) {
     return { ...item, x: -item.x };
   return item;
 }
+
+// Flip whole ridge sequences together, including vault ramps and star trails.
+export function ridgeSide(at, bits) {
+  if (bits < 0 || at < 2635 || at > 3250) return 1;
+  return bits & (at < 2900 ? 32 : 64) ? -1 : 1;
+}
+export function ridgeItem(item, bits) {
+  return ridgeSide(item.at, bits) < 0 ? { ...item, x: -item.x } : item;
+}

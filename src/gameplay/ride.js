@@ -1,4 +1,10 @@
-import { eventLine, layout, trail } from "../world/layout.js";
+import {
+  eventLine,
+  layout,
+  trail,
+  ridgeSide,
+  ridgeItem,
+} from "../world/layout.js";
 import { climate, windOffset } from "../world/weather.js";
 import { edge, breach, overGap } from "../world/edges.js";
 import { patterns, damage, lateral, safeLine } from "../world/stages.js";
@@ -43,14 +49,20 @@ export function reset(mirror = 1, seed = 0) {
     rockSide: bits >= 0 ? (bits & 16 ? 1 : -1) : mirror,
     windSide: bits >= 0 ? (bits & 8 ? -1 : 1) : mirror,
     patterns: pieces,
+    pads: jumps.map((p) => ridgeItem(p, bits)),
     hazards: [
-      ...hazards,
+      ...hazards.map((item) =>
+        ridgeSide(item[0], bits) < 0 ? [item[0], -item[1]] : item,
+      ),
       ...pieces.map((p) => [p.at, p.x, false, undefined, p]),
     ],
     comet: comet(order, mirror),
     caught: false,
     pickups: rewards.map((item) =>
-      safeLine(eventLine(trail(line(course, item), bits), bits), pieces),
+      safeLine(
+        eventLine(trail(ridgeItem(line(course, item), bits), bits), bits),
+        pieces,
+      ),
     ),
     badges: [],
     notice: 0,
@@ -210,7 +222,7 @@ export function tick(r, input, dt) {
   const crossed = (at) => before < at && r.d >= at;
   for (const f of forks) if (crossed(f)) r.choices.push(r.x < 0 ? -1 : 1);
 
-  for (const pad of jumps) {
+  for (const pad of r.pads) {
     if (!crossed(pad.at) || !active(r, pad.lane, pad.at)) continue;
     if (pad.pair === 1) r.paired = false;
     if (
