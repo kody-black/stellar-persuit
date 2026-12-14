@@ -40,6 +40,11 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
   const scores = {
     55: 375,
     192: 1025,
+    125: 1225,
+    675: 2720,
+    1030: 5040,
+    1690: 17175,
+    3410: 28880,
   };
   for (const at of points) {
     const state = await go(Number(at));

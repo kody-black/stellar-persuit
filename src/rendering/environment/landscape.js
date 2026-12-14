@@ -3,7 +3,7 @@ import { cloudbank } from "../effects/cloudbank.js";
 import { inset, breach, overGap } from "../../world/edges.js";
 import { terrainEvents } from "./terrain-events.js";
 import { barrierScale } from "../../world/ridge.js";
-import { roadside, crag } from "./verge.js";
+import { roadside, crag, forestCards, slopeLOD, slate } from "./verge.js";
 import { pavement } from "./pavement.js";
 import { scenery, ribbon } from "./scenery.js";
 import { slots, sceneLength } from "../../world/journey.js";
@@ -36,7 +36,11 @@ function texture(w, h, paint) {
   return t;
 }
 function pine(g, w, h) {
-  g.fillStyle = g.strokeStyle = "#091f28";
+  const shade = g.createLinearGradient(0, 0, 0, h);
+  shade.addColorStop(0, "#42615c");
+  shade.addColorStop(0.4, "#183836");
+  shade.addColorStop(1, "#081923");
+  g.fillStyle = g.strokeStyle = shade;
   g.fillRect(w / 2 - 3, 10, 6, h);
   for (let i = 0; i < 230; i++) {
     let y = 8 + rand() * h * 0.88,
@@ -190,6 +194,7 @@ export function landscape(scene) {
   });
   ground.wrapS = ground.wrapT = T.RepeatWrapping;
   ground.repeat.set(13, 1);
+  ground.anisotropy = 4;
   const earth = basic({ map: ground });
   // Silhouettes along the open, wind-facing bank.
   for (let d = 646; d < 990; d += 56) {
@@ -251,7 +256,16 @@ export function landscape(scene) {
             (0.98 + 0.24 * Math.sin(x * 0.25) + 0.15 * Math.sin(x * 0.57));
         const i = v.length / 3;
         v.push(center(d) + x, elevation(d) - 0.06 - drop, -start - j);
-        colors.push(1, 1, 1, clamp((42 - drop) / 24) * clamp((40 + j) / 14));
+        const tint =
+          0.92 +
+          0.13 * Math.sin(0.36 * x + 0.18 * d) +
+          0.09 * Math.cos(0.52 * d - 0.4 * x);
+        colors.push(
+          tint,
+          tint,
+          tint + 0.06,
+          clamp((42 - drop) / 24) * clamp((40 + j) / 14),
+        );
         uv.push((x + 80) / 160, (start + j) / 9);
         if (i >= 81 && x > -80)
           indices.push(i - 82, i - 81, i - 1, i - 1, i - 81, i);
@@ -262,13 +276,22 @@ export function landscape(scene) {
     geo.setAttribute("color", new T.Float32BufferAttribute(colors, 4));
     geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     geo.setIndex(indices);
-    group.add(new T.Mesh(geo, mountainside));
+    const slope = new T.Mesh(geo, mountainside);
+    const far = slopeLOD(geo);
+    group.userData.slope = (near) => {
+      slope.geometry = near ? geo : far;
+    };
+    group.add(slope);
   }
   const deck = basic({ color: 0x293643, side: T.DoubleSide }),
     guide = basic({ color: 0x8cfaff });
   const plant = roadside(shoulder),
     stone = crag(),
+    coarse = crag(1),
+    cards = forestCards(),
+    sheet = new T.PlaneGeometry(),
     rock = new T.MeshStandardMaterial({
+      map: texture(256, 512, slate),
       vertexColors: true,
       flatShading: true,
     });
@@ -471,6 +494,10 @@ export function landscape(scene) {
           obj.updateMatrix();
           ridge.setMatrixAt(i, obj.matrix);
         }
+        ridge.userData.detail = (near) => {
+          ridge.geometry = near ? stone : coarse;
+        };
+        groves.push(ridge);
         group.add(ridge);
       }
     } else {
@@ -484,7 +511,13 @@ export function landscape(scene) {
       if (s === 1 || split(start) > 0 || split(start + 40) > 0)
         strip(s, 8, s * 0.002, asphaltMat);
       const foliage = (count, mat, blade) => {
-        let m = new T.InstancedMesh(new T.PlaneGeometry(), mat, count);
+        const m = new T.InstancedMesh(blade ? sheet : cards, mat, count);
+        if (!blade) {
+          m.userData.detail = (near) => {
+            m.geometry = near ? cards : sheet;
+          };
+          groves.push(m);
+        }
         for (let i = 0; i < count; i++) {
           const d = start + rand() * 40,
             dist = blade ? 4.25 + rand() * 6 : 13 + rand() * 41;
@@ -498,7 +531,13 @@ export function landscape(scene) {
                   : d > 610 && d < 970 && s > 0
                     ? 0.12
                     : 0.73);
-          let matrix = new T.Matrix4().makeScale(blade ? 1.1 : h * 0.46, h, 1);
+          const width = blade ? 1.1 : h * (0.39 + 0.08 * Math.sin(d));
+          const matrix = new T.Matrix4().makeScale(width, h, width);
+          if (!blade)
+            m.setColorAt(
+              i,
+              new T.Color().setScalar(0.72 + 0.54 * Math.cos(3 * d) ** 2),
+            );
           matrix.setPosition(
             path(d, s) + s * dist,
             elevation(d) +
@@ -790,8 +829,11 @@ export function landscape(scene) {
     for (const [g, d, groves, horizon] of chunks) {
       horizon.visible = d >= r.d - 50 && d < r.d + distance;
       g.visible = d >= r.d - 50 && d < r.d + 160;
-      if (g.visible)
-        for (const grove of groves) grove.userData.detail(d - r.d < 75);
+      if (horizon.visible) {
+        const near = d - r.d < 75;
+        horizon.userData.slope?.(near);
+        for (const grove of groves) grove.userData.detail(near);
+      }
     }
     for (const { at, x, group, odd, lane } of items) {
       group.visible = at > r.d - 2 && at < r.d + 140;
