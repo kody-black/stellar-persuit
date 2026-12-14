@@ -9,6 +9,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 844, height: 390 },
     hasTouch: true,
+    deviceScaleFactor: Number(process.env.ART_DPR || 1),
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -24,7 +25,7 @@ try {
           .replace("requestAnimationFrame(frame);", "")
           .replace("reset(1, nextSeed())", "reset(1, 0)") +
         `
-window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);render();return {...r,mode,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}}`,
+window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);render();return {...r,mode,pixels:renderer.domElement.width,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}}`,
     });
   });
 
@@ -46,7 +47,7 @@ window.rideUntil=(d,frames)=>{for(let i=0;r.d<d&&i<frames;i++)simulate(1/60);ren
     assert.equal(state.mode, "ride");
     assert.ok(Number.isFinite(state.score));
     assert.ok(state.d >= Number(at));
-    console.log(at, state.calls, state.triangles, state.score);
+    console.log(at, state.pixels, state.calls, state.triangles, state.score);
     assert.ok(state.calls < 300);
     if (Object.hasOwn(scores, at)) assert.equal(state.score, scores[at]);
     if (Number(at) > 760) await page.waitForTimeout(600);
