@@ -55,7 +55,7 @@ export function pavement(road) {
         "#include <opaque_fragment>",
         `
  float grazing=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
- outgoingLight+=wetness*grazing*specularStrength*vec3(.14,.21,.31);
+
  float ahead=-roadPoint.y-beam.y;
  float lateral=roadPoint.x-beam.x-ahead*beam.z;
  float spread=max(.35,1.25+.18*ahead);
@@ -64,6 +64,13 @@ export function pavement(road) {
  float amber=dot(pool,exp(-.11*pow(abs(vec2(lane-3.4,lane+3.4)),vec2(2.))));
  vec3 surface=.15+diffuseColor.rgb*4.+specularStrength*.28;
  outgoingLight+=surface*(amber*vec3(.24,.134,.05)+beam.w*cone*vec3(.19,.265,.34));
+ // Rain collects unevenly along the road. Keep the highlights fixed in world space.
+ float patchNoise=sin(roadPoint.y*.93+lane*2.)+.65*sin(roadPoint.y*2.17-lane*3.);
+ float film=wetness*grazing*specularStrength*(.36+1.15*smoothstep(-.6,1.,patchNoise));
+ outgoingLight+=film*(vec3(.17,.26,.4)+amber*vec3(.48,.25,.09));
+ float verge=smoothstep(3.25,4.,abs(lane));
+ float post=abs(fract(roadPoint.y*.2+.5)-.5);
+ outgoingLight*=1.-verge*(.24+.26*(1.-smoothstep(.01,.08,post)));
  #include <opaque_fragment>`,
       );
   };
