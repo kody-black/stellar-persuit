@@ -78,7 +78,7 @@ test("only short route cues on touch screens", () => {
     assert.equal(guidance({ ...r, d }, true), "");
   assert.match(guidance({ ...r, d: 360 }, true), /双跳/);
 });
-import { resolution } from "../../src/rendering/resolution.js";
+import { resolution, pixelRatio } from "../../src/rendering/resolution.js";
 test("quality resists spikes, steps down and recovers with headroom", () => {
   const scale = resolution();
   function run(n, fps) {
@@ -86,13 +86,21 @@ test("quality resists spikes, steps down and recovers with headroom", () => {
     while (n--) q = scale(1 / fps);
     return q;
   }
-  assert.equal(run(10, 15), 1);
-  assert.equal(run(90, 30), 1);
-  assert.equal(run(32, 20), 0.86);
-  assert.equal(run(60, 15), 0.74);
-  assert.equal(run(239, 60), 0.74);
-  assert.equal(run(1, 60), 0.86);
-  assert.equal(run(240, 60), 1);
+  assert.equal(run(10, 15), 1.6);
+  assert.equal(run(90, 30), 1.28);
+  assert.equal(run(32, 20), 1);
+  assert.equal(run(60, 15), 0.88);
+  assert.equal(run(239, 60), 0.88);
+  assert.equal(run(1, 60), 1);
+  assert.equal(run(240, 60), 1.28);
+  assert.equal(run(240, 60), 1.6);
+  assert.equal(run(240, 60), 2);
+  assert.equal(run(500, 45), 2);
+});
+test("framebuffer budget respects device pixels in both orientations", () => {
+  assert.equal(pixelRatio(2, 3, 844, 390, true), 2);
+  assert.equal(pixelRatio(2, 1, 390, 844, true), 1);
+  assert.ok(pixelRatio(2, 3, 1366, 1024, true) ** 2 * 1366 * 1024 <= 1800001);
 });
 import { climate } from "../../src/world/weather.js";
 test("no rain in the tunnel or under the meteor shower at sprint speed", () => {

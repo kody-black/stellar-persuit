@@ -5,7 +5,7 @@ import { bestRun } from "./gameplay/pace.js";
 import { leaderboard } from "./services/ui.js";
 import { sharing } from "./ui/share.js";
 import { quiet } from "./world/route-length.js";
-import { resolution } from "./rendering/resolution.js";
+import { resolution, pixelRatio } from "./rendering/resolution.js";
 import { rideHud } from "./ui/hud.js";
 import { rideView, chase } from "./rendering/camera/view.js";
 import { diagnostics } from "./core/diagnostics.js";
@@ -38,12 +38,18 @@ const {
   illuminate,
 } = createScene($("#world"));
 const ctx = $("#weather").getContext("2d");
-let quality = 1,
+let quality = scale(0),
   dirty = true;
 function resize() {
   dirty = true;
   renderer.setPixelRatio(
-    quality * Math.min(devicePixelRatio, touch ? 1.2 : 1.5),
+    pixelRatio(
+      quality,
+      devicePixelRatio,
+      document.body.clientWidth,
+      document.body.clientHeight,
+      touch,
+    ),
   );
   renderer.setSize(
     document.body.clientWidth,
@@ -251,7 +257,7 @@ const runFrame = createFrame({
   render,
   ready: () => window.boot.done("firstFrame"),
   adapt(dt) {
-    if (touch && mode === "ride") {
+    if (mode === "ride") {
       const next = scale(dt);
       if (next !== quality) {
         quality = next;

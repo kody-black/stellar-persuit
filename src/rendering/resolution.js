@@ -1,8 +1,8 @@
 // Lower resolution quickly under sustained pressure. Require substantially more
 // headroom before recovering, so a steady 30 Hz screen stays at one scale.
 export function resolution() {
-  const levels = [1, 0.86, 0.74];
-  let level = 0,
+  const levels = [2, 1.6, 1.28, 1, 0.88];
+  let level = 1,
     slow = 0,
     fast = 0;
   return (dt) => {
@@ -10,8 +10,8 @@ export function resolution() {
       slow = fast = 0;
       return levels[level];
     }
-    slow = Math.max(0, slow + (dt > 1 / 27 ? 1 : -2));
-    fast = Math.max(0, fast + (dt < 1 / 48 ? 1 : -5));
+    slow = Math.max(0, slow + (dt > 1 / (level < 2 ? 38 : 27) ? 1 : -2));
+    fast = Math.max(0, fast + (dt < 1 / 52 ? 1 : -5));
     if (slow >= 32 || fast >= 240) {
       level = Math.max(
         0,
@@ -21,4 +21,10 @@ export function resolution() {
     }
     return levels[level];
   };
+}
+
+// Bound the actual framebuffer too, particularly for high-DPI tablets.
+export function pixelRatio(target, dpr, width, height, touch) {
+  const budget = touch ? 1800000 : 4200000;
+  return Math.min(dpr, target, Math.sqrt(budget / (width * height)));
 }
