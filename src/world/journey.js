@@ -1,3 +1,4 @@
+import { ordersCount, seedCount } from "./layout.js";
 // Keep junctions, approaches and the observatory fixed.
 // Keep pickup turns aligned with the gates while extending the scenery.
 export const sceneLength = 120;
@@ -6,14 +7,17 @@ const pickupStarts = [160, 680, 840];
 export const names = ["星灯隧道", "镜湖岸线", "流萤松林"];
 const orders = ["012", "021", "102", "120", "201", "210"];
 export function nextSeed(previous = -1) {
-  const n = Math.floor(Math.random() * (previous < 0 ? 6 : 5));
-  return previous >= 0 && n >= previous ? n + 1 : n;
+  const last = previous % ordersCount;
+  const n = Math.floor(Math.random() * (ordersCount - Number(last >= 0)));
+  const order = last >= 0 && n >= last ? n + 1 : n;
+  const block = 1 + Math.floor(Math.random() * (seedCount / ordersCount - 1));
+  return block * ordersCount + order;
 }
 export function journey(seed) {
   return slots.map((start, i) => ({
     start,
     pickupStart: pickupStarts[i],
-    kind: Number(orders[seed][i]),
+    kind: Number(orders[seed % ordersCount][i]),
   }));
 }
 export function segment(course, d) {

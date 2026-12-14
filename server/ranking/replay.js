@@ -1,3 +1,4 @@
+import { seedCount } from "../../src/world/layout.js";
 import { tick, finish, reset } from "../../src/gameplay/ride.js";
 import {
   maxSteps,
@@ -11,7 +12,7 @@ export function replay(run) {
     ![1, -1].includes(run.mirror) ||
     !Number.isInteger(run.seed) ||
     run.seed < 0 ||
-    run.seed > 5 ||
+    run.seed >= seedCount ||
     !Array.isArray(run.frames)
   )
     return null;

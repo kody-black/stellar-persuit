@@ -1,3 +1,5 @@
+import { reset, tick, finish } from "../../../src/gameplay/ride.js";
+import { jumpAt } from "../../helpers/ridge-input.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -44,4 +46,24 @@ test("v1 full rides keep timing, points and ranking totals on all 12 layouts", (
     assert.equal(total(result), totals[i]);
     assert.equal(replay({ ...run, version: 999 }), null);
   });
+});
+
+test("dynamic layouts replay with the same input format and reject out-of-range codes", () => {
+  const { run } = fixtures[0];
+  for (const seed of [6, 99, 773]) {
+    const r = reset(-1, seed),
+      log = recorder();
+    for (let i = 0; i < 15000 && r.d < finish; i++) {
+      const action = { pedal: true, turn: 0, level: 1, jump: jumpAt(r) };
+      log.step(action, 1 / 60);
+      tick(r, action, 1 / 60);
+    }
+    const recorded = log.finish(r);
+    assert.deepEqual(replay({ ...recorded, score: 999999 }), {
+      score: r.score,
+      cs: recorded.cs,
+    });
+  }
+  for (const seed of [-1, 6.1, 774])
+    assert.equal(replay({ ...run, seed }), null);
 });
